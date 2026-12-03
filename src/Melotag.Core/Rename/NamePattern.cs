@@ -1,6 +1,7 @@
 namespace Melotag.Core.Rename;
 
 using System.Text;
+using Melotag.Core.Localization;
 using Melotag.Core.Models;
 
 public enum PatternDirection
@@ -39,16 +40,16 @@ public static class RenamePresets
 
     public static string Describe(char placeholder) => placeholder switch
     {
-        '0' => "不使用",
-        '1' => "标题",
-        '2' => "艺术家",
-        '3' => "专辑",
-        '4' => "碟号",
-        '5' => "音轨",
-        '6' => "年份",
-        '7' => "注释",
-        '8' => "专辑艺术家",
-        _ => "未知",
+        '0' => CoreLocalizer.T("Field.None"),
+        '1' => CoreLocalizer.T("Field.Title"),
+        '2' => CoreLocalizer.T("Field.Artist"),
+        '3' => CoreLocalizer.T("Field.Album"),
+        '4' => CoreLocalizer.T("Field.Disc"),
+        '5' => CoreLocalizer.T("Field.Track"),
+        '6' => CoreLocalizer.T("Field.Year"),
+        '7' => CoreLocalizer.T("Field.Comment"),
+        '8' => CoreLocalizer.T("Field.AlbumArtist"),
+        _ => CoreLocalizer.T("Field.Unknown"),
     };
 }
 

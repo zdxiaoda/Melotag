@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Melotag.Core.Abstractions;
 using Melotag.Core.Files;
+using Melotag.Core.Localization;
 
 /// <summary>
 /// 桌面端指纹：优先使用平台自带解码组件，不随包携带任何二进制。
@@ -31,7 +32,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         LastError = null;
         if (file is not PhysicalFileHandle physical)
         {
-            LastError = "AcoustID：不支持的文件来源";
+            LastError = CoreLocalizer.T("Acoustid.UnsupportedSource");
             return null;
         }
 
@@ -58,7 +59,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
             var chroma = new AcoustID.ChromaContext();
             if (!chroma.Start(format.SampleRate, channels))
             {
-                LastError = "AcoustID：指纹初始化失败";
+                LastError = CoreLocalizer.T("Acoustid.InitializeFailed");
                 return null;
             }
 
@@ -82,7 +83,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            LastError = $"AcoustID 无法解码：{ex.Message}";
+            LastError = CoreLocalizer.F("Acoustid.DecodeFailed", ex.Message);
             return null;
         }
     }
@@ -187,7 +188,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         /// <summary>连续多久既没有样本、也没有 EOS、也没有总线消息，就判定为卡死。</summary>
         private static readonly TimeSpan StallBudget = TimeSpan.FromSeconds(5);
 
-        private const string TimeoutMessage = "AcoustID：解码超时（文件可能不含音频轨）";
+        private static string TimeoutMessage => CoreLocalizer.T("Acoustid.DecodeTimeout");
 
         private static bool? _available;
         private static readonly Lock InitLock = new();
@@ -288,7 +289,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         {
             if (!IsAvailable)
             {
-                onError("AcoustID 不可用：未找到系统 GStreamer（请安装 gstreamer1.0 及 gstreamer1.0-libav）");
+                onError(CoreLocalizer.T("Acoustid.GstreamerMissing"));
                 return null;
             }
 
@@ -320,14 +321,14 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     elements[4] = sink;
                     if (source == 0 || decode == 0 || convert == 0 || resample == 0 || sink == 0)
                     {
-                        onError("AcoustID 不可用：系统 GStreamer 组件不完整");
+                        onError(CoreLocalizer.T("Acoustid.GstreamerIncomplete"));
                         return null;
                     }
 
                     bin = gst_element_factory_make("pipeline", null);
                     if (bin == 0)
                     {
-                        onError("AcoustID：GStreamer 管线创建失败");
+                        onError(CoreLocalizer.T("Acoustid.PipelineCreateFailed"));
                         return null;
                     }
 
@@ -337,7 +338,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     {
                         if (!gst_bin_add(bin, elements[i]))
                         {
-                            onError("AcoustID：GStreamer 管线构建失败");
+                            onError(CoreLocalizer.T("Acoustid.PipelineBuildFailed"));
                             return null;
                         }
 
@@ -347,7 +348,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     if (!gst_element_link(source, decode) ||
                         !gst_element_link(convert, resample) || !gst_element_link(resample, sink))
                     {
-                        onError("AcoustID：GStreamer 管线构建失败");
+                        onError(CoreLocalizer.T("Acoustid.PipelineBuildFailed"));
                         return null;
                     }
 
@@ -357,7 +358,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     caps = gst_caps_from_string($"audio/x-raw,format=S16LE,layout=interleaved,rate={TargetRate},channels={TargetChannels}");
                     if (caps == 0)
                     {
-                        onError("AcoustID：GStreamer 管线构建失败");
+                        onError(CoreLocalizer.T("Acoustid.PipelineBuildFailed"));
                         return null;
                     }
 
@@ -369,7 +370,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     sinkPad = gst_element_get_static_pad(convert, "sink");
                     if (sinkPad == 0)
                     {
-                        onError("AcoustID：GStreamer 管线构建失败");
+                        onError(CoreLocalizer.T("Acoustid.PipelineBuildFailed"));
                         return null;
                     }
 
@@ -382,13 +383,13 @@ public sealed class DesktopFingerprinter : IFingerprinter
                     bus = gst_element_get_bus(bin);
                     if (bus == 0)
                     {
-                        onError("AcoustID：GStreamer 无法启动解码");
+                        onError(CoreLocalizer.T("Acoustid.DecodeStartFailed"));
                         return null;
                     }
 
                     if (gst_element_set_state(bin, StatePlaying) < 0)
                     {
-                        onError("AcoustID：GStreamer 无法启动解码");
+                        onError(CoreLocalizer.T("Acoustid.DecodeStartFailed"));
                         return null;
                     }
 
@@ -396,12 +397,12 @@ public sealed class DesktopFingerprinter : IFingerprinter
                 }
                 catch (DllNotFoundException)
                 {
-                    onError("AcoustID 不可用：未找到系统 GStreamer（请安装 gstreamer1.0 及 gstreamer1.0-libav）");
+                    onError(CoreLocalizer.T("Acoustid.GstreamerMissing"));
                     return null;
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)
                 {
-                    onError($"AcoustID 无法解码：{ex.Message}");
+                    onError(CoreLocalizer.F("Acoustid.DecodeFailed", ex.Message));
                     return null;
                 }
                 finally
@@ -430,7 +431,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
             var chroma = new AcoustID.ChromaContext();
             if (!chroma.Start(TargetRate, TargetChannels))
             {
-                onError("AcoustID：指纹初始化失败");
+                onError(CoreLocalizer.T("Acoustid.InitializeFailed"));
                 return null;
             }
 
@@ -490,9 +491,9 @@ public sealed class DesktopFingerprinter : IFingerprinter
                         if (error != 0)
                         {
                             var text = Marshal.PtrToStringAnsi(
-                                Marshal.PtrToStructure<GError>(error).Message) ?? "未知错误";
+                                Marshal.PtrToStructure<GError>(error).Message) ?? CoreLocalizer.T("Acoustid.UnknownError");
                             g_error_free(error);
-                            onError($"AcoustID 无法解码：{text}（可安装 gstreamer1.0-libav 或对应解码插件）");
+                            onError(CoreLocalizer.F("Acoustid.DecodeFailed", text));
                             return null;
                         }
                     }
@@ -515,7 +516,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
 
             if (fedFrames == 0)
             {
-                onError("AcoustID：文件中没有可解码的音频轨");
+                onError(CoreLocalizer.T("Acoustid.NoAudioTrack"));
                 return null;
             }
 

@@ -1,6 +1,7 @@
 namespace Melotag.Core.Lyrics;
 
 using System.Text;
+using Melotag.Core.Localization;
 
 /// <summary>歌词/文本文件的编码探测与读写。旧歌词常见 GBK/Big5，需 CodePages provider。</summary>
 public static class TextFile
@@ -34,7 +35,7 @@ public static class TextFile
         "utf16" or "utf-16le" => new UnicodeEncoding(false, true),
         "gb18030" or "gbk" or "gb2312" or "cp936" => Encoding.GetEncoding(54936),
         "big5" or "cp950" => Encoding.GetEncoding(950),
-        var other => throw new ArgumentException($"未知编码：{other}", nameof(name)),
+        var other => throw new ArgumentException(CoreLocalizer.F("Error.UnknownEncoding", other), nameof(name)),
     };
 
     public static string ReadAllText(Stream stream, out string encodingName)

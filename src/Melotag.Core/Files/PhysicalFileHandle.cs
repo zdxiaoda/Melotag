@@ -1,6 +1,7 @@
 namespace Melotag.Core.Files;
 
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 
 /// <summary>桌面实现：真实文件系统路径。</summary>
 public sealed class PhysicalFileHandle : IFileHandle
@@ -59,7 +60,7 @@ public sealed class PhysicalFileHandle : IFileHandle
         if (string.IsNullOrWhiteSpace(newFileName) ||
             newFileName is "." or ".." ||
             !string.Equals(Path.GetFileName(newFileName), newFileName, StringComparison.Ordinal))
-            throw new ArgumentException("文件名不能包含目录", nameof(newFileName));
+            throw new ArgumentException(CoreLocalizer.T("Error.FileNameContainsPath"), nameof(newFileName));
 
         var directory = Path.GetDirectoryName(DisplayPath) ?? ".";
         var target = Path.Combine(directory, newFileName);

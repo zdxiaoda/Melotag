@@ -4,6 +4,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Text.Json;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 
 /// <summary>
 /// AcoustID 音频指纹查询（https://acoustid.org）。应用级 key 内置于
@@ -57,8 +58,8 @@ public sealed class AcoustIdSource : TagSourceBase
         {
             // 平台解码组件缺失时给出可操作的提示，而不是静默无结果。
             LastError = OperatingSystem.IsAndroid()
-                ? "AcoustID 不可用：系统音频解码器初始化失败"
-                : "AcoustID 不可用：需要系统解码组件（Linux 安装 gstreamer1.0-libav）";
+                ? CoreLocalizer.T("Acoustid.DecoderInitFailed")
+                : CoreLocalizer.T("Acoustid.DecoderMissingLinux");
             return [];
         }
 
@@ -68,7 +69,7 @@ public sealed class AcoustIdSource : TagSourceBase
         var fingerprint = await GetFingerprintAsync(fp, file, ct);
         if (fingerprint is null)
         {
-            LastError = fp.LastError ?? "AcoustID：无法解码该文件";
+            LastError = fp.LastError ?? CoreLocalizer.F("Acoustid.DecodeFailed", CoreLocalizer.T("Acoustid.UnknownError"));
             return [];
         }
 
@@ -80,7 +81,7 @@ public sealed class AcoustIdSource : TagSourceBase
         // duration 是 AcoustID 的必需参数；未知时（0）不要发送错误值，直接说明原因。
         if (duration <= 0)
         {
-            LastError = "AcoustID：无法确定文件时长";
+            LastError = CoreLocalizer.T("Acoustid.DurationFailed");
             return [];
         }
 
@@ -95,12 +96,12 @@ public sealed class AcoustIdSource : TagSourceBase
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            LastError = "AcoustID：请求超时";
+            LastError = CoreLocalizer.T("Acoustid.RequestTimeout");
             return [];
         }
         catch (HttpRequestException)
         {
-            LastError = "AcoustID：查询失败（网络错误）";
+            LastError = CoreLocalizer.T("Acoustid.NetworkFailed");
             return [];
         }
 
@@ -116,7 +117,7 @@ public sealed class AcoustIdSource : TagSourceBase
             // 业务错误通常带 JSON body（已由 Parse 处理）；没有 body 的 4xx/5xx 才回落到状态码。
             if (statusCode >= 400)
             {
-                LastError = $"AcoustID：查询失败（HTTP {statusCode}）";
+                LastError = CoreLocalizer.F("Acoustid.HttpFailed", statusCode);
                 return [];
             }
 
@@ -127,8 +128,8 @@ public sealed class AcoustIdSource : TagSourceBase
             // 解析外部接口数据属于系统边界：结构变化时给出可见的失败原因，
             // 而不是让整次查询静默变成「无结果」。服务端的原始报文不展示给用户。
             LastError = statusCode >= 400
-                ? $"AcoustID：查询失败（HTTP {statusCode}）"
-                : "AcoustID：服务返回了无法解析的数据";
+                ? CoreLocalizer.F("Acoustid.HttpFailed", statusCode)
+                : CoreLocalizer.T("Acoustid.InvalidResponse");
             return [];
         }
     }
@@ -171,8 +172,12 @@ public sealed class AcoustIdSource : TagSourceBase
         }
 
         if (!string.IsNullOrWhiteSpace(message))
-            return code is { } c ? $"AcoustID：{message}（{c}）" : $"AcoustID：{message}";
-        return code is { } onlyCode ? $"AcoustID：服务返回错误 {onlyCode}" : "AcoustID：服务返回错误";
+            return code is { } c
+                ? CoreLocalizer.F("Acoustid.ServiceError", message, c)
+                : CoreLocalizer.F("Acoustid.ServiceErrorMessage", message);
+        return code is { } onlyCode
+            ? CoreLocalizer.F("Acoustid.ServiceErrorCode", onlyCode)
+            : CoreLocalizer.T("Acoustid.ServiceErrorUnknown");
     }
 
     /// <summary>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
-    <value>text/microsoft-resx</value>
+    <value>text/microsoft.resx</value>
   </resheader>
   <resheader name="version">
     <value>2.0</value>
@@ -20,13 +20,13 @@
     <value>Melotag</value>
   </data>
   <data name="App.WindowTitle" xml:space="preserve">
-    <value>Melotag · Tag Editor</value>
+    <value>Melotag · Tag editor</value>
   </data>
   <data name="App.Description" xml:space="preserve">
-    <value>Cross-platform music tag editor</value>
+    <value>Music tag editor for Windows, Linux and Android</value>
   </data>
   <data name="App.AndroidNote" xml:space="preserve">
-    <value>Songs added from the Android file picker are saved back to the original file.</value>
+    <value>Songs added with the Android file picker are saved to the original file.</value>
   </data>
   <data name="App.SourcesLine" xml:space="preserve">
     <value>Online sources: {0}</value>
@@ -38,16 +38,16 @@
     <value>File</value>
   </data>
   <data name="Menu.File.AddFiles" xml:space="preserve">
-    <value>Add Files…</value>
+    <value>Add files…</value>
   </data>
   <data name="Menu.File.AddFolder" xml:space="preserve">
-    <value>Add Folder…</value>
+    <value>Add folder…</value>
   </data>
   <data name="Menu.File.SaveCurrent" xml:space="preserve">
-    <value>Save Current Tags</value>
+    <value>Save current tags</value>
   </data>
   <data name="Menu.File.SaveAll" xml:space="preserve">
-    <value>Save All</value>
+    <value>Save all tags</value>
   </data>
   <data name="Menu.File.Exit" xml:space="preserve">
     <value>Exit</value>
@@ -56,22 +56,22 @@
     <value>Edit</value>
   </data>
   <data name="Menu.Edit.Reload" xml:space="preserve">
-    <value>Reload</value>
+    <value>Reload files</value>
   </data>
   <data name="Menu.Edit.Remove" xml:space="preserve">
-    <value>Remove from List</value>
+    <value>Remove from list</value>
   </data>
   <data name="Menu.Edit.ClearTags" xml:space="preserve">
-    <value>Clear Tags (memory)</value>
+    <value>Clear tags (without writing)</value>
   </data>
   <data name="Menu.Tools" xml:space="preserve">
     <value>Tools</value>
   </data>
   <data name="Menu.Tools.Rename" xml:space="preserve">
-    <value>Rename / File Names…</value>
+    <value>Rename and file names…</value>
   </data>
   <data name="Menu.Tools.TagSearch" xml:space="preserve">
-    <value>Online Tag Match…</value>
+    <value>Match tags…</value>
   </data>
   <data name="Menu.Tools.Lyrics" xml:space="preserve">
     <value>Lyrics…</value>
@@ -80,22 +80,22 @@
     <value>Cover…</value>
   </data>
   <data name="Menu.Tools.History" xml:space="preserve">
-    <value>Tag History…</value>
+    <value>Tag history…</value>
   </data>
   <data name="Menu.Tools.Convert" xml:space="preserve">
-    <value>Traditional / Simplified</value>
+    <value>Convert Chinese script</value>
   </data>
   <data name="Menu.Tools.TagsToTraditional" xml:space="preserve">
-    <value>Tags: Simplified → Traditional</value>
+    <value>Convert tags to Traditional Chinese</value>
   </data>
   <data name="Menu.Tools.TagsToSimplified" xml:space="preserve">
-    <value>Tags: Traditional → Simplified</value>
+    <value>Convert tags to Simplified Chinese</value>
   </data>
   <data name="Menu.Tools.NamesToTraditional" xml:space="preserve">
-    <value>File Names: Simplified → Traditional</value>
+    <value>Convert file names to Traditional Chinese</value>
   </data>
   <data name="Menu.Tools.NamesToSimplified" xml:space="preserve">
-    <value>File Names: Traditional → Simplified</value>
+    <value>Convert file names to Simplified Chinese</value>
   </data>
   <data name="Menu.Tools.Settings" xml:space="preserve">
     <value>Settings…</value>
@@ -104,73 +104,73 @@
     <value>View</value>
   </data>
   <data name="Menu.View.ToggleTheme" xml:space="preserve">
-    <value>Toggle Dark / Light</value>
+    <value>Switch between dark and light themes</value>
   </data>
   <data name="Menu.Help" xml:space="preserve">
     <value>Help</value>
   </data>
   <data name="Menu.Help.About" xml:space="preserve">
-    <value>About</value>
+    <value>About Melotag</value>
   </data>
   <data name="Menu.Help.CheckUpdates" xml:space="preserve">
-    <value>Check for Updates…</value>
+    <value>Check for updates…</value>
   </data>
   <data name="Toolbar.AddFile" xml:space="preserve">
-    <value>Add Files</value>
+    <value>Add files</value>
   </data>
   <data name="Toolbar.AddFolder" xml:space="preserve">
-    <value>Add Folder (recursive)</value>
+    <value>Add folder</value>
   </data>
   <data name="Toolbar.Reload" xml:space="preserve">
-    <value>Reload (F5)</value>
+    <value>Reload files (F5)</value>
   </data>
   <data name="Toolbar.SaveCurrent" xml:space="preserve">
-    <value>Save Current Tags (Ctrl+S)</value>
+    <value>Save current tags (Ctrl+S)</value>
   </data>
   <data name="Toolbar.SaveAll" xml:space="preserve">
-    <value>Save All</value>
+    <value>Save all tags</value>
   </data>
   <data name="Toolbar.Remove" xml:space="preserve">
-    <value>Remove from List</value>
+    <value>Remove from list</value>
   </data>
   <data name="Toolbar.Rename" xml:space="preserve">
-    <value>Rename</value>
+    <value>Rename files</value>
   </data>
   <data name="Toolbar.TagSearch" xml:space="preserve">
-    <value>Online Tag Match</value>
+    <value>Match tags</value>
   </data>
   <data name="Toolbar.AutoMatch" xml:space="preserve">
-    <value>Batch Auto Match</value>
+    <value>Auto-match all</value>
   </data>
   <data name="Toolbar.Lyrics" xml:space="preserve">
-    <value>Lyrics</value>
+    <value>Edit lyrics</value>
   </data>
   <data name="Toolbar.Cover" xml:space="preserve">
-    <value>Cover</value>
+    <value>Edit cover</value>
   </data>
   <data name="Toolbar.ExtractCovers" xml:space="preserve">
     <value>Extract All Covers</value>
   </data>
   <data name="Toolbar.History" xml:space="preserve">
-    <value>Tag History</value>
+    <value>View tag history</value>
   </data>
   <data name="Toolbar.ClearTags" xml:space="preserve">
-    <value>Clear Tags (memory only)</value>
+    <value>Clear Tags (Without Writing)</value>
   </data>
   <data name="Toolbar.Settings" xml:space="preserve">
-    <value>Settings</value>
+    <value>Open settings</value>
   </data>
   <data name="Toolbar.ToggleTheme" xml:space="preserve">
-    <value>Toggle Dark / Light Theme</value>
+    <value>Switch between dark and light themes</value>
   </data>
   <data name="Toolbar.ToggleThemeName" xml:space="preserve">
-    <value>Toggle Theme</value>
+    <value>Switch theme</value>
   </data>
   <data name="Toolbar.More" xml:space="preserve">
     <value>More</value>
   </data>
   <data name="Column.FileName" xml:space="preserve">
-    <value>File Name</value>
+    <value>File name</value>
   </data>
   <data name="Column.Title" xml:space="preserve">
     <value>Title</value>
@@ -197,7 +197,7 @@
     <value>Status</value>
   </data>
   <data name="Column.AlbumArtist" xml:space="preserve">
-    <value>Album Artist</value>
+    <value>Album artist</value>
   </data>
   <data name="Column.Disc" xml:space="preserve">
     <value>Disc</value>
@@ -212,16 +212,16 @@
     <value>Bitrate</value>
   </data>
   <data name="Column.SampleRate" xml:space="preserve">
-    <value>Sample Rate</value>
+    <value>Sample rate</value>
   </data>
   <data name="Column.Channels" xml:space="preserve">
     <value>Channels</value>
   </data>
   <data name="Column.Modified" xml:space="preserve">
-    <value>Date Modified</value>
+    <value>Date modified</value>
   </data>
   <data name="Column.Created" xml:space="preserve">
-    <value>Date Created</value>
+    <value>Date created</value>
   </data>
   <data name="Column.ResetLayout" xml:space="preserve">
     <value>Reset columns</value>
@@ -242,7 +242,7 @@
     <value>Album</value>
   </data>
   <data name="Field.AlbumArtist" xml:space="preserve">
-    <value>Album Artist</value>
+    <value>Album artist</value>
   </data>
   <data name="Field.Year" xml:space="preserve">
     <value>Year</value>
@@ -272,13 +272,13 @@
     <value>None</value>
   </data>
   <data name="Field.ModifiedSuffix" xml:space="preserve">
-    <value> (Modified)</value>
+    <value> (modified)</value>
   </data>
   <data name="Filter.Placeholder" xml:space="preserve">
-    <value>Filter: file name / title / artist / album</value>
+    <value>Filter by file name, title, artist or album</value>
   </data>
   <data name="Editor.Title" xml:space="preserve">
-    <value>Tag Editor</value>
+    <value>Tag editor</value>
   </data>
   <data name="Button.OK" xml:space="preserve">
     <value>OK</value>
@@ -287,34 +287,34 @@
     <value>Cancel</value>
   </data>
   <data name="Button.Apply" xml:space="preserve">
-    <value>Apply</value>
+    <value>Apply changes</value>
   </data>
   <data name="Button.Close" xml:space="preserve">
     <value>Close</value>
   </data>
   <data name="Button.Save" xml:space="preserve">
-    <value>Save</value>
+    <value>Save tags</value>
   </data>
   <data name="Button.Search" xml:space="preserve">
-    <value>Search</value>
+    <value>Search sources</value>
   </data>
   <data name="Button.ResetDefault" xml:space="preserve">
-    <value>Reset Defaults</value>
+    <value>Reset to defaults</value>
   </data>
   <data name="Button.MoveUp" xml:space="preserve">
-    <value>Move Up</value>
+    <value>Move up</value>
   </data>
   <data name="Button.MoveDown" xml:space="preserve">
-    <value>Move Down</value>
+    <value>Move down</value>
   </data>
   <data name="Button.RestoreSelected" xml:space="preserve">
-    <value>Restore Selected</value>
+    <value>Restore selected record</value>
   </data>
   <data name="Button.ClearAll" xml:space="preserve">
-    <value>Clear All</value>
+    <value>Clear all records</value>
   </data>
   <data name="Button.Start" xml:space="preserve">
-    <value>Start</value>
+    <value>Start Matching</value>
   </data>
   <data name="Dialog.Settings" xml:space="preserve">
     <value>Settings</value>
@@ -323,43 +323,43 @@
     <value>Lyrics</value>
   </data>
   <data name="Dialog.TagSearch" xml:space="preserve">
-    <value>Online Tag Match</value>
+    <value>Match tags</value>
   </data>
   <data name="Dialog.Rename" xml:space="preserve">
-    <value>Rename / File Names</value>
+    <value>Rename and File Names</value>
   </data>
   <data name="Dialog.Cover" xml:space="preserve">
     <value>Cover</value>
   </data>
   <data name="Dialog.History" xml:space="preserve">
-    <value>Tag History</value>
+    <value>Tag history</value>
   </data>
   <data name="Dialog.AutoMatch" xml:space="preserve">
-    <value>Batch Auto Match</value>
+    <value>Batch Auto-match</value>
   </data>
   <data name="Context.SaveSelected" xml:space="preserve">
-    <value>Save Selected</value>
+    <value>Save selected tags</value>
   </data>
   <data name="Context.RemoveSelected" xml:space="preserve">
-    <value>Remove Selected</value>
+    <value>Remove selected from list</value>
   </data>
   <data name="Context.AutoMatchSelected" xml:space="preserve">
-    <value>Auto-match Selected</value>
+    <value>Auto-match selected</value>
   </data>
   <data name="Dialog.ExitConfirm" xml:space="preserve">
-    <value>Confirm Exit</value>
+    <value>Exit Melotag?</value>
   </data>
   <data name="Exit.UnsavedMessage" xml:space="preserve">
     <value>{0} files have unsaved changes. Save before exiting?</value>
   </data>
   <data name="Exit.Hint" xml:space="preserve">
-    <value>If saving fails, the app stays open so your changes are not lost.</value>
+    <value>You have unsaved changes.</value>
   </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
-    <value>Save and Exit</value>
+    <value>Save and exit</value>
   </data>
   <data name="Exit.ExitWithoutSave" xml:space="preserve">
-    <value>Exit Without Saving</value>
+    <value>Exit without saving</value>
   </data>
   <data name="Status.Ready" xml:space="preserve">
     <value>Ready</value>
@@ -374,37 +374,37 @@
     <value>Reading {0}/{1}…</value>
   </data>
   <data name="Status.LoadingCanceled" xml:space="preserve">
-    <value>Loading cancelled</value>
+    <value>Loading canceled</value>
   </data>
   <data name="Status.LoadedFiles" xml:space="preserve">
-    <value>Loaded {0}, failed/skipped {1}</value>
+    <value>Loaded {0} files; {1} failed or were skipped</value>
   </data>
   <data name="Status.Reloading" xml:space="preserve">
-    <value>Reloading…</value>
+    <value>Reloading files…</value>
   </data>
   <data name="Status.Reloaded" xml:space="preserve">
-    <value>Reload complete</value>
+    <value>Files reloaded</value>
   </data>
   <data name="Status.SelectFile" xml:space="preserve">
     <value>Select a file first</value>
   </data>
   <data name="Status.NoSavableFiles" xml:space="preserve">
-    <value>No files to save</value>
+    <value>No changed tags to save</value>
   </data>
   <data name="Status.Saving" xml:space="preserve">
-    <value>Saving {0}…</value>
+    <value>Saving {0} files…</value>
   </data>
   <data name="Status.Saved" xml:space="preserve">
-    <value>Saved {0} files</value>
+    <value>Saved tags for {0} files</value>
   </data>
   <data name="Status.SavedPartial" xml:space="preserve">
-    <value>Saved {0}, failed {1}</value>
+    <value>Saved tags for {0} files; {1} failed. Check the file error details.</value>
   </data>
   <data name="Status.ReadOnlyFile" xml:space="preserve">
-    <value>This file is read-only; please re-select and grant write access.</value>
+    <value>This file is read-only. Select it again and allow write access.</value>
   </data>
   <data name="Status.SaveFailed" xml:space="preserve">
-    <value>Save failed</value>
+    <value>Save failed. Check the file error details.</value>
   </data>
   <data name="Status.ClearedTags" xml:space="preserve">
     <value>Cleared tags for {0} files (not written yet)</value>
@@ -413,22 +413,22 @@
     <value>Removed from list</value>
   </data>
   <data name="Status.RemovedMany" xml:space="preserve">
-    <value>Removed {0} files from list</value>
+    <value>Removed {0} files from the list</value>
   </data>
   <data name="Status.Copied" xml:space="preserve">
     <value>Copied {0} rows</value>
   </data>
   <data name="Status.AppliedCandidate" xml:space="preserve">
-    <value>Applied candidate from {0}; save to write the file</value>
+    <value>Applied the candidate from {0}; save to write the file</value>
   </data>
   <data name="Status.NoMatchFiles" xml:space="preserve">
-    <value>No files to match</value>
+    <value>Add files to match</value>
   </data>
   <data name="Status.AutoMatching" xml:space="preserve">
-    <value>Auto matching {0}/{1}: {2}</value>
+    <value>Matching {0}/{1}: {2}</value>
   </data>
   <data name="Status.AutoMatchDone" xml:space="preserve">
-    <value>Auto match complete: {0} matched, {1} no result (save to write)</value>
+    <value>Matched {0} files; no match for {1}. Save to write tags.</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>No covers to extract</value>
@@ -437,58 +437,58 @@
     <value>Extracted {0} covers</value>
   </data>
   <data name="Status.ExtractedCoversPartial" xml:space="preserve">
-    <value>Extracted {0} covers, failed {1}</value>
+    <value>Extracted {0} covers; {1} failed. Try again.</value>
   </data>
   <data name="Status.TagsToTraditional" xml:space="preserve">
-    <value>Tags converted to Traditional Chinese (save to write)</value>
+    <value>Converted tags to Traditional Chinese. Save to write the files.</value>
   </data>
   <data name="Status.TagsToSimplified" xml:space="preserve">
-    <value>Tags converted to Simplified Chinese (save to write)</value>
+    <value>Converted tags to Simplified Chinese. Save to write the files.</value>
   </data>
   <data name="Status.RenameUnsupported" xml:space="preserve">
-    <value>This platform cannot rename files; use the desktop app.</value>
+    <value>Unable to rename this file. Check the file name, permissions, and whether its source supports renaming.</value>
   </data>
   <data name="Status.FileNameConverted" xml:space="preserve">
-    <value>File name conversion complete: {0} renamed</value>
+    <value>Converted file names for {0} files</value>
   </data>
   <data name="Status.FileNameConvertedPartial" xml:space="preserve">
-    <value>File name conversion complete: {0} renamed, {1} failed</value>
+    <value>Converted file names for {0} files; {1} failed. Check the file error details.</value>
   </data>
   <data name="Status.Restored" xml:space="preserve">
-    <value>Restored to the record from {0}</value>
+    <value>Restored the record from {0}. Save to write the file.</value>
   </data>
   <data name="Status.RestoreFailed" xml:space="preserve">
-    <value>Restore failed: {0}</value>
+    <value>Restore failed: {0}. Try again.</value>
   </data>
   <data name="Status.LyricsUpdated" xml:space="preserve">
-    <value>Lyrics updated (written when tags are saved)</value>
+    <value>Lyrics updated. Save to write the file.</value>
   </data>
   <data name="Status.CoverRemoved" xml:space="preserve">
-    <value>Cover removed (written when saved)</value>
+    <value>Cover removed. Save to write the file.</value>
   </data>
   <data name="Status.CoverUpdated" xml:space="preserve">
-    <value>Cover updated (written when saved)</value>
+    <value>Cover updated. Save to write the file.</value>
   </data>
   <data name="Status.EmptyList" xml:space="preserve">
-    <value>The list is empty</value>
+    <value>Add files to get started</value>
   </data>
   <data name="Status.FolderPickUnsupported" xml:space="preserve">
-    <value>This platform cannot pick folders; use Add Files with multi-select.</value>
+    <value>Folder selection is unavailable here. Use Add files and select multiple files.</value>
   </data>
   <data name="Status.ImportFailed" xml:space="preserve">
-    <value>Failed to import files: {0}</value>
+    <value>Could not import files: {0}. Check the files and try again.</value>
   </data>
   <data name="Status.FolderScanFailed" xml:space="preserve">
-    <value>Failed to scan folder: {0}</value>
+    <value>Could not scan the folder: {0}. Check its permissions and try again.</value>
   </data>
   <data name="Status.FolderScanning" xml:space="preserve">
     <value>Scanning folder…</value>
   </data>
   <data name="Status.AndroidRenameUnsupported" xml:space="preserve">
-    <value>These files were not granted write access. Re-import them with Add Folder to rename.</value>
+    <value>These files need write access. Re-import them with Add Folder.</value>
   </data>
   <data name="Status.UnsupportedFormat" xml:space="preserve">
-    <value>Unsupported format</value>
+    <value>Unsupported format. Choose a supported audio file.</value>
   </data>
   <data name="Count.Files" xml:space="preserve">
     <value>{0} files</value>
@@ -518,10 +518,10 @@
     <value>Fill empty fields only</value>
   </data>
   <data name="Merge.Replace" xml:space="preserve">
-    <value>Replace all</value>
+    <value>Replace all fields</value>
   </data>
   <data name="Merge.KeepExisting" xml:space="preserve">
-    <value>Keep existing</value>
+    <value>Keep existing fields</value>
   </data>
   <data name="Search.Searching" xml:space="preserve">
     <value>Searching…</value>
@@ -530,16 +530,16 @@
     <value>All sources</value>
   </data>
   <data name="Search.NoResults" xml:space="preserve">
-    <value>No results (check the network or source settings)</value>
+    <value>No matching songs. Try another keyword or source.</value>
   </data>
   <data name="Search.AcoustIdNoMatch" xml:space="preserve">
-    <value>AcoustID found no fingerprint match (this track may not be indexed)</value>
+    <value>No matching song found. Try a keyword search instead.</value>
   </data>
   <data name="Search.Conditions" xml:space="preserve">
-    <value>Search Criteria</value>
+    <value>Search criteria</value>
   </data>
   <data name="Search.EmptyHint" xml:space="preserve">
-    <value>Enter keywords and press Search</value>
+    <value>Enter a song title or artist, then select Search sources</value>
   </data>
   <data name="Field.Source" xml:space="preserve">
     <value>Source</value>
@@ -548,16 +548,16 @@
     <value>{0} candidates</value>
   </data>
   <data name="Search.Cancelled" xml:space="preserve">
-    <value>Cancelled</value>
+    <value>Search canceled</value>
   </data>
   <data name="Search.Failed" xml:space="preserve">
-    <value>Search failed: {0}</value>
+    <value>Search failed: {0}. Check your connection and try again.</value>
   </data>
   <data name="Search.SelectCandidate" xml:space="preserve">
-    <value>Select a candidate first</value>
+    <value>Select a candidate</value>
   </data>
   <data name="Search.LyricsSearching" xml:space="preserve">
-    <value>Searching lyrics…</value>
+    <value>Searching for lyrics…</value>
   </data>
   <data name="Search.LyricsNotFound" xml:space="preserve">
     <value>No lyrics found</value>
@@ -566,19 +566,19 @@
     <value>{0} results</value>
   </data>
   <data name="Search.CoverSearching" xml:space="preserve">
-    <value>Searching covers…</value>
+    <value>Searching for covers…</value>
   </data>
   <data name="Search.NoCoverCandidates" xml:space="preserve">
-    <value>No cover candidates</value>
+    <value>No covers available</value>
   </data>
   <data name="Search.CoverDownloading" xml:space="preserve">
     <value>Downloading cover…</value>
   </data>
   <data name="Search.CoverDownloadFailed" xml:space="preserve">
-    <value>Download failed</value>
+    <value>Cover download failed. Try again.</value>
   </data>
   <data name="Lyrics.SearchOnline" xml:space="preserve">
-    <value>Search Online</value>
+    <value>Search online lyrics</value>
   </data>
   <data name="Lyrics.ReformatTimeTags" xml:space="preserve">
     <value>Reformat time tags</value>
@@ -593,10 +593,10 @@
     <value>Delete header tags</value>
   </data>
   <data name="Lyrics.ShiftSeconds" xml:space="preserve">
-    <value>Shift (seconds)</value>
+    <value>Shift by (seconds)</value>
   </data>
   <data name="Lyrics.ApplyOps" xml:space="preserve">
-    <value>Apply</value>
+    <value>Apply changes</value>
   </data>
   <data name="Lyrics.ImportLrc" xml:space="preserve">
     <value>Import .lrc</value>
@@ -608,64 +608,64 @@
     <value>Encoding</value>
   </data>
   <data name="Lyrics.Applied" xml:space="preserve">
-    <value>Applied</value>
+    <value>Changes applied</value>
   </data>
   <data name="Lyrics.ImportTitle" xml:space="preserve">
-    <value>Import LRC</value>
+    <value>Import LRC lyrics</value>
   </data>
   <data name="Lyrics.FileType" xml:space="preserve">
-    <value>Lyrics</value>
+    <value>Lyrics files</value>
   </data>
   <data name="Lyrics.Imported" xml:space="preserve">
-    <value>Imported (encoding {0})</value>
+    <value>Imported lyrics ({0})</value>
   </data>
   <data name="Lyrics.SaveTitle" xml:space="preserve">
-    <value>Save LRC</value>
+    <value>Save LRC lyrics</value>
   </data>
   <data name="Lyrics.Saved" xml:space="preserve">
-    <value>Saved: {0} ({1})</value>
+    <value>Saved {0} ({1})</value>
   </data>
   <data name="Cover.NoCover" xml:space="preserve">
     <value>No cover</value>
   </data>
   <data name="Cover.SearchOnline" xml:space="preserve">
-    <value>Search Online</value>
+    <value>Search online covers</value>
   </data>
   <data name="Cover.PickLocal" xml:space="preserve">
-    <value>Choose Local File</value>
+    <value>Choose local image</value>
   </data>
   <data name="Cover.Export" xml:space="preserve">
-    <value>Export to File</value>
+    <value>Export cover</value>
   </data>
   <data name="Cover.Remove" xml:space="preserve">
-    <value>Remove Cover</value>
+    <value>Remove cover</value>
   </data>
   <data name="Cover.MaxSize" xml:space="preserve">
-    <value>Max size (KB)</value>
+    <value>Maximum size (KB)</value>
   </data>
   <data name="Cover.CannotShow" xml:space="preserve">
-    <value>Cannot display this image: {0}</value>
+    <value>Cannot display this image: {0}. Choose another image.</value>
   </data>
   <data name="Cover.Invalid" xml:space="preserve">
-    <value>Image format or size exceeds the settings (adjust the limits in Settings).</value>
+    <value>This image cannot be used. Choose another image or check the cover settings.</value>
   </data>
   <data name="Cover.PickTitle" xml:space="preserve">
-    <value>Choose Cover Image</value>
+    <value>Choose cover image</value>
   </data>
   <data name="Cover.ImageType" xml:space="preserve">
     <value>Images</value>
   </data>
   <data name="Cover.NoExport" xml:space="preserve">
-    <value>There is no cover to export</value>
+    <value>No cover to export</value>
   </data>
   <data name="Cover.ExportTitle" xml:space="preserve">
-    <value>Export Cover</value>
+    <value>Export cover</value>
   </data>
   <data name="Cover.Exported" xml:space="preserve">
-    <value>Exported: {0}</value>
+    <value>Exported {0}</value>
   </data>
   <data name="Cover.RemoveOnSave" xml:space="preserve">
-    <value>The cover will be removed when saved</value>
+    <value>The cover will be removed when you save</value>
   </data>
   <data name="History.NoRecords" xml:space="preserve">
     <value>No history for this file yet</value>
@@ -674,10 +674,10 @@
     <value>{0} records</value>
   </data>
   <data name="History.SelectRecord" xml:space="preserve">
-    <value>Select a record first</value>
+    <value>Select a record</value>
   </data>
   <data name="History.Restored" xml:space="preserve">
-    <value>Restored the selected record (written on the next save)</value>
+    <value>Restored the selected record. Save to write the file.</value>
   </data>
   <data name="History.Cleared" xml:space="preserve">
     <value>History cleared</value>
@@ -692,19 +692,19 @@
     <value>Presets</value>
   </data>
   <data name="Rename.PatternWatermark" xml:space="preserve">
-    <value>e.g. @5. @1 - @2 (@0 unused, @1 title … @8 album artist)</value>
+    <value>For example: @5. @1 - @2 (@0 is unused, @1 is title … @8 is album artist)</value>
   </data>
   <data name="Rename.AlsoLrc" xml:space="preserve">
-    <value>Also rename .lrc</value>
+    <value>Also rename .lrc files</value>
   </data>
   <data name="Rename.AlsoPic" xml:space="preserve">
     <value>Also rename cover files</value>
   </data>
   <data name="Rename.RegexWatermark" xml:space="preserve">
-    <value>Regex, e.g. ^(\d+)\. (.+) - (.+)$</value>
+    <value>Regular expression, for example: ^(\d+)\. (.+) - (.+)$</value>
   </data>
   <data name="Rename.GroupMapping" xml:space="preserve">
-    <value>Capture group mapping</value>
+    <value>Map capture groups to fields</value>
   </data>
   <data name="Rename.Group" xml:space="preserve">
     <value>Group {0}</value>
@@ -716,28 +716,28 @@
     <value>No change</value>
   </data>
   <data name="Rename.NoMatch" xml:space="preserve">
-    <value>File name does not match</value>
+    <value>File name does not match the pattern</value>
   </data>
   <data name="Rename.Parsed" xml:space="preserve">
     <value>Parsed</value>
   </data>
   <data name="Rename.FileCount" xml:space="preserve">
-    <value>{0} files, {1} can be renamed</value>
+    <value>{0} files; {1} can be renamed</value>
   </data>
   <data name="Rename.MatchCount" xml:space="preserve">
-    <value>{0} files, {1} matched</value>
+    <value>{0} files; {1} matched the pattern</value>
   </data>
   <data name="Rename.InvalidRegex" xml:space="preserve">
-    <value>Invalid regular expression</value>
+    <value>Invalid regular expression. Check the pattern and try again.</value>
   </data>
   <data name="Rename.DuplicateField" xml:space="preserve">
-    <value>A field cannot be mapped to multiple capture groups</value>
+    <value>Map each field to only one capture group</value>
   </data>
   <data name="Rename.AtLeastOneGroup" xml:space="preserve">
     <value>Map at least one capture group</value>
   </data>
   <data name="Rename.Applied" xml:space="preserve">
-    <value>Completed {0}, failed/skipped {1}</value>
+    <value>Completed {0}; {1} failed or were skipped</value>
   </data>
   <data name="Rename.TagsUpdated" xml:space="preserve">
     <value>Updated tags for {0} files</value>
@@ -746,22 +746,22 @@
     <value>The template cannot be empty</value>
   </data>
   <data name="PatternError.NoPlaceholder" xml:space="preserve">
-    <value>The template must contain at least one valid placeholder (@1–@8)</value>
+    <value>Add at least one valid placeholder (@1–@8) to the template</value>
   </data>
   <data name="PatternError.OnlyUnused" xml:space="preserve">
-    <value>Cannot use only @0</value>
+    <value>Use at least one content field (@1–@8)</value>
   </data>
   <data name="PatternError.DuplicatePlaceholder" xml:space="preserve">
-    <value>Placeholders cannot repeat</value>
+    <value>Use each placeholder only once</value>
   </data>
   <data name="PatternError.AdjacentPlaceholders" xml:space="preserve">
-    <value>Adjacent placeholders are ambiguous</value>
+    <value>Separate adjacent placeholders with a space or hyphen</value>
   </data>
   <data name="PatternError.UnknownPlaceholder" xml:space="preserve">
-    <value>Unknown placeholder (only @0–@8 are allowed)</value>
+    <value>Invalid placeholder. Use @0–@8.</value>
   </data>
   <data name="PatternError.Unknown" xml:space="preserve">
-    <value>Invalid template</value>
+    <value>Invalid template. Check it and try again.</value>
   </data>
   <data name="Settings.Search" xml:space="preserve">
     <value>Search</value>
@@ -773,58 +773,58 @@
     <value>Results per source</value>
   </data>
   <data name="Settings.AutoMatchThreads" xml:space="preserve">
-    <value>Auto-match concurrency</value>
+    <value>Concurrent auto-match tasks</value>
   </data>
   <data name="Settings.Sources" xml:space="preserve">
     <value>Online sources</value>
   </data>
   <data name="Settings.LastFmKey" xml:space="preserve">
-    <value>Last.fm API Key</value>
+    <value>Last.fm API key</value>
   </data>
   <data name="Settings.ITunesCountry" xml:space="preserve">
-    <value>iTunes store region</value>
+    <value>iTunes Store region</value>
   </data>
   <data name="Settings.MusicBrainzNote" xml:space="preserve">
-    <value>Last.fm requires an API key; leave it empty to skip this source.</value>
+    <value>Last.fm requires an API key. Leave it empty to skip this source.</value>
   </data>
   <data name="Settings.SourceOrder" xml:space="preserve">
-    <value>Enable and order (configured per category; higher entries are queried first)</value>
+    <value>Enable sources and choose their query order. Sources higher in the list are queried first.</value>
   </data>
   <data name="Settings.SourceIntro" xml:space="preserve">
-    <value>Tag Sources</value>
+    <value>Tag sources</value>
   </data>
   <data name="Settings.SourceIntroHint" xml:space="preserve">
-    <value>Capabilities, credentials and limits; adjust the query order in the list above.</value>
+    <value>Check each source's features, credentials and limits. Change the query order in the list above.</value>
   </data>
   <data name="Source.Intro.netease" xml:space="preserve">
-    <value>Chinese music search; tags, covers and lyrics.</value>
+    <value>Chinese music search for tags, covers and lyrics.</value>
   </data>
   <data name="Source.Intro.qq" xml:space="preserve">
-    <value>Chinese music search; tags and lyrics.</value>
+    <value>Chinese music search for tags and lyrics.</value>
   </data>
   <data name="Source.Intro.kugou" xml:space="preserve">
-    <value>Chinese music search; tags, covers and KRC lyrics.</value>
+    <value>Chinese music search for tags, covers and KRC lyrics.</value>
   </data>
   <data name="Source.Intro.kuwo" xml:space="preserve">
-    <value>Chinese music search and covers; the lyrics endpoint is currently unavailable.</value>
+    <value>Chinese music search and covers.</value>
   </data>
   <data name="Source.Intro.musicbrainz" xml:space="preserve">
-    <value>Open music metadata; requires an identifiable User-Agent and is limited to about 1 request/second.</value>
+    <value>Open music metadata; approximately one request per second.</value>
   </data>
   <data name="Source.Intro.acoustid" xml:space="preserve">
-    <value>Audio fingerprint lookup; needs the whole-track duration. Covers come from Cover Art Archive.</value>
+    <value>Audio fingerprint matching; covers come from Cover Art Archive.</value>
   </data>
   <data name="Source.Intro.coverart" xml:space="preserve">
-    <value>Cover Art Archive; MusicBrainz-linked covers by release.</value>
+    <value>Covers from Cover Art Archive, linked to MusicBrainz releases.</value>
   </data>
   <data name="Source.Intro.itunes" xml:space="preserve">
-    <value>Apple iTunes Search; search by country/region, no API key required.</value>
+    <value>Apple iTunes Search by country or region. No API key required.</value>
   </data>
   <data name="Source.Intro.lastfm" xml:space="preserve">
-    <value>Requires your own API key; skipped automatically when empty.</value>
+    <value>Enter an API key to enable this source; it is skipped when empty.</value>
   </data>
   <data name="Source.Intro.lrclib" xml:space="preserve">
-    <value>Public lyrics library; plain and synced lyrics, no key required.</value>
+    <value>Public lyrics library with plain and synced lyrics. No API key required.</value>
   </data>
   <data name="Settings.TabTags" xml:space="preserve">
     <value>Tags</value>
@@ -860,7 +860,7 @@
     <value>Save directory</value>
   </data>
   <data name="Settings.SaveDirectoryWatermark" xml:space="preserve">
-    <value>Empty = same folder as audio</value>
+    <value>Leave empty to use the audio file's folder</value>
   </data>
   <data name="Settings.LrcFileNameFormat" xml:space="preserve">
     <value>File name format</value>
@@ -869,16 +869,16 @@
     <value>Covers</value>
   </data>
   <data name="Settings.MaxSizeKb" xml:space="preserve">
-    <value>Max size (KB)</value>
+    <value>Maximum size (KB)</value>
   </data>
   <data name="Settings.MaxWidth" xml:space="preserve">
-    <value>Max width</value>
+    <value>Maximum width</value>
   </data>
   <data name="Settings.MaxHeight" xml:space="preserve">
-    <value>Max height</value>
+    <value>Maximum height</value>
   </data>
   <data name="Settings.CoverFormats" xml:space="preserve">
-    <value>Supports jpg and png; other formats are converted automatically.</value>
+    <value>Use JPG or PNG. Other formats are converted automatically.</value>
   </data>
   <data name="Settings.Writing" xml:space="preserve">
     <value>Writing</value>
@@ -887,7 +887,7 @@
     <value>ID3v2 version</value>
   </data>
   <data name="Settings.KeepMtime" xml:space="preserve">
-    <value>Keep file modified time</value>
+    <value>Keep the file's modification time</value>
   </data>
   <data name="Settings.WriteLyrics" xml:space="preserve">
     <value>Write lyrics to tags</value>
@@ -953,76 +953,76 @@
     <value>Lyrics</value>
   </data>
   <data name="SourceOrder.Hint" xml:space="preserve">
-    <value>Check to enable; ↑ ↓ to reorder, higher is queried first</value>
+    <value>Select a source to enable it. Use the up and down arrows to change the query order.</value>
   </data>
   <data name="FileType.Audio" xml:space="preserve">
     <value>Audio files</value>
   </data>
   <data name="FileType.PickAudio" xml:space="preserve">
-    <value>Choose Audio Files</value>
+    <value>Choose audio files</value>
   </data>
   <data name="FileType.PickFolder" xml:space="preserve">
-    <value>Choose Music Folder</value>
+    <value>Choose music folder</value>
   </data>
   <data name="FileType.Lyrics" xml:space="preserve">
-    <value>Lyrics</value>
+    <value>Lyrics files</value>
   </data>
   <data name="FileType.Image" xml:space="preserve">
     <value>Images</value>
   </data>
   <data name="About.Description" xml:space="preserve">
-    <value>Cross-platform music tag editor</value>
+    <value>Music tag editor for Windows, Linux and Android</value>
   </data>
   <data name="About.Repository" xml:space="preserve">
-    <value>GitHub Repository</value>
+    <value>GitHub repository</value>
   </data>
   <data name="About.CheckUpdates" xml:space="preserve">
-    <value>Check for Updates</value>
+    <value>Check for updates</value>
   </data>
   <data name="About.Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
   <data name="Update.AvailableStatus" xml:space="preserve">
-    <value>New version v{0} available; see Help → Check for Updates</value>
+    <value>Version {0} is available. Open Help → Check for updates.</value>
   </data>
   <data name="Update.Checking" xml:space="preserve">
     <value>Checking for updates…</value>
   </data>
   <data name="Update.NewVersion" xml:space="preserve">
-    <value>New version v{0} available (current v{1})</value>
+    <value>Version {0} is available; you have {1}</value>
   </data>
   <data name="Update.Latest" xml:space="preserve">
-    <value>You are on the latest version v{0}</value>
+    <value>You have the latest version ({0})</value>
   </data>
   <data name="Update.Failed" xml:space="preserve">
-    <value>Failed to check for updates. Please try again later.</value>
+    <value>Could not check for updates. Check your connection and try again.</value>
   </data>
   <data name="Update.OpenRelease" xml:space="preserve">
-    <value>Open Release Page</value>
+    <value>Open release page</value>
   </data>
   <data name="Update.NoNotes" xml:space="preserve">
-    <value>(No release notes for this version)</value>
+    <value>No release notes for this version.</value>
   </data>
   <data name="Update.WhatsNew" xml:space="preserve">
-    <value>What's new in v{0}</value>
+    <value>What's new in {0}</value>
   </data>
   <data name="Mobile.EmptyHint" xml:space="preserve">
-    <value>Tap + in the top-right to add music files; saving writes changes back to the original file.</value>
+    <value>Tap + in the top-right corner to add music files. Saving writes changes to the original file.</value>
   </data>
   <data name="Mobile.Back" xml:space="preserve">
     <value>Back</value>
   </data>
   <data name="Mobile.OnlineMatch" xml:space="preserve">
-    <value>Online Match</value>
+    <value>Match tags</value>
   </data>
   <data name="Mobile.History" xml:space="preserve">
-    <value>History</value>
+    <value>Tag history</value>
   </data>
   <data name="Mobile.ClearTags" xml:space="preserve">
-    <value>Clear Tags</value>
+    <value>Clear tags (without writing)</value>
   </data>
   <data name="Mobile.RemoveFromList" xml:space="preserve">
-    <value>Remove from List</value>
+    <value>Remove from list</value>
   </data>
   <data name="AutoMatch.FileCount" xml:space="preserve">
     <value>{0} files will be matched</value>
@@ -1043,19 +1043,19 @@
     <value>Enable at least one online source</value>
   </data>
   <data name="Error.UnsupportedFormat" xml:space="preserve">
-    <value>Unsupported format</value>
+    <value>Unsupported format. Choose a supported audio file.</value>
   </data>
   <data name="Rename.EmptyName" xml:space="preserve">
-    <value>The generated file name is empty</value>
+    <value>The generated file name is empty. Check the template and fields.</value>
   </data>
   <data name="Rename.NotRenameable" xml:space="preserve">
-    <value>This file cannot be renamed</value>
+    <value>This file cannot be renamed. Check the file name, permissions, and whether its source supports renaming.</value>
   </data>
   <data name="Status.CopyFailed" xml:space="preserve">
-    <value>Copy failed</value>
+    <value>Copy failed. Check the file error details and try again.</value>
   </data>
   <data name="Settings.SearchHint" xml:space="preserve">
-    <value>Higher concurrency is faster, but too many requests may be rate-limited.</value>
+    <value>Higher concurrency speeds up searches; too many requests may be rate-limited by online services.</value>
   </data>
   <data name="Settings.Connection" xml:space="preserve">
     <value>Connection</value>
@@ -1067,10 +1067,10 @@
     <value>Saving</value>
   </data>
   <data name="Settings.KeepOriginalCover" xml:space="preserve">
-    <value>Insert original cover</value>
+    <value>Keep the original cover</value>
   </data>
   <data name="Settings.KeepOriginalCoverHint" xml:space="preserve">
-    <value>When checked, covers from online sources or local files are written as-is, without resizing or re-encoding; the size limits below are ignored.</value>
+    <value>Write covers from online sources or local files as-is, without resizing or re-encoding. The size limits below do not apply.</value>
   </data>
   <data name="Settings.PictureLimits" xml:space="preserve">
     <value>Size limits</value>
@@ -1082,9 +1082,9 @@
     <value>Updates</value>
   </data>
   <data name="About.Features" xml:space="preserve">
-    <value>Read and write title, artist, album, album artist, year, track, disc, genre, composer, comment, lyrics and cover art.</value>
+    <value>Read and write title, artist, album, album artist, year, track, disc, genre, composer, comment, lyrics and cover tags.</value>
   </data>
   <data name="About.Formats" xml:space="preserve">
-    <value>Supports MP3, FLAC, M4A, OGG/Opus, WAV, APE, WMA, DSF and other common audio formats.</value>
+    <value>Supports MP3, FLAC, M4A, OGG/Opus, WAV, APE, WMA and DSF.</value>
   </data>
 </root>

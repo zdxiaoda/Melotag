@@ -3,6 +3,7 @@ namespace Melotag.Droid;
 using Android.Content;
 using Android.Provider;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 using Microsoft.Win32.SafeHandles;
 
 /// <summary>
@@ -105,14 +106,14 @@ public sealed class SafFileHandle : IFileHandle
     public IFileHandle Rename(string newFileName)
     {
         if (!CanRename)
-            throw new InvalidOperationException("该文件不支持重命名");
+            throw new InvalidOperationException(CoreLocalizer.T("File.RenameUnsupported"));
 
         if (string.IsNullOrWhiteSpace(newFileName) ||
             !string.Equals(Path.GetFileName(newFileName), newFileName, StringComparison.Ordinal))
-            throw new ArgumentException("文件名不能包含目录", nameof(newFileName));
+            throw new ArgumentException(CoreLocalizer.T("Error.FileNameContainsPath"), nameof(newFileName));
 
         var renamedUri = DocumentsContract.RenameDocument(_resolver, Document.Uri, newFileName)
-            ?? throw new IOException("改名失败");
+            ?? throw new IOException(CoreLocalizer.T("File.RenameFailed"));
 
         var updated = Document with
         {
@@ -198,7 +199,7 @@ public sealed class SafFileHandle : IFileHandle
 
         Directory.CreateDirectory(Path.GetDirectoryName(_cachePath)!);
         using var input = _resolver.OpenInputStream(Document.Uri)
-            ?? throw new IOException("无法读取所选文档");
+            ?? throw new IOException(CoreLocalizer.T("File.ReadFailed"));
         using var output = new FileStream(_cachePath, FileMode.Create, FileAccess.Write, FileShare.None);
         input.CopyTo(output);
         output.Flush();
@@ -221,7 +222,7 @@ public sealed class SafFileHandle : IFileHandle
     internal void CopyBack()
     {
         using var output = _resolver.OpenOutputStream(Document.Uri, "wt")
-            ?? throw new IOException("无法写入所选文档，可能是只读授权");
+            ?? throw new IOException(CoreLocalizer.T("File.WriteReadOnly"));
 
         using var input = new FileStream(_cachePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         input.CopyTo(output);

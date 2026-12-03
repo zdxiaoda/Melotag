@@ -1,6 +1,7 @@
 namespace Melotag.Core.Rename;
 
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 using Melotag.Core.Models;
 
 public sealed record RenamePreview(IFileHandle Source, string TargetName, string? Error)
@@ -75,18 +76,18 @@ public sealed class RenameService
 
     public static string Describe(PatternError error) => error switch
     {
-        PatternError.Empty => "模板不能为空",
-        PatternError.NoPlaceholder => "模板必须包含至少一个有效占位符（@1–@8）",
-        PatternError.OnlyUnused => "不能只使用 @0",
-        PatternError.DuplicatePlaceholder => "占位符不能重复",
-        PatternError.AdjacentPlaceholders => "相邻占位符会产生歧义",
-        PatternError.UnknownPlaceholder => "存在未知占位符（只能使用 @0–@8）",
-        _ => "模板无效",
+        PatternError.Empty => CoreLocalizer.T("Rename.Pattern.Empty"),
+        PatternError.NoPlaceholder => CoreLocalizer.T("Rename.Pattern.NoPlaceholder"),
+        PatternError.OnlyUnused => CoreLocalizer.T("Rename.Pattern.OnlyUnused"),
+        PatternError.DuplicatePlaceholder => CoreLocalizer.T("Rename.Pattern.DuplicatePlaceholder"),
+        PatternError.AdjacentPlaceholders => CoreLocalizer.T("Rename.Pattern.AdjacentPlaceholders"),
+        PatternError.UnknownPlaceholder => CoreLocalizer.T("Rename.Pattern.UnknownPlaceholder"),
+        _ => CoreLocalizer.T("Rename.Pattern.Unknown"),
     };
 
     public RenameResult Apply(RenamePreview preview, bool alsoRenameLyrics, bool alsoRenamePictures)
     {
-        if (!preview.IsValid) throw new InvalidOperationException(preview.Error ?? "无变化");
+        if (!preview.IsValid) throw new InvalidOperationException(preview.Error ?? CoreLocalizer.T("Rename.NoChanges"));
 
         var source = preview.Source;
         var oldBase = source.FileNameWithoutExtension;
@@ -157,7 +158,7 @@ public sealed class RenameService
         if (!file.CanRename) throw new InvalidOperationException(NotRenameableError);
 
         var name = policy.Sanitize(newBaseName);
-        if (IsBlankName(name)) throw new InvalidOperationException("新文件名为空");
+        if (IsBlankName(name)) throw new InvalidOperationException(CoreLocalizer.T("Rename.EmptyNewFileName"));
 
         var target = MakeUnique(file, name + file.Extension);
         if (!Differs(file.FileName, target))

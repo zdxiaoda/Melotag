@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Field.None" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="Field.Artist" xml:space="preserve">
+    <value>艺术家</value>
+  </data>
+  <data name="Field.Album" xml:space="preserve">
+    <value>专辑</value>
+  </data>
+  <data name="Field.Disc" xml:space="preserve">
+    <value>碟号</value>
+  </data>
+  <data name="Field.Track" xml:space="preserve">
+    <value>音轨</value>
+  </data>
+  <data name="Field.Year" xml:space="preserve">
+    <value>年份</value>
+  </data>
+  <data name="Field.Comment" xml:space="preserve">
+    <value>注释</value>
+  </data>
+  <data name="Field.AlbumArtist" xml:space="preserve">
+    <value>专辑艺术家</value>
+  </data>
+  <data name="Field.Unknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="Error.FileNameContainsPath" xml:space="preserve">
+    <value>文件名不能包含目录</value>
+  </data>
+  <data name="Error.UnknownEncoding" xml:space="preserve">
+    <value>未知编码：{0}</value>
+  </data>
+  <data name="Rename.Pattern.Empty" xml:space="preserve">
+    <value>模板不能为空</value>
+  </data>
+  <data name="Rename.Pattern.NoPlaceholder" xml:space="preserve">
+    <value>模板至少需要一个有效占位符（@1–@8）</value>
+  </data>
+  <data name="Rename.Pattern.OnlyUnused" xml:space="preserve">
+    <value>请至少使用一个有效字段（@1–@8）</value>
+  </data>
+  <data name="Rename.Pattern.DuplicatePlaceholder" xml:space="preserve">
+    <value>每个占位符只能使用一次</value>
+  </data>
+  <data name="Rename.Pattern.AdjacentPlaceholders" xml:space="preserve">
+    <value>请用空格或连字符分隔相邻占位符</value>
+  </data>
+  <data name="Rename.Pattern.UnknownPlaceholder" xml:space="preserve">
+    <value>占位符无效，请使用 @0–@8</value>
+  </data>
+  <data name="Rename.Pattern.Unknown" xml:space="preserve">
+    <value>模板无效，请检查后重试</value>
+  </data>
+  <data name="Rename.NoChanges" xml:space="preserve">
+    <value>文件名没有变化</value>
+  </data>
+  <data name="Rename.EmptyNewFileName" xml:space="preserve">
+    <value>新文件名为空，请检查文件名</value>
+  </data>
+  <data name="Rename.Regex.Empty" xml:space="preserve">
+    <value>请输入正则表达式</value>
+  </data>
+  <data name="Rename.Regex.NoGroups" xml:space="preserve">
+    <value>至少映射一个捕获组</value>
+  </data>
+  <data name="Rename.Regex.GroupStart" xml:space="preserve">
+    <value>捕获组编号必须从 1 开始</value>
+  </data>
+  <data name="Rename.Regex.DuplicateField" xml:space="preserve">
+    <value>同一个字段不能映射多个捕获组</value>
+  </data>
+  <data name="Rename.Regex.UnknownGroup" xml:space="preserve">
+    <value>映射了不存在的捕获组（最大 {0}）</value>
+  </data>
+  <data name="File.RenameUnsupported" xml:space="preserve">
+    <value>此文件不支持重命名</value>
+  </data>
+  <data name="File.RenameFailed" xml:space="preserve">
+    <value>无法重命名此文件，请检查文件名、权限或文件来源是否支持改名</value>
+  </data>
+  <data name="File.ReadFailed" xml:space="preserve">
+    <value>无法读取所选文件</value>
+  </data>
+  <data name="File.WriteReadOnly" xml:space="preserve">
+    <value>无法写入所选文件，请检查写入权限</value>
+  </data>
+  <data name="Acoustid.DecodeTimeout" xml:space="preserve">
+    <value>AcoustID：解码超时，请检查文件是否包含音频轨</value>
+  </data>
+  <data name="Acoustid.UnsupportedSource" xml:space="preserve">
+    <value>AcoustID：不支持此文件来源</value>
+  </data>
+  <data name="Acoustid.OpenFailed" xml:space="preserve">
+    <value>AcoustID：无法打开文件</value>
+  </data>
+  <data name="Acoustid.DecodeFailed" xml:space="preserve">
+    <value>AcoustID：无法解码文件（{0}）</value>
+  </data>
+  <data name="Acoustid.InitializeFailed" xml:space="preserve">
+    <value>AcoustID：指纹初始化失败</value>
+  </data>
+  <data name="Acoustid.DecoderInitFailed" xml:space="preserve">
+    <value>AcoustID 不可用：系统音频解码器初始化失败</value>
+  </data>
+  <data name="Acoustid.DecoderMissingLinux" xml:space="preserve">
+    <value>AcoustID 不可用：请安装系统解码组件 gstreamer1.0-libav</value>
+  </data>
+  <data name="Acoustid.DurationFailed" xml:space="preserve">
+    <value>AcoustID：无法确定文件时长</value>
+  </data>
+  <data name="Acoustid.RequestTimeout" xml:space="preserve">
+    <value>AcoustID：请求超时，请重试</value>
+  </data>
+  <data name="Acoustid.NetworkFailed" xml:space="preserve">
+    <value>AcoustID：网络连接失败，请检查网络后重试</value>
+  </data>
+  <data name="Acoustid.HttpFailed" xml:space="preserve">
+    <value>AcoustID：查询失败（HTTP {0}），请稍后重试</value>
+  </data>
+  <data name="Acoustid.InvalidResponse" xml:space="preserve">
+    <value>AcoustID：服务返回了无法解析的数据</value>
+  </data>
+  <data name="Acoustid.ServiceError" xml:space="preserve">
+    <value>AcoustID：{0}（{1}）</value>
+  </data>
+  <data name="Acoustid.ServiceErrorMessage" xml:space="preserve">
+    <value>AcoustID：{0}</value>
+  </data>
+  <data name="Acoustid.ServiceErrorCode" xml:space="preserve">
+    <value>AcoustID：服务返回错误 {0}</value>
+  </data>
+  <data name="Acoustid.ServiceErrorUnknown" xml:space="preserve">
+    <value>AcoustID：服务返回错误，请稍后重试</value>
+  </data>
+  <data name="Acoustid.GstreamerMissing" xml:space="preserve">
+    <value>AcoustID 不可用：未找到 GStreamer，请安装 gstreamer1.0 和 gstreamer1.0-libav</value>
+  </data>
+  <data name="Acoustid.GstreamerIncomplete" xml:space="preserve">
+    <value>AcoustID 不可用：GStreamer 组件不完整，请安装 gstreamer1.0-plugins-base、gstreamer1.0-plugins-good 和 gstreamer1.0-libav</value>
+  </data>
+  <data name="Acoustid.PipelineCreateFailed" xml:space="preserve">
+    <value>AcoustID：无法创建解码管线</value>
+  </data>
+  <data name="Acoustid.PipelineBuildFailed" xml:space="preserve">
+    <value>AcoustID：无法构建解码管线</value>
+  </data>
+  <data name="Acoustid.DecodeStartFailed" xml:space="preserve">
+    <value>AcoustID：无法启动解码</value>
+  </data>
+  <data name="Acoustid.NoAudioTrack" xml:space="preserve">
+    <value>AcoustID：文件中没有可解码的音频轨</value>
+  </data>
+  <data name="Acoustid.UnknownError" xml:space="preserve">
+    <value>未知错误</value>
+  </data>
+  <data name="Lastfm.ServiceError" xml:space="preserve">
+    <value>Last.fm：服务返回错误，请稍后重试</value>
+  </data>
+  <data name="Lyrics.PlainText" xml:space="preserve">
+    <value>纯文本</value>
+  </data>
+  <data name="Lyrics.Synced" xml:space="preserve">
+    <value>同步歌词</value>
+  </data>
+  <data name="TagSearch.QueryFailed" xml:space="preserve">
+    <value>查询失败，请检查网络后重试</value>
+  </data>
+</root>

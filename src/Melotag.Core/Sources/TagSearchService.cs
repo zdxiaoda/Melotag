@@ -1,5 +1,7 @@
 namespace Melotag.Core.Sources;
 
+using Melotag.Core.Localization;
+
 public sealed class TagSearchService
 {
     private readonly IReadOnlyList<ITagSource> _sources;
@@ -44,7 +46,7 @@ public sealed class TagSearchService
                 // 失败仍然返回空结果，但要让用户看到「这个源有问题」，而不是像「没有匹配」。
                 // 源自己已经写过更具体的原因时保留它。
                 if (source is TagSourceBase tagSource && string.IsNullOrWhiteSpace(tagSource.LastError))
-                    tagSource.SetError("查询失败");
+                    tagSource.SetError(CoreLocalizer.T("TagSearch.QueryFailed"));
                 return (IReadOnlyList<TagCandidate>)[];
             }
             finally

@@ -1,6 +1,7 @@
 namespace Melotag.Core.Sources;
 
 using System.Text.Json;
+using Melotag.Core.Localization;
 
 /// <summary>MusicBrainz 官方 API（要求 UA 带联系方式，且 ≤1 req/s）。</summary>
 public sealed class MusicBrainzSource : TagSourceBase
@@ -199,7 +200,7 @@ public sealed class LastFmSource : TagSourceBase
         {
             var message = JsonFields.String(doc.RootElement, "message");
             LastError = string.IsNullOrWhiteSpace(message)
-                ? "Last.fm：接口返回错误"
+                ? CoreLocalizer.T("Lastfm.ServiceError")
                 : $"Last.fm：{message}";
             return [];
         }
@@ -272,7 +273,7 @@ public sealed class LrclibSource : TagSourceBase
                 Artist: JsonFields.String(item, "artistName"),
                 Album: JsonFields.String(item, "albumName"),
                 LyricsText: lyrics,
-                Detail: string.IsNullOrWhiteSpace(synced) ? "纯文本" : "同步歌词"));
+                Detail: string.IsNullOrWhiteSpace(synced) ? CoreLocalizer.T("Lyrics.PlainText") : CoreLocalizer.T("Lyrics.Synced")));
         }
 
         return list;

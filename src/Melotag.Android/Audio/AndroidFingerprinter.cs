@@ -6,6 +6,7 @@ using Android.Content;
 using Android.Content.Res;
 using Android.Media;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 
 /// <summary>
 /// Android 端指纹：ContentResolver 打开文件描述符 → MediaCodec 平台解码 PCM →
@@ -26,7 +27,7 @@ public sealed class AndroidFingerprinter : IFingerprinter
     /// <summary>解码墙钟上限：正常解码 120 秒音频远快于此，超出说明解码器卡死。</summary>
     private static readonly TimeSpan DecodeBudget = TimeSpan.FromSeconds(AnalyzeSeconds * 3.0 + 30);
 
-    private const string TimeoutMessage = "AcoustID：解码超时（文件可能不含音频轨）";
+    private static string TimeoutMessage => CoreLocalizer.T("Acoustid.DecodeTimeout");
 
     private readonly Context _context;
 
@@ -44,7 +45,7 @@ public sealed class AndroidFingerprinter : IFingerprinter
         LastError = null;
         if (file is not SafFileHandle saf)
         {
-            LastError = "AcoustID：不支持的文件来源";
+            LastError = CoreLocalizer.T("Acoustid.UnsupportedSource");
             return null;
         }
 
@@ -53,14 +54,14 @@ public sealed class AndroidFingerprinter : IFingerprinter
             using var afd = _context.ContentResolver.OpenAssetFileDescriptor(saf.Document.Uri, "r");
             if (afd is null)
             {
-                LastError = "AcoustID：无法打开该文件";
+                LastError = CoreLocalizer.T("Acoustid.OpenFailed");
                 return null;
             }
 
             using var fd = afd.FileDescriptor;
             if (fd is null)
             {
-                LastError = "AcoustID：无法打开该文件";
+                LastError = CoreLocalizer.T("Acoustid.OpenFailed");
                 return null;
             }
 
@@ -68,7 +69,7 @@ public sealed class AndroidFingerprinter : IFingerprinter
         }
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
-            LastError = $"AcoustID：无法解码该文件（{ex.Message}）";
+            LastError = CoreLocalizer.F("Acoustid.DecodeFailed", ex.Message);
             return null;
         }
     }
@@ -156,7 +157,7 @@ public sealed class AndroidFingerprinter : IFingerprinter
         var startedChannels = 0;
         if (!StartChroma(chroma, sampleRate, channels, ref startedRate, ref startedChannels))
         {
-            LastError = "AcoustID：指纹初始化失败";
+            LastError = CoreLocalizer.T("Acoustid.InitializeFailed");
             return null;
         }
 
@@ -222,7 +223,7 @@ public sealed class AndroidFingerprinter : IFingerprinter
                 {
                     if (!StartChroma(chroma, newRate, newChannels, ref startedRate, ref startedChannels))
                     {
-                        LastError = "AcoustID：指纹初始化失败";
+                        LastError = CoreLocalizer.T("Acoustid.InitializeFailed");
                         return null;
                     }
 

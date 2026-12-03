@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Field.None" xml:space="preserve">
+    <value>使用しない</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>タイトル</value>
+  </data>
+  <data name="Field.Artist" xml:space="preserve">
+    <value>アーティスト</value>
+  </data>
+  <data name="Field.Album" xml:space="preserve">
+    <value>アルバム</value>
+  </data>
+  <data name="Field.Disc" xml:space="preserve">
+    <value>ディスク</value>
+  </data>
+  <data name="Field.Track" xml:space="preserve">
+    <value>トラック</value>
+  </data>
+  <data name="Field.Year" xml:space="preserve">
+    <value>年</value>
+  </data>
+  <data name="Field.Comment" xml:space="preserve">
+    <value>コメント</value>
+  </data>
+  <data name="Field.AlbumArtist" xml:space="preserve">
+    <value>アルバムアーティスト</value>
+  </data>
+  <data name="Field.Unknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="Error.FileNameContainsPath" xml:space="preserve">
+    <value>ファイル名にディレクトリパスは含められません</value>
+  </data>
+  <data name="Error.UnknownEncoding" xml:space="preserve">
+    <value>不明なエンコード：{0}</value>
+  </data>
+  <data name="Rename.Pattern.Empty" xml:space="preserve">
+    <value>テンプレートを入力してください</value>
+  </data>
+  <data name="Rename.Pattern.NoPlaceholder" xml:space="preserve">
+    <value>テンプレートに有効なプレースホルダー（@1–@8）を1つ以上含めてください</value>
+  </data>
+  <data name="Rename.Pattern.OnlyUnused" xml:space="preserve">
+    <value>内容のあるフィールド（@1–@8）を1つ以上使用してください</value>
+  </data>
+  <data name="Rename.Pattern.DuplicatePlaceholder" xml:space="preserve">
+    <value>各プレースホルダーは1回だけ使用してください</value>
+  </data>
+  <data name="Rename.Pattern.AdjacentPlaceholders" xml:space="preserve">
+    <value>連続するプレースホルダーはスペースまたはハイフンで区切ってください</value>
+  </data>
+  <data name="Rename.Pattern.UnknownPlaceholder" xml:space="preserve">
+    <value>無効なプレースホルダーです。@0–@8 を使用してください。</value>
+  </data>
+  <data name="Rename.Pattern.Unknown" xml:space="preserve">
+    <value>テンプレートが無効です。確認して再試行してください。</value>
+  </data>
+  <data name="Rename.NoChanges" xml:space="preserve">
+    <value>ファイル名は変更されていません</value>
+  </data>
+  <data name="Rename.EmptyNewFileName" xml:space="preserve">
+    <value>新しいファイル名が空です。ファイル名を確認してください。</value>
+  </data>
+  <data name="Rename.Regex.Empty" xml:space="preserve">
+    <value>正規表現を入力してください</value>
+  </data>
+  <data name="Rename.Regex.NoGroups" xml:space="preserve">
+    <value>キャプチャグループを1つ以上マッピングしてください</value>
+  </data>
+  <data name="Rename.Regex.GroupStart" xml:space="preserve">
+    <value>キャプチャグループ番号は1から始めてください</value>
+  </data>
+  <data name="Rename.Regex.DuplicateField" xml:space="preserve">
+    <value>同じフィールドを複数のキャプチャグループにマッピングできません</value>
+  </data>
+  <data name="Rename.Regex.UnknownGroup" xml:space="preserve">
+    <value>存在しないキャプチャグループです（最大 {0}）</value>
+  </data>
+  <data name="File.RenameUnsupported" xml:space="preserve">
+    <value>このファイルは名前変更に対応していません</value>
+  </data>
+  <data name="File.RenameFailed" xml:space="preserve">
+    <value>このファイルの名前を変更できません。ファイル名、権限、ソースが名前変更に対応しているかを確認してください。</value>
+  </data>
+  <data name="File.ReadFailed" xml:space="preserve">
+    <value>選択したファイルを読み込めません</value>
+  </data>
+  <data name="File.WriteReadOnly" xml:space="preserve">
+    <value>選択したファイルに書き込めません。書き込み権限を確認してください。</value>
+  </data>
+  <data name="Acoustid.DecodeTimeout" xml:space="preserve">
+    <value>AcoustID：デコードがタイムアウトしました。ファイルに音声トラックが含まれているか確認してください。</value>
+  </data>
+  <data name="Acoustid.UnsupportedSource" xml:space="preserve">
+    <value>AcoustID：このファイルのソースには対応していません</value>
+  </data>
+  <data name="Acoustid.OpenFailed" xml:space="preserve">
+    <value>AcoustID：ファイルを開けません</value>
+  </data>
+  <data name="Acoustid.DecodeFailed" xml:space="preserve">
+    <value>AcoustID：ファイルをデコードできません（{0}）</value>
+  </data>
+  <data name="Acoustid.InitializeFailed" xml:space="preserve">
+    <value>AcoustID：フィンガープリントの初期化に失敗しました</value>
+  </data>
+  <data name="Acoustid.DecoderInitFailed" xml:space="preserve">
+    <value>AcoustID を利用できません：システムの音声デコーダーを初期化できませんでした</value>
+  </data>
+  <data name="Acoustid.DecoderMissingLinux" xml:space="preserve">
+    <value>AcoustID を利用できません：システムデコーダー gstreamer1.0-libav をインストールしてください</value>
+  </data>
+  <data name="Acoustid.DurationFailed" xml:space="preserve">
+    <value>AcoustID：ファイルの再生時間を取得できません</value>
+  </data>
+  <data name="Acoustid.RequestTimeout" xml:space="preserve">
+    <value>AcoustID：リクエストがタイムアウトしました。再試行してください。</value>
+  </data>
+  <data name="Acoustid.NetworkFailed" xml:space="preserve">
+    <value>AcoustID：ネットワーク接続に失敗しました。接続を確認して再試行してください。</value>
+  </data>
+  <data name="Acoustid.HttpFailed" xml:space="preserve">
+    <value>AcoustID：クエリに失敗しました（HTTP {0}）。しばらくしてから再試行してください。</value>
+  </data>
+  <data name="Acoustid.InvalidResponse" xml:space="preserve">
+    <value>AcoustID：サービスから解析できないデータが返されました</value>
+  </data>
+  <data name="Acoustid.ServiceError" xml:space="preserve">
+    <value>AcoustID：{0}（{1}）</value>
+  </data>
+  <data name="Acoustid.ServiceErrorMessage" xml:space="preserve">
+    <value>AcoustID：{0}</value>
+  </data>
+  <data name="Acoustid.ServiceErrorCode" xml:space="preserve">
+    <value>AcoustID：サービスがエラー {0} を返しました</value>
+  </data>
+  <data name="Acoustid.ServiceErrorUnknown" xml:space="preserve">
+    <value>AcoustID：サービスがエラーを返しました。しばらくしてから再試行してください。</value>
+  </data>
+  <data name="Acoustid.GstreamerMissing" xml:space="preserve">
+    <value>AcoustID を利用できません：GStreamer が見つかりません。gstreamer1.0 と gstreamer1.0-libav をインストールしてください。</value>
+  </data>
+  <data name="Acoustid.GstreamerIncomplete" xml:space="preserve">
+    <value>AcoustID を利用できません：GStreamer のコンポーネントが不足しています。gstreamer1.0-plugins-base、gstreamer1.0-plugins-good、gstreamer1.0-libav をインストールしてください。</value>
+  </data>
+  <data name="Acoustid.PipelineCreateFailed" xml:space="preserve">
+    <value>AcoustID：デコードパイプラインを作成できません</value>
+  </data>
+  <data name="Acoustid.PipelineBuildFailed" xml:space="preserve">
+    <value>AcoustID：デコードパイプラインを構築できません</value>
+  </data>
+  <data name="Acoustid.DecodeStartFailed" xml:space="preserve">
+    <value>AcoustID：デコードを開始できません</value>
+  </data>
+  <data name="Acoustid.NoAudioTrack" xml:space="preserve">
+    <value>AcoustID：ファイルにデコード可能な音声トラックがありません</value>
+  </data>
+  <data name="Acoustid.UnknownError" xml:space="preserve">
+    <value>不明なエラー</value>
+  </data>
+  <data name="Lastfm.ServiceError" xml:space="preserve">
+    <value>Last.fm：サービスがエラーを返しました。しばらくしてから再試行してください。</value>
+  </data>
+  <data name="Lyrics.PlainText" xml:space="preserve">
+    <value>プレーンテキスト</value>
+  </data>
+  <data name="Lyrics.Synced" xml:space="preserve">
+    <value>同期歌詞</value>
+  </data>
+  <data name="TagSearch.QueryFailed" xml:space="preserve">
+    <value>クエリに失敗しました。ネットワーク接続を確認して再試行してください。</value>
+  </data>
+</root>

@@ -26,7 +26,7 @@
     <value>クロスプラットフォーム音楽タグエディター</value>
   </data>
   <data name="App.AndroidNote" xml:space="preserve">
-    <value>Android のファイル選択から追加した曲は、保存すると元のファイルに書き戻されます。</value>
+    <value>Android のファイル選択から追加した曲は、元のファイルに保存されます。</value>
   </data>
   <data name="App.SourcesLine" xml:space="preserve">
     <value>オンラインソース：{0}</value>
@@ -62,13 +62,13 @@
     <value>リストから削除</value>
   </data>
   <data name="Menu.Edit.ClearTags" xml:space="preserve">
-    <value>タグをクリア（メモリ）</value>
+    <value>タグをクリア（書き込みなし）</value>
   </data>
   <data name="Menu.Tools" xml:space="preserve">
     <value>ツール</value>
   </data>
   <data name="Menu.Tools.Rename" xml:space="preserve">
-    <value>名前変更 / ファイル名…</value>
+    <value>名前変更とファイル名…</value>
   </data>
   <data name="Menu.Tools.TagSearch" xml:space="preserve">
     <value>オンラインタグ検索…</value>
@@ -119,7 +119,7 @@
     <value>ファイルを追加</value>
   </data>
   <data name="Toolbar.AddFolder" xml:space="preserve">
-    <value>フォルダーを追加（サブフォルダー含む）</value>
+    <value>フォルダーを追加（サブフォルダーを含む）</value>
   </data>
   <data name="Toolbar.Reload" xml:space="preserve">
     <value>再読み込み（F5）</value>
@@ -134,37 +134,37 @@
     <value>リストから削除</value>
   </data>
   <data name="Toolbar.Rename" xml:space="preserve">
-    <value>名前変更</value>
+    <value>名前変更とファイル名</value>
   </data>
   <data name="Toolbar.TagSearch" xml:space="preserve">
-    <value>オンラインタグ検索</value>
+    <value>タグをオンライン検索</value>
   </data>
   <data name="Toolbar.AutoMatch" xml:space="preserve">
     <value>一括自動マッチ</value>
   </data>
   <data name="Toolbar.Lyrics" xml:space="preserve">
-    <value>歌詞</value>
+    <value>歌詞を編集</value>
   </data>
   <data name="Toolbar.Cover" xml:space="preserve">
-    <value>カバー</value>
+    <value>カバーを編集</value>
   </data>
   <data name="Toolbar.ExtractCovers" xml:space="preserve">
     <value>カバーを一括抽出</value>
   </data>
   <data name="Toolbar.History" xml:space="preserve">
-    <value>タグ履歴</value>
+    <value>タグ履歴を表示</value>
   </data>
   <data name="Toolbar.ClearTags" xml:space="preserve">
-    <value>タグをクリア（メモリのみ）</value>
+    <value>タグをクリア（書き込みなし）</value>
   </data>
   <data name="Toolbar.Settings" xml:space="preserve">
-    <value>設定</value>
+    <value>設定を開く</value>
   </data>
   <data name="Toolbar.ToggleTheme" xml:space="preserve">
     <value>ダーク / ライトテーマを切り替え</value>
   </data>
   <data name="Toolbar.ToggleThemeName" xml:space="preserve">
-    <value>テーマ切替</value>
+    <value>テーマを切替</value>
   </data>
   <data name="Toolbar.More" xml:space="preserve">
     <value>その他</value>
@@ -200,7 +200,7 @@
     <value>アルバムアーティスト</value>
   </data>
   <data name="Column.Disc" xml:space="preserve">
-    <value>ディスク番号</value>
+    <value>ディスク</value>
   </data>
   <data name="Column.Genre" xml:space="preserve">
     <value>ジャンル</value>
@@ -287,25 +287,25 @@
     <value>キャンセル</value>
   </data>
   <data name="Button.Apply" xml:space="preserve">
-    <value>適用</value>
+    <value>変更を適用</value>
   </data>
   <data name="Button.Close" xml:space="preserve">
     <value>閉じる</value>
   </data>
   <data name="Button.Save" xml:space="preserve">
-    <value>保存</value>
+    <value>変更を保存</value>
   </data>
   <data name="Button.Search" xml:space="preserve">
-    <value>検索</value>
+    <value>検索開始</value>
   </data>
   <data name="Button.ResetDefault" xml:space="preserve">
     <value>既定に戻す</value>
   </data>
   <data name="Button.MoveUp" xml:space="preserve">
-    <value>上へ</value>
+    <value>上へ移動</value>
   </data>
   <data name="Button.MoveDown" xml:space="preserve">
-    <value>下へ</value>
+    <value>下へ移動</value>
   </data>
   <data name="Button.RestoreSelected" xml:space="preserve">
     <value>選択を復元</value>
@@ -314,7 +314,7 @@
     <value>すべてクリア</value>
   </data>
   <data name="Button.Start" xml:space="preserve">
-    <value>開始</value>
+    <value>マッチ開始</value>
   </data>
   <data name="Dialog.Settings" xml:space="preserve">
     <value>設定</value>
@@ -326,7 +326,7 @@
     <value>オンラインタグ検索</value>
   </data>
   <data name="Dialog.Rename" xml:space="preserve">
-    <value>名前変更 / ファイル名</value>
+    <value>名前変更とファイル名</value>
   </data>
   <data name="Dialog.Cover" xml:space="preserve">
     <value>カバー</value>
@@ -350,10 +350,10 @@
     <value>終了の確認</value>
   </data>
   <data name="Exit.UnsavedMessage" xml:space="preserve">
-    <value>{0} 個のファイルが未保存です。保存して終了しますか？</value>
+    <value>{0} 件のファイルに未保存の変更があります。保存して終了しますか？</value>
   </data>
   <data name="Exit.Hint" xml:space="preserve">
-    <value>保存に失敗した場合は終了せず、変更を失わないようにします。</value>
+    <value>未保存の変更があります。</value>
   </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
     <value>保存して終了</value>
@@ -371,13 +371,13 @@
     <value>{0} 件のファイルを読み込み中…</value>
   </data>
   <data name="Status.LoadingProgress" xml:space="preserve">
-    <value>読み込み中 {0}/{1}…</value>
+    <value>{0}/{1} 件を読み込み中…</value>
   </data>
   <data name="Status.LoadingCanceled" xml:space="preserve">
     <value>読み込みをキャンセルしました</value>
   </data>
   <data name="Status.LoadedFiles" xml:space="preserve">
-    <value>{0} 件読み込み、失敗/スキップ {1} 件</value>
+    <value>{0} 件を読み込み、失敗・スキップ {1} 件</value>
   </data>
   <data name="Status.Reloading" xml:space="preserve">
     <value>再読み込み中…</value>
@@ -386,7 +386,7 @@
     <value>再読み込みが完了しました</value>
   </data>
   <data name="Status.SelectFile" xml:space="preserve">
-    <value>先にファイルを選択してください</value>
+    <value>ファイルを選択してください</value>
   </data>
   <data name="Status.NoSavableFiles" xml:space="preserve">
     <value>保存できるファイルがありません</value>
@@ -404,7 +404,7 @@
     <value>このファイルは読み取り専用です。再度選択して書き込みを許可してください。</value>
   </data>
   <data name="Status.SaveFailed" xml:space="preserve">
-    <value>保存に失敗しました</value>
+    <value>保存に失敗しました。ファイルのエラー詳細を確認してください。</value>
   </data>
   <data name="Status.ClearedTags" xml:space="preserve">
     <value>{0} 件のファイルのタグをクリアしました（未書き込み）</value>
@@ -428,7 +428,7 @@
     <value>自動マッチ {0}/{1}：{2}</value>
   </data>
   <data name="Status.AutoMatchDone" xml:space="preserve">
-    <value>自動マッチ完了：ヒット {0}、結果なし {1}（保存後に書き込み）</value>
+    <value>自動マッチ完了：{0} 件が一致、{1} 件は不一致。保存するとファイルに書き込まれます</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>抽出できるカバーがありません</value>
@@ -446,19 +446,19 @@
     <value>タグを簡体字に変換しました（保存後に書き込み）</value>
   </data>
   <data name="Status.RenameUnsupported" xml:space="preserve">
-    <value>このプラットフォームではファイル名を変更できません。デスクトップ版をご利用ください。</value>
+    <value>このファイルの名前を変更できません。ファイル名、権限、ソースが名前変更に対応しているかを確認してください。</value>
   </data>
   <data name="Status.FileNameConverted" xml:space="preserve">
-    <value>ファイル名変換完了：{0} 件を変更</value>
+    <value>ファイル名を変換しました：{0} 件を変更</value>
   </data>
   <data name="Status.FileNameConvertedPartial" xml:space="preserve">
-    <value>ファイル名変換完了：{0} 件変更、失敗 {1} 件</value>
+    <value>ファイル名を変換しました：{0} 件を変更、{1} 件が失敗</value>
   </data>
   <data name="Status.Restored" xml:space="preserve">
-    <value>{0} の記録に復元しました</value>
+    <value>{0} の記録に復元しました。保存するとファイルに書き込まれます</value>
   </data>
   <data name="Status.RestoreFailed" xml:space="preserve">
-    <value>復元に失敗しました：{0}</value>
+    <value>復元に失敗しました。別の記録を選んで再試行してください：{0}</value>
   </data>
   <data name="Status.LyricsUpdated" xml:space="preserve">
     <value>歌詞を更新しました（タグ保存時に書き込み）</value>
@@ -470,22 +470,22 @@
     <value>カバーを更新しました（保存時に書き込み）</value>
   </data>
   <data name="Status.EmptyList" xml:space="preserve">
-    <value>リストは空です</value>
+    <value>ファイルがありません</value>
   </data>
   <data name="Status.FolderPickUnsupported" xml:space="preserve">
-    <value>このプラットフォームではフォルダーを選択できません。「ファイルを追加」で複数選択してください。</value>
+    <value>このプラットフォームではフォルダーを選択できません。「ファイルを追加」から複数選択してください。</value>
   </data>
   <data name="Status.ImportFailed" xml:space="preserve">
-    <value>ファイルのインポートに失敗しました：{0}</value>
+    <value>ファイルを読み込めませんでした。ファイルの状態を確認して再試行してください：{0}</value>
   </data>
   <data name="Status.FolderScanFailed" xml:space="preserve">
-    <value>フォルダーのスキャンに失敗しました：{0}</value>
+    <value>フォルダーを読み込めませんでした。フォルダーのアクセス権を確認して再試行してください：{0}</value>
   </data>
   <data name="Status.FolderScanning" xml:space="preserve">
-    <value>フォルダーをスキャン中…</value>
+    <value>フォルダーを読み込み中…</value>
   </data>
   <data name="Status.AndroidRenameUnsupported" xml:space="preserve">
-    <value>これらのファイルには書き込み権限がありません。「フォルダーを追加」で再読み込みしてください。</value>
+    <value>ファイルに書き込み権限が必要です。「フォルダーを追加」で再読み込みしてください。</value>
   </data>
   <data name="Status.UnsupportedFormat" xml:space="preserve">
     <value>未対応の形式</value>
@@ -530,10 +530,10 @@
     <value>すべてのソース</value>
   </data>
   <data name="Search.NoResults" xml:space="preserve">
-    <value>結果がありません（ネットワークまたは検索ソースの設定を確認してください）</value>
+    <value>一致する曲が見つかりません。別のキーワードまたはソースをお試しください。</value>
   </data>
   <data name="Search.AcoustIdNoMatch" xml:space="preserve">
-    <value>AcoustID で指紋の一致が見つかりません（未登録の曲の可能性があります）</value>
+    <value>一致する曲が見つかりません。キーワード検索をお試しください。</value>
   </data>
   <data name="Search.Conditions" xml:space="preserve">
     <value>検索条件</value>
@@ -551,10 +551,10 @@
     <value>キャンセルしました</value>
   </data>
   <data name="Search.Failed" xml:space="preserve">
-    <value>検索に失敗しました：{0}</value>
+    <value>検索に失敗しました。接続とソースの設定を確認して再試行してください：{0}</value>
   </data>
   <data name="Search.SelectCandidate" xml:space="preserve">
-    <value>先に候補を選択してください</value>
+    <value>候補を選択してください</value>
   </data>
   <data name="Search.LyricsSearching" xml:space="preserve">
     <value>歌詞を検索中…</value>
@@ -569,16 +569,16 @@
     <value>カバーを検索中…</value>
   </data>
   <data name="Search.NoCoverCandidates" xml:space="preserve">
-    <value>利用できるカバー候補がありません</value>
+    <value>利用できるカバーがありません</value>
   </data>
   <data name="Search.CoverDownloading" xml:space="preserve">
     <value>カバーをダウンロード中…</value>
   </data>
   <data name="Search.CoverDownloadFailed" xml:space="preserve">
-    <value>ダウンロードに失敗しました</value>
+    <value>カバーのダウンロードに失敗しました。再試行してください。</value>
   </data>
   <data name="Lyrics.SearchOnline" xml:space="preserve">
-    <value>オンライン検索</value>
+    <value>歌詞をオンライン検索</value>
   </data>
   <data name="Lyrics.ReformatTimeTags" xml:space="preserve">
     <value>タイムタグを再配置</value>
@@ -629,13 +629,13 @@
     <value>カバーなし</value>
   </data>
   <data name="Cover.SearchOnline" xml:space="preserve">
-    <value>オンライン検索</value>
+    <value>カバーをオンライン検索</value>
   </data>
   <data name="Cover.PickLocal" xml:space="preserve">
-    <value>ローカルから選択</value>
+    <value>カバーをローカルから選択</value>
   </data>
   <data name="Cover.Export" xml:space="preserve">
-    <value>ファイルへ書き出し</value>
+    <value>カバーを書き出し</value>
   </data>
   <data name="Cover.Remove" xml:space="preserve">
     <value>カバーを削除</value>
@@ -644,10 +644,10 @@
     <value>サイズ上限（KB）</value>
   </data>
   <data name="Cover.CannotShow" xml:space="preserve">
-    <value>この画像を表示できません：{0}</value>
+    <value>この画像を表示できません。別の画像を選んでください：{0}</value>
   </data>
   <data name="Cover.Invalid" xml:space="preserve">
-    <value>画像の形式またはサイズが設定範囲外です（設定で上限を調整できます）。</value>
+    <value>この画像は使用できません。別の画像を選ぶかカバー設定を確認してください。</value>
   </data>
   <data name="Cover.PickTitle" xml:space="preserve">
     <value>カバー画像を選択</value>
@@ -674,10 +674,10 @@
     <value>{0} 件の記録</value>
   </data>
   <data name="History.SelectRecord" xml:space="preserve">
-    <value>先に記録を選択してください</value>
+    <value>記録を選択してください</value>
   </data>
   <data name="History.Restored" xml:space="preserve">
-    <value>選択した記録に復元しました（次回保存時に書き込み）</value>
+    <value>選択した記録に復元しました。保存するとファイルに書き込まれます</value>
   </data>
   <data name="History.Cleared" xml:space="preserve">
     <value>履歴をクリアしました</value>
@@ -686,7 +686,7 @@
     <value>タグからファイル名を変更</value>
   </data>
   <data name="Rename.ModeParse" xml:space="preserve">
-    <value>ファイル名からタグを書き込み</value>
+    <value>ファイル名からタグを設定</value>
   </data>
   <data name="Rename.Presets" xml:space="preserve">
     <value>プリセット</value>
@@ -728,40 +728,40 @@
     <value>{0} 件中 {1} 件が一致</value>
   </data>
   <data name="Rename.InvalidRegex" xml:space="preserve">
-    <value>正規表現が無効です</value>
+    <value>正規表現が無効です。確認して再試行してください。</value>
   </data>
   <data name="Rename.DuplicateField" xml:space="preserve">
-    <value>同じフィールドを複数のキャプチャグループに割り当てられません</value>
+    <value>各フィールドを割り当てられるキャプチャグループは1つです。対応を変更してください。</value>
   </data>
   <data name="Rename.AtLeastOneGroup" xml:space="preserve">
-    <value>少なくとも 1 つのキャプチャグループを割り当ててください</value>
+    <value>キャプチャグループを1つ以上割り当ててください</value>
   </data>
   <data name="Rename.Applied" xml:space="preserve">
-    <value>{0} 件完了、失敗/スキップ {1} 件</value>
+    <value>{0} 件を変更、失敗・スキップ {1} 件</value>
   </data>
   <data name="Rename.TagsUpdated" xml:space="preserve">
-    <value>{0} 件のファイルのタグを更新しました</value>
+    <value>{0} 件のファイルのタグを更新しました。保存するとファイルに書き込まれます</value>
   </data>
   <data name="PatternError.Empty" xml:space="preserve">
-    <value>テンプレートは空にできません</value>
+    <value>テンプレートを入力してください</value>
   </data>
   <data name="PatternError.NoPlaceholder" xml:space="preserve">
-    <value>テンプレートには有効なプレースホルダー（@1–@8）が 1 つ以上必要です</value>
+    <value>テンプレートに有効なプレースホルダー（@1–@8）を1つ以上含めてください</value>
   </data>
   <data name="PatternError.OnlyUnused" xml:space="preserve">
-    <value>@0 だけは使用できません</value>
+    <value>内容のあるフィールド（@1–@8）を1つ以上使用してください</value>
   </data>
   <data name="PatternError.DuplicatePlaceholder" xml:space="preserve">
-    <value>プレースホルダーは重複できません</value>
+    <value>各プレースホルダーは1回だけ使用してください</value>
   </data>
   <data name="PatternError.AdjacentPlaceholders" xml:space="preserve">
-    <value>隣接するプレースホルダーは曖昧です</value>
+    <value>連続するプレースホルダーはスペースまたはハイフンで区切ってください</value>
   </data>
   <data name="PatternError.UnknownPlaceholder" xml:space="preserve">
-    <value>不明なプレースホルダーがあります（@0–@8 のみ使用可能）</value>
+    <value>無効なプレースホルダーです。@0–@8 を使用してください。</value>
   </data>
   <data name="PatternError.Unknown" xml:space="preserve">
-    <value>テンプレートが無効です</value>
+    <value>テンプレートが無効です。確認して再試行してください。</value>
   </data>
   <data name="Settings.Search" xml:space="preserve">
     <value>検索</value>
@@ -788,40 +788,40 @@
     <value>Last.fm には API キーが必要です。空欄の場合はこのソースをスキップします。</value>
   </data>
   <data name="Settings.SourceOrder" xml:space="preserve">
-    <value>有効化と順序（カテゴリごとに設定、上にあるものほど先に検索）</value>
+    <value>有効化と検索順（カテゴリごとに設定。上のソースから検索）</value>
   </data>
   <data name="Settings.SourceIntro" xml:space="preserve">
-    <value>タグソース紹介</value>
+    <value>ソースの説明</value>
   </data>
   <data name="Settings.SourceIntroHint" xml:space="preserve">
-    <value>各ソースの機能・認証・制限。検索順は上のリストで調整します。</value>
+    <value>各ソースの機能、認証、制限。検索順は上のリストで変更できます。</value>
   </data>
   <data name="Source.Intro.netease" xml:space="preserve">
-    <value>中国語曲検索。タグ、カバー、歌詞に対応。</value>
+    <value>中国語の曲を検索。タグ、カバー、歌詞に対応。</value>
   </data>
   <data name="Source.Intro.qq" xml:space="preserve">
-    <value>中国語曲検索。タグと歌詞に対応。</value>
+    <value>中国語の曲を検索。タグと歌詞に対応。</value>
   </data>
   <data name="Source.Intro.kugou" xml:space="preserve">
-    <value>中国語曲検索。タグ、カバー、KRC 歌詞に対応。</value>
+    <value>中国語の曲を検索。タグ、カバー、KRC 歌詞に対応。</value>
   </data>
   <data name="Source.Intro.kuwo" xml:space="preserve">
-    <value>中国語曲検索とカバー。歌詞 API は現在利用できません。</value>
+    <value>中国語の曲の検索とカバー。</value>
   </data>
   <data name="Source.Intro.musicbrainz" xml:space="preserve">
-    <value>オープンな音楽メタデータ。識別可能な User-Agent が必要で、約 1 リクエスト/秒に制限されます。</value>
+    <value>オープンな音楽メタデータ。リクエストは約1秒に1回です。</value>
   </data>
   <data name="Source.Intro.acoustid" xml:space="preserve">
-    <value>音声指紋検索。曲全体の長さが必要で、カバーは Cover Art Archive から取得します。</value>
+    <value>音声フィンガープリントによるマッチ。カバーは Cover Art Archive から取得します。</value>
   </data>
   <data name="Source.Intro.coverart" xml:space="preserve">
     <value>MusicBrainz 連携のカバーアーカイブ。リリース単位で取得します。</value>
   </data>
   <data name="Source.Intro.itunes" xml:space="preserve">
-    <value>Apple iTunes Search。国・地域別検索で、API キーは不要です。</value>
+    <value>Apple iTunes Search。国・地域別に検索でき、API キーは不要です。</value>
   </data>
   <data name="Source.Intro.lastfm" xml:space="preserve">
-    <value>自身の API キーが必要です。未入力の場合は自動的にスキップします。</value>
+    <value>API キーを入力すると有効になります。空欄の場合はスキップします。</value>
   </data>
   <data name="Source.Intro.lrclib" xml:space="preserve">
     <value>公開歌詞ライブラリ。通常歌詞と同期歌詞に対応し、キーは不要です。</value>
@@ -908,7 +908,7 @@
     <value>システムに従う</value>
   </data>
   <data name="Language.Chinese" xml:space="preserve">
-    <value>中文</value>
+    <value>中国語</value>
   </data>
   <data name="Language.Japanese" xml:space="preserve">
     <value>日本語</value>
@@ -983,7 +983,7 @@
     <value>バージョン {0}</value>
   </data>
   <data name="Update.AvailableStatus" xml:space="preserve">
-    <value>新しいバージョン v{0} があります。「ヘルプ → アップデートを確認」で表示できます</value>
+    <value>新しいバージョン v{0} があります。「ヘルプ → アップデートを確認」で詳細を表示できます</value>
   </data>
   <data name="Update.Checking" xml:space="preserve">
     <value>アップデートを確認中…</value>
@@ -1001,13 +1001,13 @@
     <value>リリースページを開く</value>
   </data>
   <data name="Update.NoNotes" xml:space="preserve">
-    <value>（このバージョンのリリースノートはありません）</value>
+    <value>このバージョンのリリースノートはありません。</value>
   </data>
   <data name="Update.WhatsNew" xml:space="preserve">
     <value>v{0} の更新内容</value>
   </data>
   <data name="Mobile.EmptyHint" xml:space="preserve">
-    <value>右上の + をタップして音楽ファイルを追加します。保存すると元のファイルに書き戻されます。</value>
+    <value>右上の + から音楽ファイルを追加してください。</value>
   </data>
   <data name="Mobile.Back" xml:space="preserve">
     <value>戻る</value>
@@ -1037,25 +1037,25 @@
     <value>マージ方法</value>
   </data>
   <data name="AutoMatch.NeedField" xml:space="preserve">
-    <value>少なくとも 1 つのフィールドを選択してください</value>
+    <value>フィールドを1つ以上選択してください</value>
   </data>
   <data name="AutoMatch.NeedSource" xml:space="preserve">
-    <value>少なくとも 1 つのオンラインソースを有効にしてください</value>
+    <value>オンラインソースを1つ以上有効にしてください</value>
   </data>
   <data name="Error.UnsupportedFormat" xml:space="preserve">
     <value>未対応の形式</value>
   </data>
   <data name="Rename.EmptyName" xml:space="preserve">
-    <value>生成されるファイル名が空です</value>
+    <value>生成されたファイル名が空です。テンプレートとフィールドを確認してください。</value>
   </data>
   <data name="Rename.NotRenameable" xml:space="preserve">
-    <value>このファイルは名前を変更できません</value>
+    <value>このファイルの名前を変更できません。ファイル名、権限、ソースが名前変更に対応しているかを確認してください。</value>
   </data>
   <data name="Status.CopyFailed" xml:space="preserve">
-    <value>コピーに失敗しました</value>
+    <value>コピーに失敗しました。ファイルの状態を確認して再試行してください。</value>
   </data>
   <data name="Settings.SearchHint" xml:space="preserve">
-    <value>並列数を増やすと速くなりますが、リクエストが多すぎると制限される場合があります。</value>
+    <value>並列数を上げると検索が速くなります。リクエストが多すぎるとオンラインサービスから制限される場合があります。</value>
   </data>
   <data name="Settings.Connection" xml:space="preserve">
     <value>接続設定</value>
@@ -1070,7 +1070,7 @@
     <value>元のカバー画像をそのまま使用</value>
   </data>
   <data name="Settings.KeepOriginalCoverHint" xml:space="preserve">
-    <value>オンラインまたはローカルからカバーを挿入するとき、縮小や再圧縮を行わず元の画像をそのまま書き込みます。この場合、下のサイズと容量の上限は適用されません。</value>
+    <value>オンラインまたはローカルから追加したカバーを、縮小や再圧縮せずに書き込みます。この場合、下のサイズと容量の上限は適用されません。</value>
   </data>
   <data name="Settings.PictureLimits" xml:space="preserve">
     <value>サイズと容量</value>

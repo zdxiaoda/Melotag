@@ -1,6 +1,7 @@
 namespace Melotag.Core.Rename;
 
 using System.Text.RegularExpressions;
+using Melotag.Core.Localization;
 using Melotag.Core.Models;
 
 /// <summary>正则模式：第 N 个捕获组映射到某个字段。用于"从文件名反写标签"。</summary>
@@ -18,18 +19,18 @@ public sealed class RegexRenamePlan
     public static RegexRenamePlan Create(string pattern, IReadOnlyDictionary<int, FieldKey> groupMap)
     {
         if (string.IsNullOrWhiteSpace(pattern))
-            throw new ArgumentException("正则不能为空", nameof(pattern));
+            throw new ArgumentException(CoreLocalizer.T("Rename.Regex.Empty"), nameof(pattern));
         if (groupMap.Count == 0)
-            throw new ArgumentException("至少映射一个捕获组", nameof(groupMap));
+            throw new ArgumentException(CoreLocalizer.T("Rename.Regex.NoGroups"), nameof(groupMap));
         if (groupMap.Keys.Any(k => k <= 0))
-            throw new ArgumentException("捕获组编号必须从 1 开始", nameof(groupMap));
+            throw new ArgumentException(CoreLocalizer.T("Rename.Regex.GroupStart"), nameof(groupMap));
         if (groupMap.Values.Distinct().Count() != groupMap.Count)
-            throw new ArgumentException("同一个字段不能映射多个捕获组", nameof(groupMap));
+            throw new ArgumentException(CoreLocalizer.T("Rename.Regex.DuplicateField"), nameof(groupMap));
 
         var regex = new Regex(pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
         var maxGroup = regex.GetGroupNumbers().DefaultIfEmpty(0).Max();
         if (groupMap.Keys.Any(k => k > maxGroup))
-            throw new ArgumentException($"映射了不存在的捕获组（最大 {maxGroup}）", nameof(groupMap));
+            throw new ArgumentException(CoreLocalizer.F("Rename.Regex.UnknownGroup", maxGroup), nameof(groupMap));
 
         return new RegexRenamePlan(regex, new Dictionary<int, FieldKey>(groupMap));
     }

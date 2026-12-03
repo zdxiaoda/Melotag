@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Field.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Field.Title" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="Field.Artist" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="Field.Album" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="Field.Disc" xml:space="preserve">
+    <value>Disc</value>
+  </data>
+  <data name="Field.Track" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="Field.Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="Field.Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="Field.AlbumArtist" xml:space="preserve">
+    <value>Album artist</value>
+  </data>
+  <data name="Field.Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Error.FileNameContainsPath" xml:space="preserve">
+    <value>File names cannot contain a directory path</value>
+  </data>
+  <data name="Error.UnknownEncoding" xml:space="preserve">
+    <value>Unknown encoding: {0}</value>
+  </data>
+  <data name="Rename.Pattern.Empty" xml:space="preserve">
+    <value>The template cannot be empty</value>
+  </data>
+  <data name="Rename.Pattern.NoPlaceholder" xml:space="preserve">
+    <value>Add at least one valid placeholder (@1–@8) to the template</value>
+  </data>
+  <data name="Rename.Pattern.OnlyUnused" xml:space="preserve">
+    <value>Use at least one content field (@1–@8)</value>
+  </data>
+  <data name="Rename.Pattern.DuplicatePlaceholder" xml:space="preserve">
+    <value>Use each placeholder only once</value>
+  </data>
+  <data name="Rename.Pattern.AdjacentPlaceholders" xml:space="preserve">
+    <value>Separate adjacent placeholders with a space or hyphen</value>
+  </data>
+  <data name="Rename.Pattern.UnknownPlaceholder" xml:space="preserve">
+    <value>Invalid placeholder. Use @0–@8.</value>
+  </data>
+  <data name="Rename.Pattern.Unknown" xml:space="preserve">
+    <value>Invalid template. Check it and try again.</value>
+  </data>
+  <data name="Rename.NoChanges" xml:space="preserve">
+    <value>The file name has not changed</value>
+  </data>
+  <data name="Rename.EmptyNewFileName" xml:space="preserve">
+    <value>The new file name is empty. Check the file name.</value>
+  </data>
+  <data name="Rename.Regex.Empty" xml:space="preserve">
+    <value>Enter a regular expression</value>
+  </data>
+  <data name="Rename.Regex.NoGroups" xml:space="preserve">
+    <value>Map at least one capture group</value>
+  </data>
+  <data name="Rename.Regex.GroupStart" xml:space="preserve">
+    <value>Capture group numbers must start at 1</value>
+  </data>
+  <data name="Rename.Regex.DuplicateField" xml:space="preserve">
+    <value>A field cannot be mapped to multiple capture groups</value>
+  </data>
+  <data name="Rename.Regex.UnknownGroup" xml:space="preserve">
+    <value>The capture group does not exist (maximum: {0})</value>
+  </data>
+  <data name="File.RenameUnsupported" xml:space="preserve">
+    <value>This file cannot be renamed</value>
+  </data>
+  <data name="File.RenameFailed" xml:space="preserve">
+    <value>Unable to rename this file. Check the file name, permissions, and whether its source supports renaming.</value>
+  </data>
+  <data name="File.ReadFailed" xml:space="preserve">
+    <value>Unable to read the selected file</value>
+  </data>
+  <data name="File.WriteReadOnly" xml:space="preserve">
+    <value>Unable to write the selected file. Check its write permissions.</value>
+  </data>
+  <data name="Acoustid.DecodeTimeout" xml:space="preserve">
+    <value>AcoustID: decoding timed out. Check that the file contains an audio track.</value>
+  </data>
+  <data name="Acoustid.UnsupportedSource" xml:space="preserve">
+    <value>AcoustID: this file source is not supported</value>
+  </data>
+  <data name="Acoustid.OpenFailed" xml:space="preserve">
+    <value>AcoustID: unable to open the file</value>
+  </data>
+  <data name="Acoustid.DecodeFailed" xml:space="preserve">
+    <value>AcoustID: unable to decode the file ({0})</value>
+  </data>
+  <data name="Acoustid.InitializeFailed" xml:space="preserve">
+    <value>AcoustID: fingerprint initialization failed</value>
+  </data>
+  <data name="Acoustid.DecoderInitFailed" xml:space="preserve">
+    <value>AcoustID is unavailable: the system audio decoder could not be initialized</value>
+  </data>
+  <data name="Acoustid.DecoderMissingLinux" xml:space="preserve">
+    <value>AcoustID is unavailable: install the gstreamer1.0-libav system decoder</value>
+  </data>
+  <data name="Acoustid.DurationFailed" xml:space="preserve">
+    <value>AcoustID: unable to determine the file duration</value>
+  </data>
+  <data name="Acoustid.RequestTimeout" xml:space="preserve">
+    <value>AcoustID: the request timed out. Try again.</value>
+  </data>
+  <data name="Acoustid.NetworkFailed" xml:space="preserve">
+    <value>AcoustID: network connection failed. Check your connection and try again.</value>
+  </data>
+  <data name="Acoustid.HttpFailed" xml:space="preserve">
+    <value>AcoustID: query failed (HTTP {0}). Try again later.</value>
+  </data>
+  <data name="Acoustid.InvalidResponse" xml:space="preserve">
+    <value>AcoustID: the service returned data that could not be parsed</value>
+  </data>
+  <data name="Acoustid.ServiceError" xml:space="preserve">
+    <value>AcoustID: {0} ({1})</value>
+  </data>
+  <data name="Acoustid.ServiceErrorMessage" xml:space="preserve">
+    <value>AcoustID: {0}</value>
+  </data>
+  <data name="Acoustid.ServiceErrorCode" xml:space="preserve">
+    <value>AcoustID: the service returned error {0}</value>
+  </data>
+  <data name="Acoustid.ServiceErrorUnknown" xml:space="preserve">
+    <value>AcoustID: the service returned an error. Try again later.</value>
+  </data>
+  <data name="Acoustid.GstreamerMissing" xml:space="preserve">
+    <value>AcoustID is unavailable: GStreamer was not found. Install gstreamer1.0 and gstreamer1.0-libav.</value>
+  </data>
+  <data name="Acoustid.GstreamerIncomplete" xml:space="preserve">
+    <value>AcoustID is unavailable: GStreamer components are missing. Install gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, and gstreamer1.0-libav.</value>
+  </data>
+  <data name="Acoustid.PipelineCreateFailed" xml:space="preserve">
+    <value>AcoustID: unable to create the decoding pipeline</value>
+  </data>
+  <data name="Acoustid.PipelineBuildFailed" xml:space="preserve">
+    <value>AcoustID: unable to build the decoding pipeline</value>
+  </data>
+  <data name="Acoustid.DecodeStartFailed" xml:space="preserve">
+    <value>AcoustID: unable to start decoding</value>
+  </data>
+  <data name="Acoustid.NoAudioTrack" xml:space="preserve">
+    <value>AcoustID: the file contains no decodable audio track</value>
+  </data>
+  <data name="Acoustid.UnknownError" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="Lastfm.ServiceError" xml:space="preserve">
+    <value>Last.fm: the service returned an error. Try again later.</value>
+  </data>
+  <data name="Lyrics.PlainText" xml:space="preserve">
+    <value>Plain text</value>
+  </data>
+  <data name="Lyrics.Synced" xml:space="preserve">
+    <value>Synced lyrics</value>
+  </data>
+  <data name="TagSearch.QueryFailed" xml:space="preserve">
+    <value>Query failed. Check your connection and try again.</value>
+  </data>
+</root>
