@@ -131,4 +131,21 @@ public class AppSettingsTests
 
         Assert.Equal(new[] { "itunes", "netease" }, settings.Sources.Tags.ToArray());
     }
+
+    [Theory]
+    [InlineData("Default", "System")]
+    [InlineData("", "System")]
+    [InlineData(null, "System")]
+    [InlineData("System", "System")]
+    [InlineData("Dark", "Dark")]
+    [InlineData("Light", "Light")]
+    public void Migrate_NormalizesLegacyTheme(string? theme, string expected)
+    {
+        var settings = new AppSettings { SettingsVersion = 7 };
+        settings.Ui.Theme = theme!;
+
+        settings.Migrate();
+
+        Assert.Equal(expected, settings.Ui.Theme);
+    }
 }

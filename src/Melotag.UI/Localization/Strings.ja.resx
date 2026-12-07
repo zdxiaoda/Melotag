@@ -901,6 +901,18 @@
   <data name="Settings.Language" xml:space="preserve">
     <value>表示言語</value>
   </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>テーマ</value>
+  </data>
+  <data name="Settings.ThemeSystem" xml:space="preserve">
+    <value>システムに合わせる</value>
+  </data>
+  <data name="Settings.ThemeLight" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="Settings.ThemeDark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
   <data name="Settings.CheckUpdates" xml:space="preserve">
     <value>起動時にアップデートを確認</value>
   </data>

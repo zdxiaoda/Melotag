@@ -262,6 +262,16 @@
                         </ComboBox.ItemTemplate>
                       </ComboBox>
                     </StackPanel>
+                    <StackPanel Classes="settingRow">
+                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Theme}" />
+                      <ComboBox x:Name="ThemeBox" HorizontalAlignment="Stretch" MaxWidth="220">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding Label}" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
                     <CheckBox x:Name="CompactBox" Content="{loc:Tr Key=Settings.CompactRows}" />
                   </StackPanel>
                 </Border>

@@ -901,6 +901,18 @@
   <data name="Settings.Language" xml:space="preserve">
     <value>界面语言</value>
   </data>
+  <data name="Settings.Theme" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="Settings.ThemeSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="Settings.ThemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="Settings.ThemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
   <data name="Settings.CheckUpdates" xml:space="preserve">
     <value>启动时检查更新</value>
   </data>

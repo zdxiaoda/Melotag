@@ -72,7 +72,8 @@ public sealed class UiSettings
     public string Language { get; set; } = "auto";
     public bool CheckForUpdatesOnStartup { get; set; } = true;
     public bool UseCompactRows { get; set; } = true;
-    public string Theme { get; set; } = "Default";
+    /// <summary>"System" = 跟随系统；"Light" / "Dark" 强制指定。</summary>
+    public string Theme { get; set; } = "System";
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 820;
 
@@ -121,6 +122,9 @@ public sealed class AppSettings
 
         Pictures.AllowedFormats ??= ["jpg", "png"];
         Ui.VisibleColumns ??= [];
+
+        // 旧配置用 "Default" 表示跟随系统，统一归一为 "System"。
+        if (string.IsNullOrWhiteSpace(Ui.Theme) || Ui.Theme == "Default") Ui.Theme = "System";
 
         if (SettingsVersion < 4)
         {

@@ -16,7 +16,13 @@ public sealed class UpdateService
         {
             var json = await Http.GetStringAsync(ProductInfo.ReleasesApi, ct, accept: "application/vnd.github+json");
             var release = Parse(json, currentVersion);
-            if (release is null || !release.IsNewer) return release;
+            if (release is null) return null;
+            if (!release.IsNewer)
+            {
+                // 已是最新：用嵌入的 CHANGELOG 填充当前版本的更新日志，供「已是最新」对话框展示。
+                var current = Changelog.ForVersion(currentVersion);
+                return string.IsNullOrWhiteSpace(current) ? release : release with { Notes = current };
+            }
 
             // Release 说明由自动生成，通常没有内容；改为读取该 tag 上的 CHANGELOG.md。
             var notes = await FetchChangelogAsync(release.Tag ?? $"v{release.Version}", release.Version, ct);

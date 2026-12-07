@@ -1,8 +1,10 @@
 namespace Melotag.UI.Dialogs;
 
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Melotag.Core.Lyrics;
 using Melotag.Core.Sources;
 using Melotag.Storage;
@@ -11,6 +13,7 @@ using Melotag.UI.Localization;
 public partial class SettingsDialog : ModalView
 {
     public sealed record LanguageOption(string Code, string Label);
+    public sealed record ThemeOption(string Code, string Label);
     public sealed record CountryOption(string Code, string Display);
     public sealed record SourceIntroRow(string Name, string Description);
 
@@ -102,6 +105,17 @@ public partial class SettingsDialog : ModalView
         LanguageBox.ItemsSource = languageOptions;
         LanguageBox.SelectedItem = languageOptions.FirstOrDefault(o =>
             string.Equals(o.Code, currentLanguage, StringComparison.OrdinalIgnoreCase)) ?? languageOptions[0];
+
+        var themeOptions = new List<ThemeOption>
+        {
+            new("System", Localizer.T("Settings.ThemeSystem")),
+            new("Light", Localizer.T("Settings.ThemeLight")),
+            new("Dark", Localizer.T("Settings.ThemeDark")),
+        };
+        var currentTheme = settings.Ui.Theme is "Light" or "Dark" ? settings.Ui.Theme : "System";
+        ThemeBox.ItemsSource = themeOptions;
+        ThemeBox.SelectedItem = themeOptions.First(o => o.Code == currentTheme);
+
         CheckUpdatesBox.IsChecked = settings.Ui.CheckForUpdatesOnStartup;
 
         CompactBox.IsChecked = settings.Ui.UseCompactRows;
@@ -189,6 +203,17 @@ public partial class SettingsDialog : ModalView
         _settings.Writing.WriteLyricsToTag = WriteLyricsBox.IsChecked == true;
 
         _settings.Ui.UseCompactRows = CompactBox.IsChecked == true;
+
+        _settings.Ui.Theme = (ThemeBox.SelectedItem as ThemeOption)?.Code ?? "System";
+        if (Application.Current is { } app)
+        {
+            app.RequestedThemeVariant = _settings.Ui.Theme switch
+            {
+                "Dark" => ThemeVariant.Dark,
+                "Light" => ThemeVariant.Light,
+                _ => ThemeVariant.Default,
+            };
+        }
 
         var language = (LanguageBox.SelectedItem as LanguageOption)?.Code ?? "auto";
         _settings.Ui.Language = language;

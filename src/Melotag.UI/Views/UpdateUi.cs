@@ -53,6 +53,16 @@ public sealed class UpdateUi
             };
             content.Children.Add(open);
         }
+        else if (info is not null && !string.IsNullOrWhiteSpace(info.Notes))
+        {
+            // 已是最新：把当前版本的更新日志一并展示（来源为内置 CHANGELOG）。
+            content.Children.Add(new TextBlock
+            {
+                Text = Localizer.F("Update.WhatsNew", AppInfo.Version),
+                FontWeight = FontWeight.SemiBold,
+            });
+            content.Children.Add(ReleaseNotesView.Build(info.Notes));
+        }
 
         var scroller = new ScrollViewer
         {
