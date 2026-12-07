@@ -1,5 +1,6 @@
 namespace Melotag.Core.Tests;
 
+using Melotag.Core.Localization;
 using Melotag.Core.Models;
 using Melotag.Core.Rename;
 
@@ -63,7 +64,9 @@ public class RegexRenamePlanTests
                 [2] = FieldKey.Title,
             }));
 
-        Assert.Contains("同一个字段", exception.Message);
+        // 报错文案按系统区域本地化，断言走资源键，避免非中文环境误挂。
+        Assert.Equal("groupMap", exception.ParamName);
+        Assert.Contains(CoreLocalizer.T("Rename.Regex.DuplicateField"), exception.Message);
     }
 
     [Theory]
