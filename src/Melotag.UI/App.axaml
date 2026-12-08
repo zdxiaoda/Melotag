@@ -14,6 +14,12 @@
     <!-- 所有窗口（含对话框）默认带品牌图标 -->
     <Style Selector="Window">
       <Setter Property="Icon" Value="avares://Melotag.UI/Assets/melotag-logo.png" />
+      <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
+    </Style>
+
+    <!-- 界面字体按平台与语言取系统自带字体（见 PlatformFonts）；对话框是 UserControl，也要覆盖 -->
+    <Style Selector="UserControl">
+      <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
     </Style>
 
     <!-- 对话框共用卡片/字段样式，避免每个页面各写一份、观感不一致 -->

@@ -31,6 +31,8 @@ public partial class App : Application
         var settings = settingsStore.Load();
 
         Localizer.Instance.SetLanguage(Localizer.ResolveLanguage(settings.Ui.Language));
+        ApplyUiFont();
+        Localizer.Instance.LanguageChanged += ApplyUiFont;
 
         RequestedThemeVariant = settings.Ui.Theme switch
         {
@@ -98,4 +100,8 @@ public partial class App : Application
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    /// <summary>界面字体随语言切换：中日英各自用当前平台上显示效果最好的系统字体。</summary>
+    private void ApplyUiFont() =>
+        Resources["UiFontFamily"] = Platform.PlatformFonts.For(Localizer.Instance.CurrentLanguage);
 }

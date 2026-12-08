@@ -8,6 +8,8 @@
 - 品牌文字改用 ZCOOL QingKe HuangYou（SIL OFL 1.1）的子集字体：只打包品牌名与版本号用到的字形，约 5 KB。
   应用于移动端顶栏标题与 PC 状态栏右下角的版本号。
 - 品牌名不参与简繁转换，避免繁体模式下出现子集字体里没有的字形。
+- 界面正文字体按平台与语言取系统自带字体（Windows：Segoe UI / 微软雅黑 / 微软正黑体 / Yu Gothic UI；
+  Android：Roboto / Noto Sans CJK；Linux：Noto Sans / Noto Sans CJK / 思源黑体 / 文泉驿），不随包分发字体文件。
 
 ## 1.8.1
 
