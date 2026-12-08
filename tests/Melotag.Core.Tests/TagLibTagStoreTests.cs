@@ -13,18 +13,13 @@ public class TagLibTagStoreTests
     [InlineData(".tta", false)]
     [InlineData(".dff", false)]
     [InlineData(".flac", true)]
+    [InlineData(".FLAC", true)]
     [InlineData(".mp3", true)]
     [InlineData(".m4a", true)]
     [InlineData(".unknown", false)]
     public void CanHandle_MatchesTagLibCapabilities(string extension, bool expected)
     {
         Assert.Equal(expected, new TagLibTagStore().CanHandle(extension));
-    }
-
-    [Fact]
-    public void CanHandle_IsCaseInsensitive()
-    {
-        Assert.True(new TagLibTagStore().CanHandle(".FLAC"));
     }
 
     /// <summary>

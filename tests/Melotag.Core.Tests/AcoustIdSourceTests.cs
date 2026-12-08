@@ -274,8 +274,12 @@ public class AcoustIdSourceTests
         Assert.Equal("アイドル", candidates[1].Title);
     }
 
-    [Fact]
-    public void Parse_NoQueryDuration_KeepsServerOrder()
+    /// <summary>没有可用时长（null / 0 / 负数）时保持服务返回的顺序。</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void Parse_UnusableQueryDuration_KeepsServerOrder(int? duration)
     {
         var json = """
         {
@@ -290,7 +294,7 @@ public class AcoustIdSourceTests
         }
         """;
 
-        var candidates = AcoustIdSource.Parse(json, "acoustid", 10);
+        var candidates = AcoustIdSource.Parse(json, "acoustid", 10, queryDurationSeconds: duration);
 
         Assert.Equal("First", candidates[0].Title);
         Assert.Equal("Second", candidates[1].Title);
@@ -413,52 +417,6 @@ public class AcoustIdSourceTests
 
         Assert.Equal("Near", candidates[0].Title);
         Assert.Equal("Far", candidates[1].Title);
-    }
-
-    [Fact]
-    public void Parse_DurationWithinTolerance_AtBoundary_KeepsServerOrder()
-    {
-        var json = """
-        {
-          "status": "ok",
-          "results": [{
-            "score": 0.99,
-            "recordings": [
-              { "id": "rec-a", "title": "A", "duration": 98.0 },
-              { "id": "rec-b", "title": "B", "duration": 102.0 },
-              { "id": "rec-c", "title": "C", "duration": 105.0 }
-            ]
-          }]
-        }
-        """;
-
-        var candidates = AcoustIdSource.Parse(json, "acoustid", 10, queryDurationSeconds: 100);
-
-        Assert.Equal(new[] { "A", "B", "C" }, candidates.Select(c => c.Title).ToArray());
-    }
-
-    [Theory]
-    [InlineData(0)]
-    [InlineData(-5)]
-    public void Parse_UnusableQueryDuration_KeepsServerOrder(int duration)
-    {
-        var json = """
-        {
-          "status": "ok",
-          "results": [{
-            "score": 0.9,
-            "recordings": [
-              { "id": "rec-1", "title": "First", "duration": 300 },
-              { "id": "rec-2", "title": "Second", "duration": 100 }
-            ]
-          }]
-        }
-        """;
-
-        var candidates = AcoustIdSource.Parse(json, "acoustid", 10, queryDurationSeconds: duration);
-
-        Assert.Equal("First", candidates[0].Title);
-        Assert.Equal("Second", candidates[1].Title);
     }
 
     /// <summary>

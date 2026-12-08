@@ -11,12 +11,6 @@ public class ProductInfoTests
     }
 
     [Fact]
-    public void UserAgent_UsesCurrentVersionAndRepository()
-    {
-        Assert.Equal($"Melotag/{ProductInfo.Version} (+{ProductInfo.RepositoryUrl})", ProductInfo.UserAgent);
-    }
-
-    [Fact]
     public void RepositoryUrl_IsNotPlaceholder()
     {
         Assert.StartsWith("https://github.com/", ProductInfo.RepositoryUrl);

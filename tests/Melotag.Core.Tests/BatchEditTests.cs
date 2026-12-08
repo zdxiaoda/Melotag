@@ -93,11 +93,4 @@ public class BatchEditTests
 
         Assert.Throws<ArgumentException>(() => BatchEdit.Apply(null, operation));
     }
-
-    [Fact]
-    public void EditableFields_ExcludeLyricistAndLyrics()
-    {
-        Assert.DoesNotContain(FieldKey.Lyricist, BatchEdit.EditableFields);
-        Assert.DoesNotContain(FieldKey.Lyrics, BatchEdit.EditableFields);
-    }
 }

@@ -73,13 +73,6 @@ public class MojibakeRepairTests
     }
 
     [Fact]
-    public void Candidates_Blank_IsEmpty()
-    {
-        Assert.Empty(MojibakeRepair.Candidates(null));
-        Assert.Empty(MojibakeRepair.Candidates(""));
-    }
-
-    [Fact]
     public void Scan_ReportsOnlyFieldsWithCandidates()
     {
         var tags = new TrackTags

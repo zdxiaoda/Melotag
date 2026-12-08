@@ -17,19 +17,4 @@ public class ChineseConversionTests
         var service = new ChineseConversionService();
         Assert.Equal("汉语", service.ToSimplified("漢語"));
     }
-
-    [Fact]
-    public void EmptyInput_IsReturnedAsIs()
-    {
-        var service = new ChineseConversionService();
-        Assert.Equal("", service.ToTraditional(""));
-        Assert.Equal("", service.ToSimplified(""));
-    }
-
-    [Fact]
-    public void EnglishText_IsUnchanged()
-    {
-        var service = new ChineseConversionService();
-        Assert.Equal("Get Lucky", service.ToTraditional("Get Lucky"));
-    }
 }

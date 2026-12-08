@@ -13,7 +13,7 @@ src/
   Melotag.Desktop/    桌面入口（net10.0）
   Melotag.Android/    Android 头项目（net10.0-android，不在 Melotag.slnx 中）
 tests/
-  Melotag.Core.Tests/ 268 个单元测试
+  Melotag.Core.Tests/ 261 个单元测试
 tools/
   Melotag.Probe/      在线源诊断
   Melotag.Branding/   LOGO / .ico / MSIX 图标生成

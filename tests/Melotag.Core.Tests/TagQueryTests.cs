@@ -8,20 +8,14 @@ using Melotag.Core.Sources;
 /// </summary>
 public class TagQueryTests
 {
-    [Fact]
-    public void SearchText_EmptyTitle_FallsBackToFileName()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void SearchText_BlankTitle_FallsBackToFileName(string? title)
     {
-        var query = new TagQuery { Title = null, FileName = "03 - Artist - Song" };
+        var query = new TagQuery { Title = title, FileName = "03 - Artist - Song" };
 
         Assert.Equal("03 - Artist - Song", query.SearchText(useFileName: false, useArtist: false, useAlbum: false));
-    }
-
-    [Fact]
-    public void SearchText_WhitespaceTitle_FallsBackToFileName()
-    {
-        var query = new TagQuery { Title = "   ", FileName = "Artist - Song" };
-
-        Assert.Equal("Artist - Song", query.SearchText(useFileName: false, useArtist: false, useAlbum: false));
     }
 
     [Fact]

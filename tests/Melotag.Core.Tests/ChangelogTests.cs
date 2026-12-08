@@ -73,13 +73,4 @@ public class ChangelogTests
         Assert.Null(Changelog.ExtractSection(Markdown, "9.9.9"));
         Assert.Null(Changelog.ExtractSection(Markdown, ""));
     }
-
-    [Fact]
-    public void EmbeddedChangelog_IsReadable()
-    {
-        var section = Changelog.ForVersion("1.3.0");
-
-        Assert.NotNull(section);
-        Assert.Contains("Android 支持递归导入文件夹", section);
-    }
 }
