@@ -60,6 +60,11 @@ Android 数据目录是应用私有空间 `files/data`。
 - 平台差异集中在 `IFileHandle`、`IPlatformHost`、`IFilePickerPlatform`、`ModalHost`。
 - 修改 XAML 后至少在本地跑一次 `dotnet build`；UI 文案改动同时检查三种语言的 resx 键是否齐全。
 - 生成资源：`tools/Melotag.Branding`（`emit` 生成 LOGO 与 `.ico`，`msix` 生成 Store 图标）。
+- 品牌字体：`src/Melotag.UI/Assets/Fonts/ZCOOLQingKeHuangYou-Brand.ttf` 是 ZCOOL QingKe HuangYou（SIL OFL 1.1，
+  授权文本同目录）的子集，只含品牌名与版本号用到的字形（`音签Melotag 0123456789.`），用于移动端顶栏标题与
+  PC 状态栏右下角的版本号。品牌文字改动后要重新子集化：
+  `pyftsubset <原字体> --text="音签Melotag 0123456789." --output-file=ZCOOLQingKeHuangYou-Brand.ttf --layout-features='*' --no-hinting`。
+  品牌名（`App.Name` / `App.ShortName` / `App.WindowTitle`）不参与简繁转换，见 `Localizer.UnconvertedKeys`。
 
 ## 发布与打包
 

@@ -363,7 +363,8 @@
                   IsVisible="{Binding IsLoading}" Padding="8,2" FontSize="11" />
           <Image Source="avares://Melotag.UI/Assets/melotag-logo.png" Width="14" Height="14"
                  VerticalAlignment="Center" />
-          <TextBlock Text="{Binding AppVersionText}" Opacity="0.5" FontSize="11" VerticalAlignment="Center" />
+          <TextBlock Text="{Binding AppVersionText}" FontFamily="{StaticResource BrandFont}"
+                     Opacity="0.6" FontSize="13" VerticalAlignment="Center" />
         </StackPanel>
       </Grid>
     </Border>

@@ -22,6 +22,16 @@ public sealed class Localizer : INotifyPropertyChanged
     private readonly ChineseConversionService _chinese = new();
     private CultureInfo _culture = CultureInfo.GetCultureInfo("zh-Hans");
 
+    /// <summary>
+    /// 不参与简繁转换的 key：品牌名的字形由随包子集字体提供，转写成繁体后会出现子集里没有的字形。
+    /// </summary>
+    private static readonly HashSet<string> UnconvertedKeys = new(StringComparer.Ordinal)
+    {
+        "App.Name",
+        "App.ShortName",
+        "App.WindowTitle",
+    };
+
     private Localizer()
     {
     }
@@ -34,7 +44,7 @@ public sealed class Localizer : INotifyPropertyChanged
                 ? CultureInfo.GetCultureInfo("zh-Hans")
                 : _culture;
             var value = Resources.GetString(key, culture) ?? key;
-            if (_culture.Name != "zh-Hant") return value;
+            if (_culture.Name != "zh-Hant" || UnconvertedKeys.Contains(key)) return value;
 
             if (!_hantCache.TryGetValue(key, out var converted))
             {

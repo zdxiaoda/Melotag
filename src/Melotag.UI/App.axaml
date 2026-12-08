@@ -3,6 +3,10 @@
              xmlns:favl="using:FluentAvalonia.Styling"
              x:Class="Melotag.UI.App"
              RequestedThemeVariant="Default">
+  <Application.Resources>
+    <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
+    <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
+  </Application.Resources>
   <Application.Styles>
     <FluentTheme />
     <favl:FluentAvaloniaTheme />

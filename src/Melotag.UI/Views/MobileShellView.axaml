@@ -46,7 +46,8 @@
       <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
         <Image Grid.Column="0" Source="avares://Melotag.UI/Assets/melotag-logo.png"
                Width="28" Height="28" VerticalAlignment="Center" />
-        <TextBlock Grid.Column="1" Text="{loc:Tr Key=App.Name}" FontSize="16" FontWeight="SemiBold"
+        <TextBlock Grid.Column="1" Text="{loc:Tr Key=App.Name}" FontSize="20"
+                   FontFamily="{StaticResource BrandFont}"
                    Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
         <Button Grid.Column="2" Classes="icon" Click="OnAddFiles"

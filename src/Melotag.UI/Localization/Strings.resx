@@ -14,13 +14,13 @@
   </resheader>
 
   <data name="App.Name" xml:space="preserve">
-    <value>音签 Melotag</value>
+    <value>音签</value>
   </data>
   <data name="App.ShortName" xml:space="preserve">
     <value>音签</value>
   </data>
   <data name="App.WindowTitle" xml:space="preserve">
-    <value>音签 Melotag · 标签编辑器</value>
+    <value>音签 · 标签编辑器</value>
   </data>
   <data name="App.Description" xml:space="preserve">
     <value>跨平台音乐标签编辑器</value>
