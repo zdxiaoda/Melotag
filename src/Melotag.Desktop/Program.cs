@@ -15,8 +15,20 @@ internal static class Program
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
 
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<UI.App>()
-            .UsePlatformDetect()
-            .LogToTrace();
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        var builder = AppBuilder.Configure<UI.App>()
+            .UsePlatformDetect();
+
+        // Linux 用应用自绘标题栏（GNOME 默认标题栏与应用配色割裂）。这是 Avalonia 12 的实验特性，
+        // 只在 Linux 下开启，Windows / macOS 仍由系统绘制。
+        if (OperatingSystem.IsLinux())
+        {
+#pragma warning disable AVALONIA_X11_CSD
+            builder = builder.With(new Avalonia.X11PlatformOptions { EnableDrawnDecorations = true });
+#pragma warning restore AVALONIA_X11_CSD
+        }
+
+        return builder.LogToTrace();
+    }
 }

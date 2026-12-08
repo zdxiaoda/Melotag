@@ -29,6 +29,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        ApplyLinuxWindowDecorations();
+
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
@@ -53,6 +55,21 @@ public partial class MainWindow : Window
 
         ApplyColumnLayout();
         RestoreSort();
+    }
+
+    /// <summary>
+    /// Linux（X11 / XWayland）改用应用自绘的标题栏，避免 GNOME 默认标题栏与应用配色割裂。
+    /// Windows 与 macOS 仍交给系统绘制；Android 没有 Window。需要 Avalonia 12 的
+    /// X11 自绘装饰（X11PlatformOptions.EnableDrawnDecorations），见 Melotag.Desktop 的 Program。
+    /// </summary>
+    private void ApplyLinuxWindowDecorations()
+    {
+        if (!OperatingSystem.IsLinux()) return;
+
+        WindowDecorations = WindowDecorations.Full;
+        WindowDecorationsTheme = (ControlTheme)Resources["MelotagWindowDecorations"]!;
+        ExtendClientAreaToDecorationsHint = true;
+        ExtendClientAreaTitleBarHeightHint = 34;
     }
 
     private void LocalizeColumns()

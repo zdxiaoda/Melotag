@@ -10,6 +10,8 @@
 - 品牌名不参与简繁转换，避免繁体模式下出现子集字体里没有的字形。
 - 界面正文字体按平台与语言取系统自带字体（Windows：Segoe UI / 微软雅黑 / 微软正黑体 / Yu Gothic UI；
   Android：Roboto / Noto Sans CJK；Linux：Noto Sans / Noto Sans CJK / 思源黑体 / 文泉驿），不随包分发字体文件。
+- Linux 桌面改用应用自绘的标题栏：品牌图标与「音签」放在标题栏左侧，右侧为最小化/最大化/关闭，
+  不再使用 GNOME 默认标题栏，避免与界面配色割裂；Windows 与 macOS 仍由系统绘制。
 
 ## 1.8.1
 
