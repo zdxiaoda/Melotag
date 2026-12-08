@@ -29,11 +29,15 @@
 
         <Border Grid.Row="1" Classes="card">
           <StackPanel Spacing="12">
-            <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="10">
-              <TextBlock Grid.Column="0" Text="{loc:Tr Key=BatchEdit.Field}" VerticalAlignment="Center" Classes="fieldLabel" />
-              <ComboBox Grid.Column="1" x:Name="FieldCombo" SelectionChanged="OnFieldChanged" />
-              <TextBlock Grid.Column="2" Text="{loc:Tr Key=BatchEdit.Kind}" VerticalAlignment="Center" Classes="fieldLabel" />
-              <ComboBox Grid.Column="3" x:Name="KindCombo" SelectionChanged="OnKindChanged" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Field}" />
+                <ComboBox x:Name="FieldCombo" SelectionChanged="OnFieldChanged" HorizontalAlignment="Stretch" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Kind}" />
+                <ComboBox x:Name="KindCombo" SelectionChanged="OnKindChanged" HorizontalAlignment="Stretch" />
+              </StackPanel>
             </Grid>
 
             <StackPanel x:Name="SetValuePanel" Spacing="4">

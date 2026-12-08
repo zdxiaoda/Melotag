@@ -1309,4 +1309,7 @@
   <data name="Mobile.NeedSelection" xml:space="preserve">
     <value>先に処理する曲を選択してください</value>
   </data>
+  <data name="Mobile.SelectedCount" xml:space="preserve">
+    <value>選択中 {0} 件</value>
+  </data>
 </root>

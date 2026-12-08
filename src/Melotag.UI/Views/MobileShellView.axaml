@@ -36,17 +36,6 @@
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     </Style>
-
-    <!-- 多选模式：显示行首勾选框，隐藏行尾的移除按钮 -->
-    <Style Selector="CheckBox.rowCheck">
-      <Setter Property="IsVisible" Value="False" />
-    </Style>
-    <Style Selector="UserControl.multiSelect CheckBox.rowCheck">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-    <Style Selector="UserControl.multiSelect Button.rowRemove">
-      <Setter Property="IsVisible" Value="False" />
-    </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -74,7 +63,7 @@
         </Button>
         <Button Grid.Column="5" Classes="icon" Click="OnToggleMultiSelect"
                 ToolTip.Tip="{loc:Tr Key=Mobile.MultiSelect}" AutomationProperties.Name="{loc:Tr Key=Mobile.MultiSelect}">
-          <TextBlock Text="☑" FontSize="18" />
+          <Path Data="{StaticResource IconSelect}" />
         </Button>
         <Button Grid.Column="6" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
           <Path Data="{StaticResource IconSettings}" />
@@ -139,7 +128,8 @@
         <ListBox.ItemTemplate>
           <DataTemplate>
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" Margin="0,3">
-              <CheckBox Grid.Column="0" Classes="rowCheck" VerticalAlignment="Center"
+              <CheckBox Grid.Column="0" VerticalAlignment="Center"
+                        IsVisible="{Binding $parent[UserControl].IsMultiSelectMode}"
                         IsChecked="{Binding IsChecked, Mode=TwoWay}" />
               <Border Grid.Column="1" Width="46" Height="46" CornerRadius="6" ClipToBounds="True"
                       Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">
@@ -160,7 +150,8 @@
                   <Run Text="{Binding FormatText}" />
                 </TextBlock>
               </StackPanel>
-              <Button Grid.Column="3" Classes="rowRemove" Content="✕" Command="{Binding RemoveCommand}"
+              <Button Grid.Column="3" Content="✕" Command="{Binding RemoveCommand}"
+                      IsVisible="{Binding !$parent[UserControl].IsMultiSelectMode}"
                       Width="40" Height="40" Padding="0" VerticalAlignment="Center"
                       Background="Transparent" BorderThickness="0" CornerRadius="8"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}" />
@@ -174,18 +165,40 @@
                  Opacity="0.55" TextWrapping="Wrap" TextAlignment="Center"
                  HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" />
 
-      <!-- 多选操作栏 -->
-      <Border x:Name="MultiBar" Grid.Row="1" IsVisible="False" Padding="8,6"
+      <!-- 多选操作栏：图标按钮 + 已选数量，长按看说明 -->
+      <Border x:Name="MultiBar" Grid.Row="1" IsVisible="False" Padding="8,4"
               BorderThickness="0,1,0,0"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <WrapPanel>
-          <Button Content="{loc:Tr Key=Mobile.SelectAll}" Click="OnSelectAll" Margin="0,0,6,6" />
-          <Button Content="{loc:Tr Key=Context.SaveSelected}" Click="OnSaveChecked" Margin="0,0,6,6" />
-          <Button Content="{loc:Tr Key=Context.AutoMatchSelected}" Click="OnAutoMatchChecked" Margin="0,0,6,6" />
-          <Button Content="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEditChecked" Margin="0,0,6,6" />
-          <Button Content="{loc:Tr Key=Context.HealthSelected}" Click="OnHealthChecked" Margin="0,0,6,6" />
-          <Button Content="{loc:Tr Key=Context.RemoveSelected}" Click="OnRemoveChecked" Margin="0,0,6,6" />
-        </WrapPanel>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock x:Name="SelectionCountText" Grid.Column="0" VerticalAlignment="Center"
+                     FontSize="12" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+            <Button Classes="icon" Click="OnSelectAll"
+                    ToolTip.Tip="{loc:Tr Key=Mobile.SelectAll}" AutomationProperties.Name="{loc:Tr Key=Mobile.SelectAll}">
+              <Path Data="{StaticResource IconSelectAll}" />
+            </Button>
+            <Button Classes="icon" Click="OnSaveChecked"
+                    ToolTip.Tip="{loc:Tr Key=Context.SaveSelected}" AutomationProperties.Name="{loc:Tr Key=Context.SaveSelected}">
+              <Path Data="{StaticResource IconSave}" />
+            </Button>
+            <Button Classes="icon" Click="OnAutoMatchChecked"
+                    ToolTip.Tip="{loc:Tr Key=Context.AutoMatchSelected}" AutomationProperties.Name="{loc:Tr Key=Context.AutoMatchSelected}">
+              <Path Data="{StaticResource IconAutoMatch}" />
+            </Button>
+            <Button Classes="icon" Click="OnBatchEditChecked"
+                    ToolTip.Tip="{loc:Tr Key=Menu.Tools.BatchEdit}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.BatchEdit}">
+              <Path Data="{StaticResource IconBatchEdit}" />
+            </Button>
+            <Button Classes="icon" Click="OnHealthChecked"
+                    ToolTip.Tip="{loc:Tr Key=Context.HealthSelected}" AutomationProperties.Name="{loc:Tr Key=Context.HealthSelected}">
+              <Path Data="{StaticResource IconHealth}" />
+            </Button>
+            <Button Classes="icon" Click="OnRemoveChecked"
+                    ToolTip.Tip="{loc:Tr Key=Context.RemoveSelected}" AutomationProperties.Name="{loc:Tr Key=Context.RemoveSelected}">
+              <Path Data="{StaticResource IconRemove}" />
+            </Button>
+          </StackPanel>
+        </Grid>
       </Border>
     </Grid>
 
@@ -211,14 +224,36 @@
             <Image Source="{Binding SelectedTrack.CoverPreview}" Stretch="Uniform" />
           </Border>
 
+          <!-- 详情操作：图标按钮，长按看说明；窄屏自动换行 -->
           <WrapPanel>
-            <Button Content="{loc:Tr Key=Mobile.OnlineMatch}" Click="OnTagSearch" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Menu.Tools.Play}" Click="OnPlay" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Toolbar.Lyrics}" Click="OnLyrics" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Toolbar.Cover}" Click="OnCover" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Mobile.History}" Click="OnHistory" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Mobile.ClearTags}" Click="OnClearTags" Margin="0,0,8,8" />
-            <Button Content="{loc:Tr Key=Mobile.RemoveFromList}" Click="OnRemoveSelected" Margin="0,0,8,8" />
+            <Button Classes="icon" Click="OnTagSearch" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Mobile.OnlineMatch}" AutomationProperties.Name="{loc:Tr Key=Mobile.OnlineMatch}">
+              <Path Data="{StaticResource IconOnline}" />
+            </Button>
+            <Button Classes="icon" Click="OnPlay" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Menu.Tools.Play}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.Play}">
+              <Path Data="{StaticResource IconPlay}" />
+            </Button>
+            <Button Classes="icon" Click="OnLyrics" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Toolbar.Lyrics}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Lyrics}">
+              <Path Data="{StaticResource IconLyrics}" />
+            </Button>
+            <Button Classes="icon" Click="OnCover" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Toolbar.Cover}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Cover}">
+              <Path Data="{StaticResource IconCover}" />
+            </Button>
+            <Button Classes="icon" Click="OnHistory" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Mobile.History}" AutomationProperties.Name="{loc:Tr Key=Mobile.History}">
+              <Path Data="{StaticResource IconHistory}" />
+            </Button>
+            <Button Classes="icon" Click="OnClearTags" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Mobile.ClearTags}" AutomationProperties.Name="{loc:Tr Key=Mobile.ClearTags}">
+              <Path Data="{StaticResource IconClear}" />
+            </Button>
+            <Button Classes="icon" Click="OnRemoveSelected" Margin="0,0,4,4"
+                    ToolTip.Tip="{loc:Tr Key=Mobile.RemoveFromList}" AutomationProperties.Name="{loc:Tr Key=Mobile.RemoveFromList}">
+              <Path Data="{StaticResource IconRemove}" />
+            </Button>
           </WrapPanel>
 
           <StackPanel Spacing="4">

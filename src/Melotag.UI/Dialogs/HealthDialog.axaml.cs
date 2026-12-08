@@ -12,6 +12,7 @@ public partial class HealthDialog : ModalView
     private readonly MainWindowViewModel _vm;
     private readonly IReadOnlyList<TrackRowViewModel> _rows;
     private IReadOnlyList<HealthRowResult> _results = [];
+    private IReadOnlyList<KindItem> _kinds = [];
 
     public HealthDialog()
     {
@@ -72,14 +73,18 @@ public partial class HealthDialog : ModalView
             kinds.Add(new KindItem(kind, $"{Localizer.T($"Health.Kind.{kind}")} ({count})"));
         }
 
-        KindList.ItemsSource = kinds;
-        KindList.SelectedIndex = 0;
+        _kinds = kinds;
+        KindCombo.ItemsSource = kinds.Select(kind => kind.Label).ToList();
+
+        // 默认选中第一个具体问题，修复入口一开始就能看到；「全部问题」只用来总览。
+        KindCombo.SelectedIndex = kinds.Count > 1 ? 1 : 0;
         ShowRows();
     }
 
     private void ShowRows()
     {
-        var selected = (KindList.SelectedItem as KindItem)?.Kind;
+        var index = KindCombo.SelectedIndex;
+        var selected = index >= 0 && index < _kinds.Count ? _kinds[index].Kind : null;
 
         var rows = new List<RowItem>();
         foreach (var result in _results)
@@ -111,7 +116,11 @@ public partial class HealthDialog : ModalView
     private static string Describe(HealthIssue issue)
     {
         var text = Localizer.T($"Health.Kind.{issue.Kind}");
-        if (issue.Field is { } field) text += " · " + Localizer.T($"Field.{field}");
+
+        // 只有乱码需要说明是哪个字段；「缺 X」这类问题的字段已经写在标题里。
+        if (issue.Kind == HealthIssueKind.Mojibake && issue.Field is { } field)
+            text += " · " + Localizer.T($"Field.{field}");
+
         if (!string.IsNullOrWhiteSpace(issue.Detail)) text += " · " + issue.Detail;
         return text;
     }
@@ -124,7 +133,8 @@ public partial class HealthDialog : ModalView
 
     private async void OnFix(object? sender, RoutedEventArgs e)
     {
-        if ((KindList.SelectedItem as KindItem)?.Kind is not { } kind) return;
+        var index = KindCombo.SelectedIndex;
+        if (index < 0 || index >= _kinds.Count || _kinds[index].Kind is not { } kind) return;
 
         var rows = RowsFor(kind);
         if (rows.Count == 0) return;

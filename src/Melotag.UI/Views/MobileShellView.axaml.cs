@@ -18,6 +18,9 @@ using Melotag.UI.ViewModels;
 /// </summary>
 public partial class MobileShellView : UserControl
 {
+    public static readonly StyledProperty<bool> IsMultiSelectModeProperty =
+        AvaloniaProperty.Register<MobileShellView, bool>(nameof(IsMultiSelectMode));
+
     private readonly UpdateUi _updates = new();
 
     public MobileShellView()
@@ -63,6 +66,13 @@ public partial class MobileShellView : UserControl
     private void OnTracksChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateEmptyHint();
 
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
+
+    /// <summary>多选模式开关；行模板据此显示勾选框、隐藏移除按钮。</summary>
+    public bool IsMultiSelectMode
+    {
+        get => GetValue(IsMultiSelectModeProperty);
+        set => SetValue(IsMultiSelectModeProperty, value);
+    }
 
     private TopLevel? Top => TopLevel.GetTopLevel(this);
 
@@ -183,8 +193,13 @@ public partial class MobileShellView : UserControl
         // 多选模式下点整行等于切换勾选；点在勾选框上时由勾选框自己处理，避免来回抵消。
         if (_multiSelect)
         {
-            if (e.Source is Visual source && source.FindAncestorOfType<CheckBox>() is not null) return;
-            if (TrackList.SelectedItem is TrackRowViewModel row) row.IsChecked = !row.IsChecked;
+            if (e.Source is not Visual source || source.FindAncestorOfType<CheckBox>() is null)
+            {
+                if (TrackList.SelectedItem is TrackRowViewModel row)
+                    row.IsChecked = !row.IsChecked;
+            }
+
+            RefreshSelectionCount();
             return;
         }
 
@@ -199,16 +214,20 @@ public partial class MobileShellView : UserControl
     private void SetMultiSelect(bool enabled)
     {
         _multiSelect = enabled;
+        IsMultiSelectMode = enabled;
         MultiBar.IsVisible = enabled;
 
-        if (enabled) Classes.Add("multiSelect");
-        else Classes.Remove("multiSelect");
+        if (!enabled && Vm is { } vm)
+        {
+            foreach (var row in vm.AllTracks)
+                row.IsChecked = false;
+        }
 
-        if (enabled || Vm is not { } vm) return;
-
-        foreach (var row in vm.AllTracks)
-            row.IsChecked = false;
+        RefreshSelectionCount();
     }
+
+    private void RefreshSelectionCount() =>
+        SelectionCountText.Text = Localizer.F("Mobile.SelectedCount", CheckedRows().Count);
 
     private IReadOnlyList<TrackRowViewModel> CheckedRows() =>
         Vm?.AllTracks.Where(row => row.IsChecked).ToList() ?? [];
@@ -237,6 +256,8 @@ public partial class MobileShellView : UserControl
 
         foreach (var row in vm.AllTracks)
             row.IsChecked = true;
+
+        RefreshSelectionCount();
     }
 
     private async void OnSaveChecked(object? sender, RoutedEventArgs e)
@@ -265,6 +286,7 @@ public partial class MobileShellView : UserControl
 
         Vm!.RemoveRange(rows);
         UpdateEmptyHint();
+        RefreshSelectionCount();
     }
 
     private async void OnBatchEdit(object? sender, RoutedEventArgs e)

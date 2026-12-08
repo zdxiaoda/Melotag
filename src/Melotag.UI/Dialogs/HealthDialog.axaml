@@ -24,7 +24,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="12">
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
           <CheckBox x:Name="CoverSizeCheck" Content="{loc:Tr Key=Health.CheckCoverSize}"
                     IsCheckedChanged="OnOptionChanged" />
@@ -33,23 +33,23 @@
 
         <TextBlock Grid.Row="1" x:Name="SummaryText" Classes="hint" />
 
-        <Grid Grid.Row="2" ColumnDefinitions="220,*" ColumnSpacing="12">
-          <ListBox x:Name="KindList" SelectionChanged="OnKindChanged" />
-          <Border Grid.Column="1" Classes="card">
-            <ListBox x:Name="RowList">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel Spacing="2" Margin="0,3">
-                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding Detail}" Classes="hint" />
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </Border>
-        </Grid>
+        <ComboBox Grid.Row="2" x:Name="KindCombo" HorizontalAlignment="Stretch"
+                  SelectionChanged="OnKindChanged" />
 
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Border Grid.Row="3" Classes="card">
+          <ListBox x:Name="RowList">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Spacing="2" Margin="0,3">
+                  <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding Detail}" Classes="hint" />
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" />
           <Button Grid.Column="1" x:Name="FixButton" Click="OnFix" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />

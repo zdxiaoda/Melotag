@@ -36,17 +36,14 @@
           <ListBox x:Name="ItemList">
             <ListBox.ItemTemplate>
               <DataTemplate>
-                <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12" Margin="0,4">
-                  <StackPanel Grid.Column="0" Spacing="2">
-                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding FieldLabel}" Classes="fieldLabel" />
-                  </StackPanel>
-                  <TextBlock Grid.Column="1" Text="{Binding Original}" VerticalAlignment="Center"
-                             MaxWidth="220" TextTrimming="CharacterEllipsis" />
-                  <ComboBox Grid.Column="2" MinWidth="220" VerticalAlignment="Center"
+                <StackPanel Spacing="4" Margin="0,6">
+                  <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding FieldLabel}" Classes="fieldLabel" />
+                  <TextBlock Text="{Binding Original}" TextWrapping="Wrap" Opacity="0.8" />
+                  <ComboBox HorizontalAlignment="Stretch"
                             ItemsSource="{Binding Options}"
                             SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}" />
-                </Grid>
+                </StackPanel>
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>

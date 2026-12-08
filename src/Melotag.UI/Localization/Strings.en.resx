@@ -1309,4 +1309,7 @@
   <data name="Mobile.NeedSelection" xml:space="preserve">
     <value>Tick the songs to process first</value>
   </data>
+  <data name="Mobile.SelectedCount" xml:space="preserve">
+    <value>{0} selected</value>
+  </data>
 </root>

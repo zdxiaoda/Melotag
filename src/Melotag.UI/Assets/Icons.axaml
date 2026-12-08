@@ -21,4 +21,9 @@
   <StreamGeometry x:Key="IconSettings">M11.14 5.76L11.45 3.32L12.55 3.32L12.86 5.76A6.3 6.3 0 0 1 15.80 6.98L17.75 5.47L18.53 6.25L17.02 8.20A6.3 6.3 0 0 1 18.24 11.14L20.68 11.45L20.68 12.55L18.24 12.86A6.3 6.3 0 0 1 17.02 15.80L18.53 17.75L17.75 18.53L15.80 17.02A6.3 6.3 0 0 1 12.86 18.24L12.55 20.68L11.45 20.68L11.14 18.24A6.3 6.3 0 0 1 8.20 17.02L6.25 18.53L5.47 17.75L6.98 15.80A6.3 6.3 0 0 1 5.76 12.86L3.32 12.55L3.32 11.45L5.76 11.14A6.3 6.3 0 0 1 6.98 8.20L5.47 6.25L6.25 5.47L8.20 6.98A6.3 6.3 0 0 1 11.14 5.76ZM12 9.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 1 0 0-4.4z</StreamGeometry>
   <StreamGeometry x:Key="IconTheme">M20 14.3A8.6 8.6 0 0 1 9.7 4 8.6 8.6 0 1 0 20 14.3z</StreamGeometry>
   <StreamGeometry x:Key="IconSearch">M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM15.5 15.5l4.5 4.5</StreamGeometry>
+  <StreamGeometry x:Key="IconPlay">M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM10 8.5v7l6-3.5z</StreamGeometry>
+  <StreamGeometry x:Key="IconSelect">M5 5.5h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1zM8 12.2l2.6 2.6L16 9.4</StreamGeometry>
+  <StreamGeometry x:Key="IconSelectAll">M4 6h6v6H4zM4 14h6v6H4zM13.5 8.5l2 2 4-4.5M13.5 16.5l2 2 4-4.5</StreamGeometry>
+  <StreamGeometry x:Key="IconBatchEdit">M4.5 6.5h9M4.5 12h6M4.5 17.5h4M14 16.5l4.6-4.6a1.6 1.6 0 0 1 2.3 2.3L16.3 18.8l-2.9.7z</StreamGeometry>
+  <StreamGeometry x:Key="IconHealth">M3 12.5h4l2-6.5 4 13 2.6-8 1.6 1.5H21</StreamGeometry>
 </ResourceDictionary>
