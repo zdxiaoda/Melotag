@@ -397,7 +397,7 @@ public partial class MainWindow : Window
         var selected = TracksGrid.SelectedItems?.OfType<TrackRowViewModel>().ToList() ?? [];
         if (selected.Count == 0) return;
 
-        var items = selected.Count > 1 ? BuildMultiTrackMenu(selected) : BuildSingleTrackMenu();
+        var items = selected.Count > 1 ? BuildMultiTrackMenu(selected) : BuildSingleTrackMenu(selected[0]);
         var flyout = new MenuFlyout
         {
             ItemsSource = items,
@@ -407,7 +407,7 @@ public partial class MainWindow : Window
         e.Handled = true;
     }
 
-    private IReadOnlyList<object> BuildSingleTrackMenu()
+    private IReadOnlyList<object> BuildSingleTrackMenu(TrackRowViewModel row)
     {
         var vm = Vm;
         if (vm is null) return [];
@@ -420,6 +420,9 @@ public partial class MainWindow : Window
             TrackMenu(Localizer.T("Toolbar.Lyrics"), () => OnLyrics(null, new RoutedEventArgs())),
             TrackMenu(Localizer.T("Toolbar.Cover"), () => OnCover(null, new RoutedEventArgs())),
             TrackMenu(Localizer.T("Toolbar.History"), () => OnHistory(null, new RoutedEventArgs())),
+            new Separator(),
+            TrackMenu(Localizer.T("Menu.Tools.Play"), () => _ = vm.OpenExternallyAsync(row)),
+            TrackMenu(Localizer.T("Menu.Tools.BatchEdit"), () => _ = TrackDialogs.ShowBatchEditAsync(this, vm, [row])),
             new Separator(),
             TrackMenu(Localizer.T("Menu.Edit.Remove"), () => vm.RemoveSelectedCommand.Execute(null)),
         ];
@@ -434,6 +437,8 @@ public partial class MainWindow : Window
         [
             TrackMenu(Localizer.T("Context.SaveSelected"), () => _ = vm.SaveSelectedRowsAsync(rows)),
             TrackMenu(Localizer.T("Context.AutoMatchSelected"), () => _ = ShowAutoMatchAsync(rows)),
+            TrackMenu(Localizer.T("Menu.Tools.BatchEdit"), () => _ = TrackDialogs.ShowBatchEditAsync(this, vm, rows)),
+            TrackMenu(Localizer.T("Context.HealthSelected"), () => _ = TrackDialogs.ShowHealthAsync(this, vm, rows)),
             TrackMenu(Localizer.T("Menu.Edit.ClearTags"), () => _ = vm.ClearTagsAsync(rows)),
             new Separator(),
             TrackMenu(Localizer.T("Context.RemoveSelected"), () => vm.RemoveRange(rows)),
@@ -560,6 +565,36 @@ public partial class MainWindow : Window
             await Vm.AutoMatchAllAsync(options);
         else
             await Vm.AutoMatchAsync(rows, options);
+    }
+
+    private async void OnBatchEdit(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        await TrackDialogs.ShowBatchEditAsync(this, vm, vm.AllTracks.ToList());
+    }
+
+    private async void OnHealth(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        await TrackDialogs.ShowHealthAsync(this, vm, vm.AllTracks.ToList());
+    }
+
+    private async void OnMojibake(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        await TrackDialogs.ShowMojibakeAsync(this, vm, vm.AllTracks.ToList());
+    }
+
+    private async void OnPlay(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        if (vm.SelectedTrack is not { } row)
+        {
+            vm.StatusText = Localizer.T("Status.SelectFile");
+            return;
+        }
+
+        await vm.OpenExternallyAsync(row);
     }
 
     private async void OnTagsToTraditional(object? sender, RoutedEventArgs e)

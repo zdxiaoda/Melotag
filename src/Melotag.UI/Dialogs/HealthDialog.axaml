@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Melotag.UI.Localization"
+             x:Class="Melotag.UI.Dialogs.HealthDialog">
+
+  <UserControl.Styles>
+    <Style Selector="UserControl.narrow Grid.pad">
+      <Setter Property="Margin" Value="8" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+          BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+          BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*">
+
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+              BorderThickness="0,0,0,1"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Tr Key=Dialog.Health}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="✕" Click="OnClose" Width="36" Height="30" Padding="0"
+                  Background="Transparent" BorderThickness="0" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
+          <CheckBox x:Name="CoverSizeCheck" Content="{loc:Tr Key=Health.CheckCoverSize}"
+                    IsCheckedChanged="OnOptionChanged" />
+          <Button Content="{loc:Tr Key=Health.Rescan}" Click="OnRescan" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="1" x:Name="SummaryText" Classes="hint" />
+
+        <Grid Grid.Row="2" ColumnDefinitions="220,*" ColumnSpacing="12">
+          <ListBox x:Name="KindList" SelectionChanged="OnKindChanged" />
+          <Border Grid.Column="1" Classes="card">
+            <ListBox x:Name="RowList">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Spacing="2" Margin="0,3">
+                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" Classes="hint" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
+        </Grid>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" />
+          <Button Grid.Column="1" x:Name="FixButton" Click="OnFix" Classes="accent" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

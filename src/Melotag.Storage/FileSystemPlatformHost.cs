@@ -1,6 +1,7 @@
 namespace Melotag.Storage;
 
 using Melotag.Core.Abstractions;
+using System.Diagnostics;
 using System.Globalization;
 
 /// <summary>
@@ -43,5 +44,19 @@ public class FileSystemPlatformHost : IPlatformHost
 
             return null;
         });
+    }
+
+    public virtual Task<bool> OpenExternallyAsync(IFileHandle audio)
+    {
+        try
+        {
+            // UseShellExecute 交给系统默认程序：Windows 走 Shell，Linux 走 xdg-open。
+            Process.Start(new ProcessStartInfo(audio.DisplayPath) { UseShellExecute = true });
+            return Task.FromResult(true);
+        }
+        catch (Exception)
+        {
+            return Task.FromResult(false);
+        }
     }
 }

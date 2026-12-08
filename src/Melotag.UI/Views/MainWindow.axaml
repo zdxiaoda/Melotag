@@ -93,6 +93,11 @@
         <MenuItem Header="{loc:Tr Key=Menu.Tools.Cover}" Click="OnCover" />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.History}" Click="OnHistory" />
         <Separator />
+        <MenuItem Header="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEdit" />
+        <MenuItem Header="{loc:Tr Key=Menu.Tools.Health}" Click="OnHealth" />
+        <MenuItem Header="{loc:Tr Key=Menu.Tools.Mojibake}" Click="OnMojibake" />
+        <MenuItem Header="{loc:Tr Key=Menu.Tools.Play}" Click="OnPlay" />
+        <Separator />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.Convert}">
           <MenuItem Header="{loc:Tr Key=Menu.Tools.TagsToTraditional}" Click="OnTagsToTraditional" />
           <MenuItem Header="{loc:Tr Key=Menu.Tools.TagsToSimplified}" Click="OnTagsToSimplified" />

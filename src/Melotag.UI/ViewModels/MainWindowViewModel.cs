@@ -1,15 +1,19 @@
 namespace Melotag.UI.ViewModels;
 
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Edit;
 using Melotag.Core.Files;
+using Melotag.Core.Health;
 using Melotag.Core.Merge;
 using Melotag.Core.Models;
 using Melotag.Core.Rename;
 using Melotag.Core.Services;
 using Melotag.Core.Sources;
+using Melotag.Core.Text;
 using Melotag.Storage;
 using Melotag.UI.Localization;
 
@@ -886,15 +890,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 var row = rows[index];
                 StatusText = Localizer.F("Status.AutoMatching", index + 1, rows.Count, row.FileName);
 
-                var query = new TagQuery
-                {
-                    Title = row.Title,
-                    Artist = row.Artist,
-                    Album = row.Album,
-                    FileName = row.FileName,
-                    Duration = row.Info?.Duration,
-                    File = row.Source,
-                };
+                var query = QueryOf(row);
 
                 try
                 {
@@ -1224,6 +1220,270 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public void SaveSettings() => _settingsStore.Save(Settings);
+
+    private static TagQuery QueryOf(TrackRowViewModel row) => new()
+    {
+        Title = row.Title,
+        Artist = row.Artist,
+        Album = row.Album,
+        FileName = row.FileName,
+        Duration = row.Info?.Duration,
+        File = row.Source,
+    };
+
+    private static List<TrackRowViewModel> EditableRows(IEnumerable<TrackRowViewModel> rows) =>
+        rows.Where(r => r.Status is not (TrackStatus.Failed or TrackStatus.Skipped)).ToList();
+
+    /// <summary>对指定行应用一次批量编辑（只改内存，保存后写入）。返回实际变化的行数。</summary>
+    public int ApplyBatchEdit(IEnumerable<TrackRowViewModel> rows, BatchEditOperation operation)
+    {
+        var changed = 0;
+        foreach (var row in EditableRows(rows))
+        {
+            if (row.SetFieldText(operation.Field, BatchEdit.Apply(row.GetFieldText(operation.Field), operation)))
+                changed++;
+        }
+
+        ReapplyView();
+        StatusText = Localizer.F("Status.BatchEdited", changed);
+        return changed;
+    }
+
+    /// <summary>按专辑/碟号分组，把组内音轨号重排为 1..N。返回变化的行数。</summary>
+    public int RenumberTracks(IEnumerable<TrackRowViewModel> rows)
+    {
+        var changed = 0;
+
+        var groups = EditableRows(rows)
+            .Where(r => !string.IsNullOrWhiteSpace(r.Album))
+            .GroupBy(r => string.Join(
+                '\u0001',
+                r.Album!.Trim().ToLowerInvariant(),
+                r.AlbumArtist?.Trim().ToLowerInvariant() ?? "",
+                r.DiscText?.Trim() ?? ""));
+
+        foreach (var group in groups)
+        {
+            var ordered = group
+                .OrderBy(r => r.TrackNumber ?? uint.MaxValue)
+                .ThenBy(r => r.FileName, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            for (var index = 0; index < ordered.Count; index++)
+            {
+                if (ordered[index].SetFieldText(FieldKey.Track, (index + 1).ToString(CultureInfo.InvariantCulture)))
+                    changed++;
+            }
+        }
+
+        ReapplyView();
+        StatusText = Localizer.F("Status.Renumbered", changed);
+        return changed;
+    }
+
+    /// <summary>直接写入一批字段值（乱码修复用）。返回实际变化的字段数。</summary>
+    public int ApplyFieldEdits(IEnumerable<(TrackRowViewModel Row, FieldKey Field, string Value)> edits)
+    {
+        var changed = 0;
+        foreach (var (row, field, value) in edits)
+            if (row.SetFieldText(field, value)) changed++;
+
+        ReapplyView();
+        StatusText = Localizer.F("Status.FieldsUpdated", changed);
+        return changed;
+    }
+
+    /// <summary>列出指定行里所有存在乱码重读候选的字段；采用哪一个由用户决定。</summary>
+    public IReadOnlyList<MojibakeItemViewModel> ScanMojibake(IEnumerable<TrackRowViewModel> rows) =>
+        EditableRows(rows)
+            .SelectMany(row => MojibakeRepair.Scan(row.ToTags(includePictures: false))
+                .Select(repair => new MojibakeItemViewModel(row, repair)))
+            .ToList();
+
+    /// <summary>标签体检；<paramref name="checkCoverSize"/> 为 true 时逐首读取封面尺寸（较慢）。</summary>
+    public async Task<IReadOnlyList<HealthRowResult>> ScanHealthAsync(
+        IEnumerable<TrackRowViewModel> rows,
+        bool checkCoverSize = false,
+        CancellationToken cancellationToken = default)
+    {
+        var list = EditableRows(rows);
+
+        return await Task.Run(() =>
+        {
+            var tracks = new List<HealthTrack>(list.Count);
+
+            foreach (var row in list)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                CoverSize? cover = null;
+                if (checkCoverSize && row.HasCover)
+                {
+                    var picture = row.LoadPictures().FirstOrDefault();
+                    if (picture is not null &&
+                        _covers.ValidateOriginal(picture.Data, Settings.Pictures.AllowedFormats) is { } validated)
+                        cover = new CoverSize(validated.Width, validated.Height);
+                }
+
+                tracks.Add(new HealthTrack(
+                    row.Key,
+                    row.FileName,
+                    row.ToTags(includePictures: false),
+                    row.HasCover,
+                    row.Info?.Duration,
+                    cover));
+            }
+
+            // HealthScanner 按输入顺序返回，逐项配回界面行。
+            var reports = HealthScanner.Scan(tracks);
+            var results = new List<HealthRowResult>(list.Count);
+            for (var i = 0; i < reports.Count; i++)
+                results.Add(new HealthRowResult(list[i], reports[i].Issues));
+
+            return results;
+        }, cancellationToken);
+    }
+
+    /// <summary>为指定行在线搜索封面并写入待保存封面。返回成功的行数。</summary>
+    public async Task<int> FetchCoversAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
+    {
+        if (_isAutoMatching || _isSaving) return 0;
+
+        var list = EditableRows(rows);
+        if (list.Count == 0) return 0;
+
+        _isAutoMatching = true;
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _autoMatchCts = cts;
+        var token = cts.Token;
+        var done = 0;
+
+        try
+        {
+            for (var index = 0; index < list.Count; index++)
+            {
+                var row = list[index];
+                StatusText = Localizer.F("Status.FetchingCovers", index + 1, list.Count, row.FileName);
+
+                try
+                {
+                    var results = await _search.SearchAsync(
+                        QueryOf(row), SourceCapability.Cover, Settings.Sources.Pictures,
+                        Settings.Search.ItemsPerSource, Settings.Search.AutoMatchThreads, token);
+
+                    var candidate = results.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.CoverUrl));
+                    if (candidate is null) continue;
+
+                    var source = _search.Find(candidate.SourceId);
+                    if (source is null) continue;
+
+                    var bytes = await source.DownloadCoverAsync(candidate.CoverUrl!, token);
+                    if (bytes is null) continue;
+
+                    var normalized = await Task.Run(() => Settings.Pictures.KeepOriginal
+                        ? _covers.ValidateOriginal(bytes, Settings.Pictures.AllowedFormats)
+                        : _covers.Normalize(
+                            bytes,
+                            Settings.Pictures.MaxWidth,
+                            Settings.Pictures.MaxHeight,
+                            Settings.Pictures.MaxSizeKb,
+                            Settings.Pictures.AllowedFormats), token);
+
+                    if (normalized is null || !row.SetCover(normalized.Data, normalized.MimeType, spoolToDisk: true))
+                        continue;
+
+                    done++;
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    // 单行失败不影响整批：把原因记到行上，继续处理下一行。
+                    row.ErrorText = ex.Message;
+                }
+            }
+
+            ReapplyView();
+            StatusText = Localizer.F("Status.CoversFetched", done, list.Count);
+            return done;
+        }
+        finally
+        {
+            if (ReferenceEquals(_autoMatchCts, cts))
+                _autoMatchCts = null;
+            _isAutoMatching = false;
+        }
+    }
+
+    /// <summary>为缺歌词的行在线搜索歌词；已有歌词的行不动。返回成功的行数。</summary>
+    public async Task<int> FetchLyricsAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
+    {
+        if (_isAutoMatching || _isSaving) return 0;
+
+        var list = EditableRows(rows);
+        if (list.Count == 0) return 0;
+
+        _isAutoMatching = true;
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        _autoMatchCts = cts;
+        var token = cts.Token;
+        var done = 0;
+
+        try
+        {
+            for (var index = 0; index < list.Count; index++)
+            {
+                var row = list[index];
+                StatusText = Localizer.F("Status.FetchingLyrics", index + 1, list.Count, row.FileName);
+
+                try
+                {
+                    var results = await _search.SearchAsync(
+                        QueryOf(row), SourceCapability.Lyrics, Settings.Sources.Lyrics,
+                        Settings.Search.ItemsPerSource, Settings.Search.AutoMatchThreads, token);
+
+                    var candidate = results.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.LyricsText));
+                    if (candidate is null) continue;
+
+                    row.Lyrics = candidate.LyricsText;
+                    done++;
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    row.ErrorText = ex.Message;
+                }
+            }
+
+            ReapplyView();
+            StatusText = Localizer.F("Status.LyricsFetched", done, list.Count);
+            return done;
+        }
+        finally
+        {
+            if (ReferenceEquals(_autoMatchCts, cts))
+                _autoMatchCts = null;
+            _isAutoMatching = false;
+        }
+    }
+
+    /// <summary>用系统默认播放器打开音频（试听）。</summary>
+    public async Task OpenExternallyAsync(TrackRowViewModel row)
+    {
+        if (ResolveHandle(row) is not { } handle)
+        {
+            StatusText = Localizer.T("Status.OpenFailed");
+            return;
+        }
+
+        var opened = await _host.OpenExternallyAsync(handle);
+        StatusText = Localizer.T(opened ? "Status.Opened" : "Status.OpenFailed");
+    }
 
     private void ReapplyView()
     {

@@ -36,6 +36,17 @@
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     </Style>
+
+    <!-- 多选模式：显示行首勾选框，隐藏行尾的移除按钮 -->
+    <Style Selector="CheckBox.rowCheck">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="UserControl.multiSelect CheckBox.rowCheck">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="UserControl.multiSelect Button.rowRemove">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
   </UserControl.Styles>
 
   <Grid RowDefinitions="Auto,Auto,*,Auto">
@@ -43,7 +54,7 @@
     <!-- 顶栏 -->
     <Border Grid.Row="0" Padding="10,6" BorderThickness="0,0,0,1"
             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto">
         <Image Grid.Column="0" Source="avares://Melotag.UI/Assets/melotag-logo.png"
                Width="28" Height="28" VerticalAlignment="Center" />
         <TextBlock Grid.Column="1" Text="{loc:Tr Key=App.Name}" FontSize="16" FontWeight="SemiBold"
@@ -61,7 +72,11 @@
                 ToolTip.Tip="{loc:Tr Key=Toolbar.SaveCurrent}" AutomationProperties.Name="{loc:Tr Key=Toolbar.SaveCurrent}">
           <Path Data="{StaticResource IconSave}" />
         </Button>
-        <Button Grid.Column="5" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
+        <Button Grid.Column="5" Classes="icon" Click="OnToggleMultiSelect"
+                ToolTip.Tip="{loc:Tr Key=Mobile.MultiSelect}" AutomationProperties.Name="{loc:Tr Key=Mobile.MultiSelect}">
+          <TextBlock Text="☑" FontSize="18" />
+        </Button>
+        <Button Grid.Column="6" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
           <Path Data="{StaticResource IconSettings}" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
@@ -71,6 +86,10 @@
               <Separator />
               <MenuItem Header="{loc:Tr Key=Toolbar.AutoMatch}" Click="OnAutoMatch" />
               <MenuItem Header="{loc:Tr Key=Toolbar.ExtractCovers}" Click="OnExtractCovers" />
+              <Separator />
+              <MenuItem Header="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEdit" />
+              <MenuItem Header="{loc:Tr Key=Menu.Tools.Health}" Click="OnHealth" />
+              <MenuItem Header="{loc:Tr Key=Menu.Tools.Mojibake}" Click="OnMojibake" />
               <Separator />
               <MenuItem Header="{loc:Tr Key=Menu.Tools.TagsToTraditional}" Click="OnTagsToTraditional" />
               <MenuItem Header="{loc:Tr Key=Menu.Tools.TagsToSimplified}" Click="OnTagsToSimplified" />
@@ -110,7 +129,7 @@
     </Grid>
 
     <!-- 列表页 -->
-    <Grid Grid.Row="2" x:Name="ListPage">
+    <Grid Grid.Row="2" x:Name="ListPage" RowDefinitions="*,Auto">
       <ListBox x:Name="TrackList"
                ItemsSource="{Binding Tracks}"
                SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
@@ -119,12 +138,14 @@
                Margin="4,0">
         <ListBox.ItemTemplate>
           <DataTemplate>
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Margin="0,3">
-              <Border Width="46" Height="46" CornerRadius="6" ClipToBounds="True"
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" Margin="0,3">
+              <CheckBox Grid.Column="0" Classes="rowCheck" VerticalAlignment="Center"
+                        IsChecked="{Binding IsChecked, Mode=TwoWay}" />
+              <Border Grid.Column="1" Width="46" Height="46" CornerRadius="6" ClipToBounds="True"
                       Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">
                 <Image Source="{Binding CoverThumbnail}" Stretch="UniformToFill" />
               </Border>
-              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+              <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
                 <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock FontSize="12" Opacity="0.72" TextTrimming="CharacterEllipsis">
                   <Run Text="{Binding Artist}" />
@@ -139,7 +160,7 @@
                   <Run Text="{Binding FormatText}" />
                 </TextBlock>
               </StackPanel>
-              <Button Grid.Column="2" Content="✕" Command="{Binding RemoveCommand}"
+              <Button Grid.Column="3" Classes="rowRemove" Content="✕" Command="{Binding RemoveCommand}"
                       Width="40" Height="40" Padding="0" VerticalAlignment="Center"
                       Background="Transparent" BorderThickness="0" CornerRadius="8"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}" />
@@ -152,6 +173,20 @@
                  Text="{loc:Tr Key=Mobile.EmptyHint}"
                  Opacity="0.55" TextWrapping="Wrap" TextAlignment="Center"
                  HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" />
+
+      <!-- 多选操作栏 -->
+      <Border x:Name="MultiBar" Grid.Row="1" IsVisible="False" Padding="8,6"
+              BorderThickness="0,1,0,0"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <WrapPanel>
+          <Button Content="{loc:Tr Key=Mobile.SelectAll}" Click="OnSelectAll" Margin="0,0,6,6" />
+          <Button Content="{loc:Tr Key=Context.SaveSelected}" Click="OnSaveChecked" Margin="0,0,6,6" />
+          <Button Content="{loc:Tr Key=Context.AutoMatchSelected}" Click="OnAutoMatchChecked" Margin="0,0,6,6" />
+          <Button Content="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEditChecked" Margin="0,0,6,6" />
+          <Button Content="{loc:Tr Key=Context.HealthSelected}" Click="OnHealthChecked" Margin="0,0,6,6" />
+          <Button Content="{loc:Tr Key=Context.RemoveSelected}" Click="OnRemoveChecked" Margin="0,0,6,6" />
+        </WrapPanel>
+      </Border>
     </Grid>
 
     <!-- 详情页 -->
@@ -178,6 +213,7 @@
 
           <WrapPanel>
             <Button Content="{loc:Tr Key=Mobile.OnlineMatch}" Click="OnTagSearch" Margin="0,0,8,8" />
+            <Button Content="{loc:Tr Key=Menu.Tools.Play}" Click="OnPlay" Margin="0,0,8,8" />
             <Button Content="{loc:Tr Key=Toolbar.Lyrics}" Click="OnLyrics" Margin="0,0,8,8" />
             <Button Content="{loc:Tr Key=Toolbar.Cover}" Click="OnCover" Margin="0,0,8,8" />
             <Button Content="{loc:Tr Key=Mobile.History}" Click="OnHistory" Margin="0,0,8,8" />

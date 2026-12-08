@@ -1099,4 +1099,214 @@
   <data name="About.Formats" xml:space="preserve">
     <value>MP3、FLAC、M4A、OGG/Opus、WAV、APE、WMA、DSF などの一般的な音声形式に対応。</value>
   </data>
+  <data name="Menu.Tools.BatchEdit" xml:space="preserve">
+    <value>一括編集…</value>
+  </data>
+  <data name="Menu.Tools.Health" xml:space="preserve">
+    <value>タグ診断…</value>
+  </data>
+  <data name="Menu.Tools.Mojibake" xml:space="preserve">
+    <value>文字化け修復…</value>
+  </data>
+  <data name="Menu.Tools.Play" xml:space="preserve">
+    <value>システムプレーヤーで開く</value>
+  </data>
+  <data name="Context.HealthSelected" xml:space="preserve">
+    <value>選択項目を診断…</value>
+  </data>
+  <data name="Dialog.BatchEdit" xml:space="preserve">
+    <value>一括編集</value>
+  </data>
+  <data name="Dialog.Health" xml:space="preserve">
+    <value>タグ診断</value>
+  </data>
+  <data name="Dialog.Mojibake" xml:space="preserve">
+    <value>文字化け修復</value>
+  </data>
+  <data name="BatchEdit.Scope" xml:space="preserve">
+    <value>{0} 件のファイルに適用されます。変更は保存時に書き込まれます。</value>
+  </data>
+  <data name="BatchEdit.Field" xml:space="preserve">
+    <value>フィールド</value>
+  </data>
+  <data name="BatchEdit.Kind" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="BatchEdit.Kind.SetValue" xml:space="preserve">
+    <value>固定値を設定</value>
+  </data>
+  <data name="BatchEdit.Kind.AddAffix" xml:space="preserve">
+    <value>前後に文字列を追加</value>
+  </data>
+  <data name="BatchEdit.Kind.ReplaceText" xml:space="preserve">
+    <value>検索して置換</value>
+  </data>
+  <data name="BatchEdit.Value" xml:space="preserve">
+    <value>新しい値（空欄で消去）</value>
+  </data>
+  <data name="BatchEdit.Prefix" xml:space="preserve">
+    <value>接頭辞</value>
+  </data>
+  <data name="BatchEdit.Suffix" xml:space="preserve">
+    <value>接尾辞</value>
+  </data>
+  <data name="BatchEdit.Find" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="BatchEdit.Replace" xml:space="preserve">
+    <value>置換後</value>
+  </data>
+  <data name="BatchEdit.MatchCase" xml:space="preserve">
+    <value>大文字と小文字を区別</value>
+  </data>
+  <data name="BatchEdit.FlattenNote" xml:space="preserve">
+    <value>複数値フィールド（複数のアーティストなど）は、変更後は 1 つの値だけが残ります。</value>
+  </data>
+  <data name="BatchEdit.Preview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="BatchEdit.PreviewCount" xml:space="preserve">
+    <value>{1} 件中 {0} 件のファイルが変更されます</value>
+  </data>
+  <data name="BatchEdit.NoChange" xml:space="preserve">
+    <value>変更されるファイルはありません。</value>
+  </data>
+  <data name="BatchEdit.InvalidNumber" xml:space="preserve">
+    <value>有効な数値を入力してください。</value>
+  </data>
+  <data name="BatchEdit.NeedAffix" xml:space="preserve">
+    <value>接頭辞または接尾辞を入力してください。</value>
+  </data>
+  <data name="BatchEdit.NeedFind" xml:space="preserve">
+    <value>検索する文字列を入力してください。</value>
+  </data>
+  <data name="Mojibake.Scope" xml:space="preserve">
+    <value>{0} 個のフィールドを別のエンコーディングで読み直せます。採用する結果を選択してください（既定は変更なし）。</value>
+  </data>
+  <data name="Mojibake.Keep" xml:space="preserve">
+    <value>変更しない</value>
+  </data>
+  <data name="Mojibake.Uniform" xml:space="preserve">
+    <value>エンコーディングをまとめて指定</value>
+  </data>
+  <data name="Mojibake.UniformNone" xml:space="preserve">
+    <value>指定しない</value>
+  </data>
+  <data name="Mojibake.UniformApplied" xml:space="preserve">
+    <value>{2} 個中 {1} 個のフィールドに {0} を適用しました。</value>
+  </data>
+  <data name="Mojibake.NothingSelected" xml:space="preserve">
+    <value>フィールドが選択されていません。</value>
+  </data>
+  <data name="Health.CheckCoverSize" xml:space="preserve">
+    <value>カバーの解像度も確認する（時間がかかります）</value>
+  </data>
+  <data name="Health.Rescan" xml:space="preserve">
+    <value>再確認</value>
+  </data>
+  <data name="Health.Scanning" xml:space="preserve">
+    <value>確認中…</value>
+  </data>
+  <data name="Health.Summary" xml:space="preserve">
+    <value>{1} 件中 {0} 件のファイルに問題があります</value>
+  </data>
+  <data name="Health.NoIssues" xml:space="preserve">
+    <value>問題は見つかりませんでした。</value>
+  </data>
+  <data name="Health.All" xml:space="preserve">
+    <value>すべての問題</value>
+  </data>
+  <data name="Health.Kind.MissingTitle" xml:space="preserve">
+    <value>タイトルなし</value>
+  </data>
+  <data name="Health.Kind.MissingArtist" xml:space="preserve">
+    <value>アーティストなし</value>
+  </data>
+  <data name="Health.Kind.MissingAlbum" xml:space="preserve">
+    <value>アルバムなし</value>
+  </data>
+  <data name="Health.Kind.MissingYear" xml:space="preserve">
+    <value>年なし</value>
+  </data>
+  <data name="Health.Kind.MissingTrackNumber" xml:space="preserve">
+    <value>トラック番号なし</value>
+  </data>
+  <data name="Health.Kind.MissingLyrics" xml:space="preserve">
+    <value>歌詞なし</value>
+  </data>
+  <data name="Health.Kind.MissingCover" xml:space="preserve">
+    <value>カバーなし</value>
+  </data>
+  <data name="Health.Kind.SmallCover" xml:space="preserve">
+    <value>カバーの解像度が低い</value>
+  </data>
+  <data name="Health.Kind.TrackNumberGap" xml:space="preserve">
+    <value>トラック番号の欠番</value>
+  </data>
+  <data name="Health.Kind.FileNameMismatch" xml:space="preserve">
+    <value>ファイル名とタグが不一致</value>
+  </data>
+  <data name="Health.Kind.Mojibake" xml:space="preserve">
+    <value>文字化けの可能性</value>
+  </data>
+  <data name="Health.Kind.SuspectedDuplicate" xml:space="preserve">
+    <value>重複の可能性</value>
+  </data>
+  <data name="Health.Fix.FetchCovers" xml:space="preserve">
+    <value>オンラインでカバーを検索</value>
+  </data>
+  <data name="Health.Fix.FetchLyrics" xml:space="preserve">
+    <value>オンラインで歌詞を検索</value>
+  </data>
+  <data name="Health.Fix.Renumber" xml:space="preserve">
+    <value>トラック番号を振り直す</value>
+  </data>
+  <data name="Health.Fix.RemoveDuplicates" xml:space="preserve">
+    <value>重複項目を削除</value>
+  </data>
+  <data name="Health.Fix.OpenMojibake" xml:space="preserve">
+    <value>文字化け修復を開く…</value>
+  </data>
+  <data name="Health.Fix.AutoMatch" xml:space="preserve">
+    <value>オンライン照合で補完…</value>
+  </data>
+  <data name="Status.BatchEdited" xml:space="preserve">
+    <value>{0} 件のファイルを一括編集しました（保存時に書き込み）</value>
+  </data>
+  <data name="Status.Renumbered" xml:space="preserve">
+    <value>{0} 件のファイルのトラック番号を振り直しました</value>
+  </data>
+  <data name="Status.FieldsUpdated" xml:space="preserve">
+    <value>{0} 個のフィールドを更新しました</value>
+  </data>
+  <data name="Status.FetchingCovers" xml:space="preserve">
+    <value>カバーを検索中 {0}/{1}：{2}</value>
+  </data>
+  <data name="Status.CoversFetched" xml:space="preserve">
+    <value>カバー検索が完了しました：{0}/{1}</value>
+  </data>
+  <data name="Status.FetchingLyrics" xml:space="preserve">
+    <value>歌詞を検索中 {0}/{1}：{2}</value>
+  </data>
+  <data name="Status.LyricsFetched" xml:space="preserve">
+    <value>歌詞検索が完了しました：{0}/{1}</value>
+  </data>
+  <data name="Status.NoMojibake" xml:space="preserve">
+    <value>読み直せる文字化けフィールドはありません</value>
+  </data>
+  <data name="Status.Opened" xml:space="preserve">
+    <value>システムプレーヤーで開きました</value>
+  </data>
+  <data name="Status.OpenFailed" xml:space="preserve">
+    <value>システムプレーヤーで開けませんでした</value>
+  </data>
+  <data name="Mobile.MultiSelect" xml:space="preserve">
+    <value>複数選択</value>
+  </data>
+  <data name="Mobile.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="Mobile.NeedSelection" xml:space="preserve">
+    <value>先に処理する曲を選択してください</value>
+  </data>
 </root>

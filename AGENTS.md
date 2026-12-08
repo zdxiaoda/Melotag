@@ -13,7 +13,7 @@ src/
   Melotag.Desktop/    桌面入口（net10.0）
   Melotag.Android/    Android 头项目（net10.0-android，不在 Melotag.slnx 中）
 tests/
-  Melotag.Core.Tests/ 233 个单元测试
+  Melotag.Core.Tests/ 268 个单元测试
 tools/
   Melotag.Probe/      在线源诊断
   Melotag.Branding/   LOGO / .ico / MSIX 图标生成
@@ -144,7 +144,7 @@ Android 数据目录是应用私有空间 `files/data`。
 | Android 云盘改名 | 是否支持由 provider 的 `FLAG_SUPPORTS_RENAME` 决定，不支持时按文件失败并提示 |
 | Android 改名后的历史记录 | 重命名会改变 `content://` URI，旧历史记录键不再匹配（与桌面改路径一致） |
 | 托盘最小化 | 需要 `TrayIcon` 集成 |
-| 全局查找替换 | 过滤 + 面板直接编辑已覆盖主要场景 |
+| 全局查找替换 | 已由「批量编辑」（设为固定值 / 前后缀 / 字段内查找替换）覆盖 |
 | 作词字段写入 | TagLib# 2.3 未暴露 Lyricist |
 | DSF/DFF 写入 | 能识别但未用真实 DSD 样本验证 |
 | 多音轨音频 | TagLib 不支持按轨编辑，文件会被跳过 |

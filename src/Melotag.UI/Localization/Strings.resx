@@ -1099,4 +1099,214 @@
   <data name="About.Formats" xml:space="preserve">
     <value>支持 MP3、FLAC、M4A、OGG/Opus、WAV、APE、WMA、DSF 等常见音频格式。</value>
   </data>
+  <data name="Menu.Tools.BatchEdit" xml:space="preserve">
+    <value>批量编辑…</value>
+  </data>
+  <data name="Menu.Tools.Health" xml:space="preserve">
+    <value>标签体检…</value>
+  </data>
+  <data name="Menu.Tools.Mojibake" xml:space="preserve">
+    <value>修复乱码…</value>
+  </data>
+  <data name="Menu.Tools.Play" xml:space="preserve">
+    <value>用系统播放器打开</value>
+  </data>
+  <data name="Context.HealthSelected" xml:space="preserve">
+    <value>体检所选…</value>
+  </data>
+  <data name="Dialog.BatchEdit" xml:space="preserve">
+    <value>批量编辑</value>
+  </data>
+  <data name="Dialog.Health" xml:space="preserve">
+    <value>标签体检</value>
+  </data>
+  <data name="Dialog.Mojibake" xml:space="preserve">
+    <value>修复乱码</value>
+  </data>
+  <data name="BatchEdit.Scope" xml:space="preserve">
+    <value>将作用于 {0} 个文件，修改在保存后写入。</value>
+  </data>
+  <data name="BatchEdit.Field" xml:space="preserve">
+    <value>字段</value>
+  </data>
+  <data name="BatchEdit.Kind" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="BatchEdit.Kind.SetValue" xml:space="preserve">
+    <value>设为固定值</value>
+  </data>
+  <data name="BatchEdit.Kind.AddAffix" xml:space="preserve">
+    <value>添加前后缀</value>
+  </data>
+  <data name="BatchEdit.Kind.ReplaceText" xml:space="preserve">
+    <value>查找替换</value>
+  </data>
+  <data name="BatchEdit.Value" xml:space="preserve">
+    <value>新值（留空表示清空）</value>
+  </data>
+  <data name="BatchEdit.Prefix" xml:space="preserve">
+    <value>前缀</value>
+  </data>
+  <data name="BatchEdit.Suffix" xml:space="preserve">
+    <value>后缀</value>
+  </data>
+  <data name="BatchEdit.Find" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="BatchEdit.Replace" xml:space="preserve">
+    <value>替换为</value>
+  </data>
+  <data name="BatchEdit.MatchCase" xml:space="preserve">
+    <value>区分大小写</value>
+  </data>
+  <data name="BatchEdit.FlattenNote" xml:space="preserve">
+    <value>多值字段（例如多个艺术家）被修改后只保留一个值。</value>
+  </data>
+  <data name="BatchEdit.Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="BatchEdit.PreviewCount" xml:space="preserve">
+    <value>将修改 {0} / {1} 个文件</value>
+  </data>
+  <data name="BatchEdit.NoChange" xml:space="preserve">
+    <value>没有文件会被修改。</value>
+  </data>
+  <data name="BatchEdit.InvalidNumber" xml:space="preserve">
+    <value>请输入有效的数字。</value>
+  </data>
+  <data name="BatchEdit.NeedAffix" xml:space="preserve">
+    <value>请填写前缀或后缀。</value>
+  </data>
+  <data name="BatchEdit.NeedFind" xml:space="preserve">
+    <value>请填写查找内容。</value>
+  </data>
+  <data name="Mojibake.Scope" xml:space="preserve">
+    <value>共 {0} 个字段可以按其它编码重读，请选择要采用的结果；默认不修改。</value>
+  </data>
+  <data name="Mojibake.Keep" xml:space="preserve">
+    <value>不修改</value>
+  </data>
+  <data name="Mojibake.Uniform" xml:space="preserve">
+    <value>统一按编码选择</value>
+  </data>
+  <data name="Mojibake.UniformNone" xml:space="preserve">
+    <value>不统一</value>
+  </data>
+  <data name="Mojibake.UniformApplied" xml:space="preserve">
+    <value>已按 {0} 选择 {1} / {2} 个字段。</value>
+  </data>
+  <data name="Mojibake.NothingSelected" xml:space="preserve">
+    <value>没有选择任何字段。</value>
+  </data>
+  <data name="Health.CheckCoverSize" xml:space="preserve">
+    <value>检查封面分辨率（较慢）</value>
+  </data>
+  <data name="Health.Rescan" xml:space="preserve">
+    <value>重新检查</value>
+  </data>
+  <data name="Health.Scanning" xml:space="preserve">
+    <value>正在检查…</value>
+  </data>
+  <data name="Health.Summary" xml:space="preserve">
+    <value>{0} / {1} 个文件存在问题</value>
+  </data>
+  <data name="Health.NoIssues" xml:space="preserve">
+    <value>没有发现问题。</value>
+  </data>
+  <data name="Health.All" xml:space="preserve">
+    <value>全部问题</value>
+  </data>
+  <data name="Health.Kind.MissingTitle" xml:space="preserve">
+    <value>缺标题</value>
+  </data>
+  <data name="Health.Kind.MissingArtist" xml:space="preserve">
+    <value>缺艺术家</value>
+  </data>
+  <data name="Health.Kind.MissingAlbum" xml:space="preserve">
+    <value>缺专辑</value>
+  </data>
+  <data name="Health.Kind.MissingYear" xml:space="preserve">
+    <value>缺年份</value>
+  </data>
+  <data name="Health.Kind.MissingTrackNumber" xml:space="preserve">
+    <value>缺音轨号</value>
+  </data>
+  <data name="Health.Kind.MissingLyrics" xml:space="preserve">
+    <value>缺歌词</value>
+  </data>
+  <data name="Health.Kind.MissingCover" xml:space="preserve">
+    <value>缺封面</value>
+  </data>
+  <data name="Health.Kind.SmallCover" xml:space="preserve">
+    <value>封面分辨率过低</value>
+  </data>
+  <data name="Health.Kind.TrackNumberGap" xml:space="preserve">
+    <value>音轨号跳号</value>
+  </data>
+  <data name="Health.Kind.FileNameMismatch" xml:space="preserve">
+    <value>文件名与标签不一致</value>
+  </data>
+  <data name="Health.Kind.Mojibake" xml:space="preserve">
+    <value>疑似乱码</value>
+  </data>
+  <data name="Health.Kind.SuspectedDuplicate" xml:space="preserve">
+    <value>疑似重复</value>
+  </data>
+  <data name="Health.Fix.FetchCovers" xml:space="preserve">
+    <value>在线搜索封面</value>
+  </data>
+  <data name="Health.Fix.FetchLyrics" xml:space="preserve">
+    <value>在线搜索歌词</value>
+  </data>
+  <data name="Health.Fix.Renumber" xml:space="preserve">
+    <value>重排音轨号</value>
+  </data>
+  <data name="Health.Fix.RemoveDuplicates" xml:space="preserve">
+    <value>移除重复项</value>
+  </data>
+  <data name="Health.Fix.OpenMojibake" xml:space="preserve">
+    <value>打开乱码修复…</value>
+  </data>
+  <data name="Health.Fix.AutoMatch" xml:space="preserve">
+    <value>用在线匹配补全…</value>
+  </data>
+  <data name="Status.BatchEdited" xml:space="preserve">
+    <value>已批量修改 {0} 个文件（保存后写入）</value>
+  </data>
+  <data name="Status.Renumbered" xml:space="preserve">
+    <value>已重排 {0} 个文件的音轨号</value>
+  </data>
+  <data name="Status.FieldsUpdated" xml:space="preserve">
+    <value>已更新 {0} 个字段</value>
+  </data>
+  <data name="Status.FetchingCovers" xml:space="preserve">
+    <value>正在搜索封面 {0}/{1}：{2}</value>
+  </data>
+  <data name="Status.CoversFetched" xml:space="preserve">
+    <value>封面搜索完成：{0}/{1}</value>
+  </data>
+  <data name="Status.FetchingLyrics" xml:space="preserve">
+    <value>正在搜索歌词 {0}/{1}：{2}</value>
+  </data>
+  <data name="Status.LyricsFetched" xml:space="preserve">
+    <value>歌词搜索完成：{0}/{1}</value>
+  </data>
+  <data name="Status.NoMojibake" xml:space="preserve">
+    <value>没有可以重读的乱码字段</value>
+  </data>
+  <data name="Status.Opened" xml:space="preserve">
+    <value>已用系统播放器打开</value>
+  </data>
+  <data name="Status.OpenFailed" xml:space="preserve">
+    <value>无法用系统播放器打开</value>
+  </data>
+  <data name="Mobile.MultiSelect" xml:space="preserve">
+    <value>多选</value>
+  </data>
+  <data name="Mobile.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="Mobile.NeedSelection" xml:space="preserve">
+    <value>请先勾选要处理的歌曲</value>
+  </data>
 </root>

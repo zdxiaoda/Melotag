@@ -4,6 +4,7 @@ using Android.Provider;
 using Melotag.Core.Abstractions;
 using Melotag.Storage;
 using AndroidEnvironment = Android.OS.Environment;
+using AndroidUri = Android.Net.Uri;
 
 namespace Melotag.Droid;
 
@@ -28,6 +29,26 @@ public sealed class AndroidPlatformHost : IPlatformHost
 
     public Task<string?> ExportCoverAsync(IFileHandle audio, byte[] data, string extension) =>
         Task.FromResult(Export(audio, data, extension));
+
+    public Task<bool> OpenExternallyAsync(IFileHandle audio)
+    {
+        try
+        {
+            // SAF 句柄的 Key 就是 content:// URI，交给系统播放器时需要附带读授权。
+            var uri = AndroidUri.Parse(audio.Key);
+            if (uri is null) return Task.FromResult(false);
+
+            var intent = new Intent(Intent.ActionView);
+            intent.SetDataAndType(uri, "audio/*");
+            intent.AddFlags(ActivityFlags.GrantReadUriPermission | ActivityFlags.NewTask);
+            _context.StartActivity(intent);
+            return Task.FromResult(true);
+        }
+        catch (Exception)
+        {
+            return Task.FromResult(false);
+        }
+    }
 
     private string? Export(IFileHandle audio, byte[] data, string extension)
     {

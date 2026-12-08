@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 using Melotag.Core.Rename;
 using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
@@ -76,11 +77,18 @@ public partial class MobileShellView : UserControl
         top.BackRequested += OnBackRequested;
     }
 
-    /// <summary>返回键级联：先关最上层浮层，再退详情页，最后交给系统默认。</summary>
+    /// <summary>返回键级联：先关最上层浮层，再退多选模式，再退详情页，最后交给系统默认。</summary>
     private void OnBackRequested(object? sender, RoutedEventArgs e)
     {
         if (ModalHost.CloseTopmost())
         {
+            e.Handled = true;
+            return;
+        }
+
+        if (_multiSelect)
+        {
+            SetMultiSelect(false);
             e.Handled = true;
             return;
         }
@@ -172,8 +180,118 @@ public partial class MobileShellView : UserControl
 
     private void OnRowTapped(object? sender, TappedEventArgs e)
     {
+        // 多选模式下点整行等于切换勾选；点在勾选框上时由勾选框自己处理，避免来回抵消。
+        if (_multiSelect)
+        {
+            if (e.Source is Visual source && source.FindAncestorOfType<CheckBox>() is not null) return;
+            if (TrackList.SelectedItem is TrackRowViewModel row) row.IsChecked = !row.IsChecked;
+            return;
+        }
+
         if (TrackList.SelectedItem is TrackRowViewModel)
             ShowDetail(true);
+    }
+
+    private bool _multiSelect;
+
+    private void OnToggleMultiSelect(object? sender, RoutedEventArgs e) => SetMultiSelect(!_multiSelect);
+
+    private void SetMultiSelect(bool enabled)
+    {
+        _multiSelect = enabled;
+        MultiBar.IsVisible = enabled;
+
+        if (enabled) Classes.Add("multiSelect");
+        else Classes.Remove("multiSelect");
+
+        if (enabled || Vm is not { } vm) return;
+
+        foreach (var row in vm.AllTracks)
+            row.IsChecked = false;
+    }
+
+    private IReadOnlyList<TrackRowViewModel> CheckedRows() =>
+        Vm?.AllTracks.Where(row => row.IsChecked).ToList() ?? [];
+
+    /// <summary>菜单入口的作用范围：多选模式下用勾选行，否则用全部行。</summary>
+    private IReadOnlyList<TrackRowViewModel> TargetRows() =>
+        _multiSelect ? CheckedRows() : Vm?.AllTracks.ToList() ?? [];
+
+    private IReadOnlyList<TrackRowViewModel>? RequireChecked()
+    {
+        if (Vm is not { } vm) return null;
+
+        var rows = CheckedRows();
+        if (rows.Count == 0)
+        {
+            vm.StatusText = Localizer.T("Mobile.NeedSelection");
+            return null;
+        }
+
+        return rows;
+    }
+
+    private void OnSelectAll(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+
+        foreach (var row in vm.AllTracks)
+            row.IsChecked = true;
+    }
+
+    private async void OnSaveChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is { } rows) await Vm!.SaveSelectedRowsAsync(rows);
+    }
+
+    private async void OnAutoMatchChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is { } rows) await TrackDialogs.ShowAutoMatchAsync(Top, Vm!, rows);
+    }
+
+    private async void OnBatchEditChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is { } rows) await TrackDialogs.ShowBatchEditAsync(Top, Vm!, rows);
+    }
+
+    private async void OnHealthChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is { } rows) await TrackDialogs.ShowHealthAsync(Top, Vm!, rows);
+    }
+
+    private void OnRemoveChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is not { } rows) return;
+
+        Vm!.RemoveRange(rows);
+        UpdateEmptyHint();
+    }
+
+    private async void OnBatchEdit(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) await TrackDialogs.ShowBatchEditAsync(Top, vm, TargetRows());
+    }
+
+    private async void OnHealth(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) await TrackDialogs.ShowHealthAsync(Top, vm, TargetRows());
+    }
+
+    private async void OnMojibake(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) await TrackDialogs.ShowMojibakeAsync(Top, vm, TargetRows());
+    }
+
+    private async void OnPlay(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        if (vm.SelectedTrack is not { } row)
+        {
+            vm.StatusText = Localizer.T("Status.SelectFile");
+            return;
+        }
+
+        await vm.OpenExternallyAsync(row);
     }
 
     private void OnBack(object? sender, RoutedEventArgs e) => ShowDetail(false);

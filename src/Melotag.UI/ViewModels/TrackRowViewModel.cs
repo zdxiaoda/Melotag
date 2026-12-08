@@ -96,6 +96,9 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? lyricist;
     [ObservableProperty] private string? lyrics;
 
+    /// <summary>移动端多选模式的勾选状态；桌面端由 DataGrid 原生选中项负责，不使用它。</summary>
+    [ObservableProperty] private bool isChecked;
+
     [ObservableProperty] private TrackStatus status = TrackStatus.Pending;
     [ObservableProperty] private string durationText = "";
     [ObservableProperty] private string formatText = "";
@@ -279,6 +282,49 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         if (lyricsRule == OverwriteRule.Replace || tags.Lyrics is not null)
             Lyrics = tags.Lyrics;
         Status = TrackStatus.Modified;
+    }
+
+    /// <summary>读取字段当前文本（数值字段返回对应的 *Text）。</summary>
+    public string? GetFieldText(FieldKey field) => field switch
+    {
+        FieldKey.Title => Title,
+        FieldKey.Artist => Artist,
+        FieldKey.Album => Album,
+        FieldKey.AlbumArtist => AlbumArtist,
+        FieldKey.Year => YearText,
+        FieldKey.Track => TrackText,
+        FieldKey.Disc => DiscText,
+        FieldKey.Genre => Genre,
+        FieldKey.Comment => Comment,
+        FieldKey.Composer => Composer,
+        FieldKey.Lyricist => Lyricist,
+        FieldKey.Lyrics => Lyrics,
+        _ => null,
+    };
+
+    /// <summary>写入字段文本；值未变化时返回 false。</summary>
+    public bool SetFieldText(FieldKey field, string? value)
+    {
+        if (string.Equals(GetFieldText(field), value, StringComparison.Ordinal)) return false;
+
+        switch (field)
+        {
+            case FieldKey.Title: Title = value; break;
+            case FieldKey.Artist: Artist = value; break;
+            case FieldKey.Album: Album = value; break;
+            case FieldKey.AlbumArtist: AlbumArtist = value; break;
+            case FieldKey.Year: YearText = value; break;
+            case FieldKey.Track: TrackText = value; break;
+            case FieldKey.Disc: DiscText = value; break;
+            case FieldKey.Genre: Genre = value; break;
+            case FieldKey.Comment: Comment = value; break;
+            case FieldKey.Composer: Composer = value; break;
+            case FieldKey.Lyricist: Lyricist = value; break;
+            case FieldKey.Lyrics: Lyrics = value; break;
+            default: return false;
+        }
+
+        return true;
     }
 
     /// <summary>

@@ -96,6 +96,34 @@ public class TrackRowViewModelTests
         Assert.Equal(expected, TrackColumns.TryParseSortField(id, out _));
     }
 
+    [Fact]
+    public void SetFieldText_ChangesValueAndMarksRowModified()
+    {
+        using var row = CreateRow("track.mp3");
+
+        Assert.True(row.SetFieldText(FieldKey.Album, "叶惠美"));
+
+        Assert.Equal("叶惠美", row.GetFieldText(FieldKey.Album));
+        Assert.Equal(TrackStatus.Modified, row.Status);
+    }
+
+    [Fact]
+    public void SetFieldText_SameValue_ReportsNoChange()
+    {
+        using var row = CreateRow("track.mp3");
+        row.SetFieldText(FieldKey.Album, "叶惠美");
+
+        Assert.False(row.SetFieldText(FieldKey.Album, "叶惠美"));
+    }
+
+    [Fact]
+    public void GetFieldText_NumericField_ReturnsEditableText()
+    {
+        using var row = CreateRow("track.mp3", track: 7);
+
+        Assert.Equal("7", row.GetFieldText(FieldKey.Track));
+    }
+
     private static TrackRowViewModel CreateRow(string fileName, uint? track = null) => new(new TrackItem
     {
         Path = Path.Combine("music", fileName),

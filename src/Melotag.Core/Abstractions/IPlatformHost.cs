@@ -13,4 +13,7 @@ public interface IPlatformHost
     /// 无法导出时返回 null。
     /// </summary>
     Task<string?> ExportCoverAsync(IFileHandle audio, byte[] data, string extension);
+
+    /// <summary>用系统默认播放器打开音频（试听）。成功返回 true。</summary>
+    Task<bool> OpenExternallyAsync(IFileHandle audio);
 }

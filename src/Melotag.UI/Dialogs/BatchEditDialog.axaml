@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Melotag.UI.Localization"
+             x:Class="Melotag.UI.Dialogs.BatchEditDialog">
+
+  <UserControl.Styles>
+    <Style Selector="UserControl.narrow Grid.pad">
+      <Setter Property="Margin" Value="8" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+          BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+          BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*">
+
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+              BorderThickness="0,0,0,1"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Tr Key=Dialog.BatchEdit}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
+                  Background="Transparent" BorderThickness="0" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+        <TextBlock Grid.Row="0" x:Name="ScopeText" Classes="hint" />
+
+        <Border Grid.Row="1" Classes="card">
+          <StackPanel Spacing="12">
+            <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="10">
+              <TextBlock Grid.Column="0" Text="{loc:Tr Key=BatchEdit.Field}" VerticalAlignment="Center" Classes="fieldLabel" />
+              <ComboBox Grid.Column="1" x:Name="FieldCombo" SelectionChanged="OnFieldChanged" />
+              <TextBlock Grid.Column="2" Text="{loc:Tr Key=BatchEdit.Kind}" VerticalAlignment="Center" Classes="fieldLabel" />
+              <ComboBox Grid.Column="3" x:Name="KindCombo" SelectionChanged="OnKindChanged" />
+            </Grid>
+
+            <StackPanel x:Name="SetValuePanel" Spacing="4">
+              <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Value}" />
+              <TextBox x:Name="ValueBox" TextChanged="OnTextChanged" />
+            </StackPanel>
+
+            <Grid x:Name="AffixPanel" ColumnDefinitions="*,*" ColumnSpacing="10">
+              <StackPanel Grid.Column="0" Spacing="4">
+                <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Prefix}" />
+                <TextBox x:Name="PrefixBox" TextChanged="OnTextChanged" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="4">
+                <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Suffix}" />
+                <TextBox x:Name="SuffixBox" TextChanged="OnTextChanged" />
+              </StackPanel>
+            </Grid>
+
+            <StackPanel x:Name="ReplacePanel" Spacing="6">
+              <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Find}" />
+                  <TextBox x:Name="FindBox" TextChanged="OnTextChanged" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=BatchEdit.Replace}" />
+                  <TextBox x:Name="ReplaceBox" TextChanged="OnTextChanged" />
+                </StackPanel>
+              </Grid>
+              <CheckBox x:Name="MatchCaseCheck" Content="{loc:Tr Key=BatchEdit.MatchCase}"
+                        IsCheckedChanged="OnMatchCaseChanged" />
+            </StackPanel>
+
+            <TextBlock Classes="hint" Text="{loc:Tr Key=BatchEdit.FlattenNote}" />
+          </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Classes="card">
+          <Grid RowDefinitions="Auto,*" RowSpacing="8">
+            <TextBlock x:Name="PreviewHeader" Classes="section" />
+            <ListBox Grid.Row="1" x:Name="PreviewList" />
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" />
+          <Button Grid.Column="1" x:Name="ApplyButton" Content="{loc:Tr Key=Button.Apply}" Click="OnApply" Classes="accent" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>
