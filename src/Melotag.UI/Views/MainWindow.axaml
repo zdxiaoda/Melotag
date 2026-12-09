@@ -7,7 +7,6 @@
         Width="1360" Height="760"
         MinWidth="1000" MinHeight="560"
         WindowStartupLocation="CenterScreen"
-        Padding="{Binding WindowDecorationMargin, RelativeSource={RelativeSource Self}}"
         Background="{DynamicResource ApplicationPageBackgroundThemeBrush}">
 
   <Window.Resources>
@@ -15,127 +14,6 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://Melotag.UI/Assets/Icons.axaml" />
       </ResourceDictionary.MergedDictionaries>
-
-      <!--
-        Linux 自绘标题栏（仅 X11/XWayland，见 MainWindow.axaml.cs 的 ApplyLinuxWindowDecorations）。
-        Avalonia 12 的默认装饰模板把标题栏画在客户区之上，且不会为客户区留出边距，
-        因此这里用 WindowDecorationMargin 作为窗口 Padding，并单独提供带品牌标识的标题栏模板。
-      -->
-      <ControlTheme x:Key="MelotagCaptionButton" TargetType="Button">
-        <Setter Property="Width" Value="38" />
-        <Setter Property="Height" Value="26" />
-        <Setter Property="MinWidth" Value="0" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-          <ControlTemplate>
-            <ContentPresenter Name="PART_ContentPresenter"
-                              Background="{TemplateBinding Background}"
-                              CornerRadius="{TemplateBinding CornerRadius}"
-                              Content="{TemplateBinding Content}"
-                              HorizontalContentAlignment="Center"
-                              VerticalContentAlignment="Center" />
-          </ControlTemplate>
-        </Setter>
-        <Style Selector="^:pointerover /template/ ContentPresenter">
-          <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
-        </Style>
-        <Style Selector="^:pressed /template/ ContentPresenter">
-          <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
-        </Style>
-      </ControlTheme>
-
-      <ControlTheme x:Key="MelotagWindowDecorations" TargetType="WindowDrawnDecorations">
-        <Setter Property="DefaultTitleBarHeight" Value="34" />
-        <Setter Property="DefaultFrameThickness" Value="1" />
-        <Setter Property="DefaultShadowThickness" Value="8" />
-        <Setter Property="Template">
-          <WindowDrawnDecorationsTemplate>
-            <WindowDrawnDecorationsContent>
-              <WindowDrawnDecorationsContent.Underlay>
-                <!-- 边框、圆角、阴影与窗口背景都画在客户区之下，透明区域直接透出这里 -->
-                <Border x:Name="MelotagWindowSurface"
-                        Margin="{TemplateBinding ShadowThickness}"
-                        Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
-                        BorderThickness="{TemplateBinding FrameThickness}"
-                        BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-                        CornerRadius="8"
-                        BoxShadow="0 4 16 0 #33000000"
-                        IsHitTestVisible="False" />
-              </WindowDrawnDecorationsContent.Underlay>
-
-              <WindowDrawnDecorationsContent.Overlay>
-                <!--
-                  整条标题栏既是拖动区（ElementRole=TitleBar），也是品牌标识的载体。
-                  Background 必须非 null：Avalonia 按渲染内容边界做命中测试，没有背景的 Panel
-                  不会参与命中，X11 的装饰命中检测就拿不到 TitleBar 角色，窗口便无法拖动。
-                -->
-                <Panel x:Name="MelotagTitleBar"
-                       Margin="{TemplateBinding ShadowThickness}"
-                       Height="{TemplateBinding TitleBarHeight}"
-                       VerticalAlignment="Top"
-                       IsVisible="{TemplateBinding HasTitleBar}"
-                       Background="Transparent"
-                       WindowDecorationProperties.ElementRole="TitleBar">
-                  <Grid ColumnDefinitions="Auto,Auto,*,Auto" Margin="8,0,4,0">
-                    <Image Grid.Column="0"
-                           Source="avares://Melotag.UI/Assets/melotag-logo.png"
-                           Width="18" Height="18" VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="1"
-                               Text="{loc:Tr Key=App.Name}"
-                               FontFamily="{DynamicResource BrandFont}"
-                               FontSize="15"
-                               Margin="7,0,0,0"
-                               VerticalAlignment="Center" />
-
-                    <StackPanel Grid.Column="3" Orientation="Horizontal"
-                                VerticalAlignment="Center" Spacing="2">
-                      <Button x:Name="PART_MinimizeButton"
-                              Theme="{StaticResource MelotagCaptionButton}"
-                              WindowDecorationProperties.ElementRole="MinimizeButton">
-                        <Viewbox Width="10">
-                          <Path Fill="{DynamicResource TextFillColorPrimaryBrush}"
-                                Data="M2048 1229v-205h-2048v205h2048z" />
-                        </Viewbox>
-                      </Button>
-                      <Button x:Name="PART_MaximizeButton"
-                              Theme="{StaticResource MelotagCaptionButton}"
-                              WindowDecorationProperties.ElementRole="MaximizeButton">
-                        <Viewbox Width="10">
-                          <Path Name="MaximizeGlyph"
-                                Fill="{DynamicResource TextFillColorPrimaryBrush}"
-                                Data="M2048 2048v-2048h-2048v2048h2048zM1843 1843h-1638v-1638h1638v1638z" />
-                        </Viewbox>
-                      </Button>
-                      <Button x:Name="PART_CloseButton"
-                              Theme="{StaticResource MelotagCaptionButton}"
-                              WindowDecorationProperties.ElementRole="CloseButton">
-                        <Viewbox Width="10">
-                          <Path Fill="{DynamicResource TextFillColorPrimaryBrush}"
-                                Data="M1169 1024l879 -879l-145 -145l-879 879l-879 -879l-145 145l879 879l-879 879l145 145l879 -879l879 879l145 -145z" />
-                        </Viewbox>
-                      </Button>
-                    </StackPanel>
-                  </Grid>
-                </Panel>
-              </WindowDrawnDecorationsContent.Overlay>
-            </WindowDrawnDecorationsContent>
-          </WindowDrawnDecorationsTemplate>
-        </Setter>
-
-        <!-- 最大化时去掉圆角与投影，贴合屏幕边缘 -->
-        <Style Selector="^:maximized /template/ Border#MelotagWindowSurface">
-          <Setter Property="CornerRadius" Value="0" />
-          <Setter Property="BoxShadow" Value="none" />
-        </Style>
-        <Style Selector="^:maximized /template/ Path#MaximizeGlyph">
-          <Setter Property="Data" Value="M2048 410h-410v-410h-1638v1638h410v410h1638v-1638zM1434 1434h-1229v-1229h1229v1229zM1843 1843h-1229v-205h1024v-1024h205v1229z" />
-        </Style>
-      </ControlTheme>
     </ResourceDictionary>
   </Window.Resources>
 

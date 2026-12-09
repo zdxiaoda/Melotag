@@ -16,6 +16,7 @@ using Melotag.Core.Models;
 using Melotag.Core.Rename;
 using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.ViewModels;
 
 public partial class MainWindow : Window
@@ -29,7 +30,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        ApplyLinuxWindowDecorations();
+        WindowChrome.Apply(this, "MelotagBrandWindowDecorations");
 
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
@@ -55,21 +56,6 @@ public partial class MainWindow : Window
 
         ApplyColumnLayout();
         RestoreSort();
-    }
-
-    /// <summary>
-    /// Linux（X11 / XWayland）改用应用自绘的标题栏，避免 GNOME 默认标题栏与应用配色割裂。
-    /// Windows 与 macOS 仍交给系统绘制；Android 没有 Window。需要 Avalonia 12 的
-    /// X11 自绘装饰（X11PlatformOptions.EnableDrawnDecorations），见 Melotag.Desktop 的 Program。
-    /// </summary>
-    private void ApplyLinuxWindowDecorations()
-    {
-        if (!OperatingSystem.IsLinux()) return;
-
-        WindowDecorations = WindowDecorations.Full;
-        WindowDecorationsTheme = (ControlTheme)Resources["MelotagWindowDecorations"]!;
-        ExtendClientAreaToDecorationsHint = true;
-        ExtendClientAreaTitleBarHeightHint = 34;
     }
 
     private void LocalizeColumns()
@@ -733,22 +719,8 @@ public partial class MainWindow : Window
 
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
-        var dialog = new Window
-        {
-            Title = Localizer.T("App.AboutTitle"),
-            Icon = Icon,
-            Width = 500,
-            Height = 430,
-            CanResize = false,
-            WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Content = new Border
-            {
-                Padding = new Thickness(20),
-                Child = AboutContent.Create(this),
-            },
-        };
-
-        await dialog.ShowDialog(this);
+        var dialog = new InfoDialog(Localizer.T("App.AboutTitle"), AboutContent.Create(this));
+        await ModalHost.ShowAsync(this, dialog, Localizer.T("App.AboutTitle"), 500, 430);
     }
 
     private async void OnCheckUpdates(object? sender, RoutedEventArgs e) => await _updates.ShowManualAsync(this);

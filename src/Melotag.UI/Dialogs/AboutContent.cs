@@ -21,6 +21,13 @@ public static class AboutContent
         return new Avalonia.Media.Imaging.Bitmap(stream);
     });
 
+    /// <summary>品牌字体（ZCOOL QingKe HuangYou 子集），与顶栏、状态栏的「音签 Melotag」保持一致。</summary>
+    private static readonly Lazy<FontFamily> BrandFont = new(() =>
+        Application.Current?.TryFindResource("BrandFont", out var resource) == true &&
+        resource is FontFamily font
+            ? font
+            : new FontFamily("avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou"));
+
     public static Control Create(TopLevel? owner, bool android = false)
     {
         var stack = new StackPanel { Spacing = 10 };
@@ -36,8 +43,8 @@ public static class AboutContent
         stack.Children.Add(new TextBlock
         {
             Text = $"{AppInfo.DisplayName} {AppInfo.Version}",
+            FontFamily = BrandFont.Value,
             FontSize = 18,
-            FontWeight = FontWeight.SemiBold,
         });
 
         stack.Children.Add(new TextBlock

@@ -4,8 +4,15 @@
              x:Class="Melotag.UI.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
-    <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
-    <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- 桌面窗口自绘装饰主题；主窗口与模态子窗口共用（见 Platform/WindowChrome） -->
+        <ResourceInclude Source="avares://Melotag.UI/Assets/WindowDecorations.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
+      <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
+    </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
     <FluentTheme />
@@ -30,6 +37,7 @@
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="14" />
     </Style>
+
     <Style Selector="TextBlock.section">
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="FontSize" Value="14" />

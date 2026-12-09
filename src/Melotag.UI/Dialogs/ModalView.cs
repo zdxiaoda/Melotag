@@ -190,6 +190,13 @@ public static class ModalHost
             },
         };
 
+        // 桌面窗口带上自绘装饰时，窗口自身已有边框与圆角，去掉对话框卡片的内层描边避免双层边框。
+        if (Platform.WindowChrome.Apply(window) && view.Content is Border card)
+        {
+            card.BorderThickness = default;
+            card.CornerRadius = new CornerRadius(8);
+        }
+
         var closed = false;
 
         void OnCloseRequested(object? result)
