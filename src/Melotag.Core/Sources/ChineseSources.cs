@@ -235,15 +235,12 @@ public sealed class KugouSource : TagSourceBase
         var list = new List<TagCandidate>();
         foreach (var item in lists.EnumerateArray())
         {
-            var image = JsonRead.String(item, "Image");
-            var cover = string.IsNullOrWhiteSpace(image) ? null : image.Replace("{size}", "240");
-
             list.Add(new TagCandidate(
                 SourceId: Id,
                 Title: JsonRead.String(item, "SongName") ?? "",
                 Artist: JsonRead.String(item, "SingerName"),
                 Album: JsonRead.String(item, "AlbumName"),
-                CoverUrl: cover,
+                CoverUrl: BuildCoverUrl(JsonRead.String(item, "Image")),
                 ReleaseId: JsonRead.String(item, "FileHash"),
                 Detail: JsonRead.Int32(item, "Duration") is { } seconds
                     ? TimeSpan.FromSeconds(seconds).ToString(@"m\:ss")
@@ -262,6 +259,20 @@ public sealed class KugouSource : TagSourceBase
         }
 
         return list;
+    }
+
+    /// <summary>
+    /// 酷狗返回 http://imge.kugou.com/stdmusic/{size}/...；统一换成 HTTPS（Android 默认禁止明文
+    /// HTTP），并取 1200px 大图（与封面设置默认上限一致）。
+    /// </summary>
+    internal static string? BuildCoverUrl(string? image)
+    {
+        if (string.IsNullOrWhiteSpace(image)) return null;
+
+        var url = image.Trim().Replace("{size}", "1200");
+        if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            url = "https://" + url[7..];
+        return url;
     }
 
     private static async Task<string?> LoadLyricsAsync(TagCandidate candidate, CancellationToken ct)

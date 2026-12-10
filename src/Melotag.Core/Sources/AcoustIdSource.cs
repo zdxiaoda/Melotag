@@ -287,8 +287,9 @@ public sealed class AcoustIdSource : TagSourceBase
                     year = ReadYear(release);
 
                     // AcoustID 不直接返回封面；release id 就是 MusicBrainz release MBID。
+                    // 取原图，不用 front-500 缩略图。
                     if (ReadString(release, "id") is { Length: > 0 } releaseId)
-                        coverUrl = $"https://coverartarchive.org/release/{Uri.EscapeDataString(releaseId)}/front-500";
+                        coverUrl = $"https://coverartarchive.org/release/{Uri.EscapeDataString(releaseId)}/front";
                 }
 
                 candidates.Add(new TagCandidate(

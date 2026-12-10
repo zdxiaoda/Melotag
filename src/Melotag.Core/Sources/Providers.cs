@@ -9,7 +9,9 @@ public sealed class MusicBrainzSource : TagSourceBase
     private static readonly SemaphoreSlim Gate = new(1, 1);
     private static DateTime _lastRequest = DateTime.MinValue;
 
-    public override string Id => "musicbrainz";
+    private const string SourceKey = "musicbrainz";
+
+    public override string Id => SourceKey;
     public override string DisplayName => "MusicBrainz";
     public override SourceCapability Capabilities => SourceCapability.Tags | SourceCapability.Cover;
 
@@ -19,57 +21,184 @@ public sealed class MusicBrainzSource : TagSourceBase
         if (string.IsNullOrWhiteSpace(term)) return [];
 
         await ThrottleAsync(ct);
-        var url = $"https://musicbrainz.org/ws/2/release?query={Uri.EscapeDataString(term)}&fmt=json&limit={Math.Clamp(limit, 1, 25)}";
-        var json = await Http.GetStringAsync(url, ct);
+        // 歌曲匹配要用 recording 搜索：release 搜索返回的是专辑名，会把专辑名当成歌曲名写回标签。
+        var json = await Http.GetStringAsync(BuildSearchUrl(term, limit), ct);
+        return Parse(json, limit, query.Album);
+    }
 
+    /// <summary>
+    /// dismax=true 让服务端按普通搜索转义 Lucene 特殊字符（标题里的 <c>:</c>、<c>/</c> 等不会
+    /// 被当成字段查询），这是官方文档推荐的宽松搜索方式。
+    /// </summary>
+    internal static string BuildSearchUrl(string term, int limit) =>
+        $"https://musicbrainz.org/ws/2/recording?query={Uri.EscapeDataString(term)}" +
+        $"&fmt=json&dismax=true&limit={Math.Clamp(limit, 1, 25)}";
+
+    /// <summary>
+    /// 解析 recording 搜索结果。每个录音会带若干 release，优先取与当前专辑同名的版本，
+    /// 其次优先官方发行，再用第一个；封面与年份取自选中的 release。
+    /// </summary>
+    internal static IReadOnlyList<TagCandidate> Parse(string json, int limit, string? preferredAlbum = null)
+    {
         using var doc = JsonDocument.Parse(json);
         if (doc.RootElement.ValueKind != JsonValueKind.Object ||
-            !doc.RootElement.TryGetProperty("releases", out var releases) ||
-            releases.ValueKind != JsonValueKind.Array) return [];
+            !doc.RootElement.TryGetProperty("recordings", out var recordings) ||
+            recordings.ValueKind != JsonValueKind.Array) return [];
 
         var results = new List<TagCandidate>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var recording in recordings.EnumerateArray())
+        {
+            if (recording.ValueKind != JsonValueKind.Object) continue;
+            if (results.Count >= Math.Max(1, limit)) break;
+
+            var id = JsonFields.String(recording, "id");
+            var title = JsonFields.String(recording, "title");
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(title)) continue;
+            if (!seen.Add(id)) continue;
+
+            var artist = ReadArtistCredit(recording);
+            var release = SelectRelease(recording, preferredAlbum);
+
+            string? album = null;
+            uint? year = null;
+            uint? track = null;
+            uint? disc = null;
+            string? coverUrl = null;
+            string? releaseId = null;
+            string? type = null;
+            int? trackCount = null;
+
+            if (release is { } chosen)
+            {
+                album = JsonFields.String(chosen, "title");
+                year = ReadYear(chosen);
+                releaseId = JsonFields.String(chosen, "id");
+                // 取原图；front-500 只是 500px 缩略图，会让「保留原图」保存到 500×500。
+                coverUrl = string.IsNullOrWhiteSpace(releaseId)
+                    ? null
+                    : $"https://coverartarchive.org/release/{releaseId}/front";
+                trackCount = JsonFields.Int32(chosen, "track-count");
+                type = chosen.TryGetProperty("release-group", out var group) &&
+                       group.ValueKind == JsonValueKind.Object
+                    ? JsonFields.String(group, "primary-type")
+                    : null;
+                (track, disc) = ReadTrack(chosen);
+            }
+
+            var detail = string.Join(" · ", new[]
+            {
+                type,
+                trackCount is > 0 ? $"{trackCount} tracks" : null,
+            }.Where(value => !string.IsNullOrWhiteSpace(value)));
+
+            results.Add(new TagCandidate(
+                SourceId: SourceKey,
+                Title: title,
+                Artist: string.IsNullOrWhiteSpace(artist) ? null : artist,
+                Album: album,
+                Year: year,
+                Track: track,
+                Disc: disc,
+                // 发行类型不是流派；宁可不填，也不要往 Genre 标签写 "Album"/"Single"。
+                CoverUrl: coverUrl,
+                ReleaseId: releaseId,
+                Detail: detail.Length == 0 ? null : detail));
+        }
+
+        return results;
+    }
+
+    /// <summary>artist-credit 的显示名优先取 credit.name，旧响应可能只带 artist.name。</summary>
+    private static string? ReadArtistCredit(JsonElement recording)
+    {
+        if (!recording.TryGetProperty("artist-credit", out var credits) ||
+            credits.ValueKind != JsonValueKind.Array)
+            return null;
+
+        var names = new List<string>();
+        foreach (var credit in credits.EnumerateArray())
+        {
+            if (credit.ValueKind != JsonValueKind.Object) continue;
+
+            var name = JsonFields.String(credit, "name");
+            if (string.IsNullOrWhiteSpace(name) &&
+                credit.TryGetProperty("artist", out var artist) &&
+                artist.ValueKind == JsonValueKind.Object)
+                name = JsonFields.String(artist, "name");
+
+            if (!string.IsNullOrWhiteSpace(name)) names.Add(name.Trim());
+        }
+
+        return names.Count == 0 ? null : string.Join(" & ", names);
+    }
+
+    private static JsonElement? SelectRelease(JsonElement recording, string? preferredAlbum)
+    {
+        if (!recording.TryGetProperty("releases", out var releases) ||
+            releases.ValueKind != JsonValueKind.Array)
+            return null;
+
+        JsonElement? first = null;
+        JsonElement? official = null;
+        var wanted = preferredAlbum?.Trim();
+
         foreach (var release in releases.EnumerateArray())
         {
             if (release.ValueKind != JsonValueKind.Object) continue;
 
-            var id = JsonFields.String(release, "id") ?? "";
-            var title = JsonFields.String(release, "title") ?? "";
+            first ??= release;
 
-            var artist = "";
-            if (release.TryGetProperty("artist-credit", out var credits) && credits.ValueKind == JsonValueKind.Array)
-            {
-                artist = string.Join(" & ", credits.EnumerateArray()
-                    .Select(c => JsonFields.String(c, "name"))
-                    .Where(s => !string.IsNullOrWhiteSpace(s)));
-            }
+            if (!string.IsNullOrWhiteSpace(wanted) &&
+                string.Equals(JsonFields.String(release, "title")?.Trim(), wanted,
+                    StringComparison.OrdinalIgnoreCase))
+                return release;
 
-            uint? year = null;
-            if (JsonFields.String(release, "date") is { Length: >= 4 } d && uint.TryParse(d[..4], out var y)) year = y;
-
-            uint? trackCount = null;
-            if (release.TryGetProperty("media", out var media) && media.ValueKind == JsonValueKind.Array
-                && media.GetArrayLength() > 0
-                && JsonFields.Int32(media[0], "track-count") is { } count && count > 0)
-                trackCount = (uint)count;
-
-            var type = release.TryGetProperty("release-group", out var rg)
-                        && rg.ValueKind == JsonValueKind.Object
-                ? JsonFields.String(rg, "primary-type")
-                : null;
-
-            results.Add(new TagCandidate(
-                SourceId: Id,
-                Title: title,
-                Artist: artist,
-                Album: title,
-                Year: year,
-                Genre: type,
-                CoverUrl: $"https://coverartarchive.org/release/{id}/front-500",
-                ReleaseId: id,
-                Detail: string.Join(" · ", new[] { type, trackCount is null ? null : $"{trackCount} tracks" }.Where(s => s is not null))));
+            if (official is null &&
+                string.Equals(JsonFields.String(release, "status"), "Official",
+                    StringComparison.OrdinalIgnoreCase))
+                official = release;
         }
 
-        return results;
+        return official ?? first;
+    }
+
+    private static uint? ReadYear(JsonElement release) =>
+        JsonFields.String(release, "date") is { Length: >= 4 } date && uint.TryParse(date[..4], out var year)
+            ? year
+            : null;
+
+    private static (uint? Track, uint? Disc) ReadTrack(JsonElement release)
+    {
+        if (!release.TryGetProperty("media", out var media) || media.ValueKind != JsonValueKind.Array)
+            return (null, null);
+
+        foreach (var medium in media.EnumerateArray())
+        {
+            if (medium.ValueKind != JsonValueKind.Object) continue;
+
+            uint? disc = medium.TryGetProperty("position", out var position) &&
+                         position.ValueKind == JsonValueKind.Number &&
+                         position.TryGetUInt32(out var discNumber) && discNumber > 0
+                ? discNumber
+                : null;
+
+            if (!medium.TryGetProperty("track", out var tracks) || tracks.ValueKind != JsonValueKind.Array)
+                return (null, disc);
+
+            foreach (var track in tracks.EnumerateArray())
+            {
+                if (track.ValueKind == JsonValueKind.Object &&
+                    JsonFields.String(track, "number") is { } number &&
+                    uint.TryParse(number, out var trackNumber) && trackNumber > 0)
+                    return (trackNumber, disc);
+            }
+
+            return (null, disc);
+        }
+
+        return (null, null);
     }
 
     private static async Task ThrottleAsync(CancellationToken ct)

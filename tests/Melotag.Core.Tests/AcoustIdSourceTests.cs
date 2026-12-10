@@ -62,7 +62,7 @@ public class AcoustIdSourceTests
         Assert.Equal("0e93bd8a-df0f-4b0e-bbb4-39c8e5a2f3e1", first.ReleaseId);
         Assert.Equal("98%", first.Detail);
         // AcoustID 不直接给封面，release MBID 用于拼 Cover Art Archive 地址。
-        Assert.Equal("https://coverartarchive.org/release/rel-1/front-500", first.CoverUrl);
+        Assert.Equal("https://coverartarchive.org/release/rel-1/front", first.CoverUrl);
         Assert.True((new AcoustIdSource(null).Capabilities & SourceCapability.Cover) != 0);
 
         var second = candidates[1];
