@@ -13,8 +13,6 @@ using Melotag.UI.Media;
 /// <summary>列表行 + 编辑面板的可绑定模型。数字字段用文本承载，避免输入过程中的绑定异常。</summary>
 public partial class TrackRowViewModel : ObservableObject, IDisposable
 {
-    private const int DetailCoverWidth = 400;
-    private const int DetailCoverHeight = 560;
     private const int ThumbnailWidth = 64;
     private const int ThumbnailHeight = 64;
 
@@ -543,7 +541,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private async Task LoadPreviewAsync()
     {
         var generation = ++_previewGeneration;
-        var bitmap = await DecodeCoverAsync(DetailCoverWidth, DetailCoverHeight);
+        var bitmap = await DecodeCoverAsync(0, 0);
 
         if (generation != _previewGeneration)
         {
@@ -570,6 +568,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         DisposeLater(previous);
     }
 
+    /// <summary>缩略图传具体尺寸；详情大图传 0，按原图尺寸解码。</summary>
     private async Task<Bitmap?> DecodeCoverAsync(int maxWidth, int maxHeight)
     {
         if (PicturesDirty)
@@ -622,7 +621,9 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         });
 
     private static Bitmap? Decode(byte[] data, int maxWidth, int maxHeight) =>
-        CoverPreviewDecoder.Decode(data, maxWidth, maxHeight);
+        maxWidth <= 0 || maxHeight <= 0
+            ? CoverPreviewDecoder.DecodeOriginal(data)
+            : CoverPreviewDecoder.Decode(data, maxWidth, maxHeight);
 
     /// <summary>保存前取待写入封面；暂存文件读不出来时退化为“不替换封面”，避免删掉文件里的原封面。</summary>
     private List<TagPicture> ReadPicturesForSave()

@@ -14,6 +14,36 @@ internal static class CoverPreviewDecoder
     /// <summary>单次解码的最大像素数（约 64 MB 的 BGRA 位图），超限时放弃预览。</summary>
     private const long MaxDecodePixels = 16_000_000;
 
+    /// <summary>
+    /// 只读取编码后的真实像素尺寸，不解码像素。用于在预览被限制尺寸时仍能显示原图尺寸。
+    /// </summary>
+    public static PixelSize? GetPixelSize(byte[] data)
+    {
+        if (data.Length == 0) return null;
+
+        try
+        {
+            using var stream = new MemoryStream(data, writable: false);
+            using var codec = SKCodec.Create(stream);
+            if (codec is null) return null;
+
+            var info = codec.Info;
+            return info.Width > 0 && info.Height > 0
+                ? new PixelSize(info.Width, info.Height)
+                : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 按编码后的原始像素尺寸解码大图预览。仍受 <see cref="MaxDecodePixels"/> 安全线约束，
+    /// 只有异常大的图会被降档，普通封面（如 1200×1200、3000×3000）按原尺寸解码。
+    /// </summary>
+    public static Bitmap? DecodeOriginal(byte[] data) => Decode(data, int.MaxValue, int.MaxValue);
+
     public static Bitmap? Decode(byte[] data, int maxWidth, int maxHeight)
     {
         if (data.Length == 0 || maxWidth <= 0 || maxHeight <= 0) return null;

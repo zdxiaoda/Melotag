@@ -16,10 +16,6 @@ using Melotag.UI.ViewModels;
 
 public partial class CoverDialog : ModalView
 {
-    /// <summary>预览只保留这个尺寸以内的位图，避免打开对话框时解码整张原图。</summary>
-    private const int PreviewMaxWidth = 512;
-    private const int PreviewMaxHeight = 512;
-
     /// <summary>本地封面上限；流式读取，超过后不再继续读入或解码。</summary>
     private const int MaxLocalCoverBytes = 32 * 1024 * 1024;
 
@@ -133,13 +129,14 @@ public partial class CoverDialog : ModalView
 
         if (!await ApplyPreviewAsync(normalized.Data, normalized.MimeType, userChange: true, version))
             return;
-
-        Status.Text = $"{normalized.Width}×{normalized.Height} · {normalized.Data.Length / 1024} KB";
     }
 
     private async Task<bool> ApplyPreviewAsync(byte[] data, string mime, bool userChange, int version)
     {
-        var bitmap = await Task.Run(() => CoverPreviewDecoder.Decode(data, PreviewMaxWidth, PreviewMaxHeight));
+        // 大图预览直接按原图尺寸解码；状态栏显示的也是文件里的真实尺寸。
+        var (bitmap, sourceSize) = await Task.Run(() =>
+            (CoverPreviewDecoder.DecodeOriginal(data),
+             CoverPreviewDecoder.GetPixelSize(data)));
 
         if (version != _previewVersion || _detached)
         {
@@ -168,7 +165,8 @@ public partial class CoverDialog : ModalView
             _dirty = false;
         }
 
-        Status.Text = $"{bitmap.PixelSize.Width}×{bitmap.PixelSize.Height} · {data.Length / 1024} KB";
+        var shown = sourceSize ?? bitmap.PixelSize;
+        Status.Text = $"{shown.Width}×{shown.Height} · {data.Length / 1024} KB";
         return true;
     }
 
