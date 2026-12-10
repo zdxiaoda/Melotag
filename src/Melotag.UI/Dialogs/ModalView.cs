@@ -197,6 +197,9 @@ public static class ModalHost
             card.CornerRadius = new CornerRadius(8);
         }
 
+        // 高缩放下逻辑屏幕可能小于对话框默认尺寸（例如设置的 760×840），按所属屏幕收缩。
+        Platform.WindowSizing.FitToScreen(window, owner.Screens.ScreenFromWindow(owner));
+
         var closed = false;
 
         void OnCloseRequested(object? result)

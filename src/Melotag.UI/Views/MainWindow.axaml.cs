@@ -32,6 +32,9 @@ public partial class MainWindow : Window
 
         WindowChrome.Apply(this, "MelotagBrandWindowDecorations");
 
+        // XAML 的 1360×760 是 DIP；高缩放下逻辑工作区可能更小，启动时按屏幕收缩。
+        WindowSizing.FitToScreen(this, Screens.Primary);
+
         DragDrop.SetAllowDrop(this, true);
         AddHandler(DragDrop.DragOverEvent, OnDragOver);
         AddHandler(DragDrop.DropEvent, OnDrop);
