@@ -30,6 +30,7 @@ public partial class SettingsDialog : ModalView
     {
         InitializeComponent();
         _settings = new AppSettings();
+        LimitHeightToGoldenRatio = true;
         HookSettingsNarrowMode();
     }
 
@@ -39,6 +40,7 @@ public partial class SettingsDialog : ModalView
         _onSaved = onSaved;
 
         InitializeComponent();
+        LimitHeightToGoldenRatio = true;
         HookSettingsNarrowMode();
 
         ThreadsBox.Value = settings.Search.Threads;

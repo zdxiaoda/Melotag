@@ -31,6 +31,9 @@ public abstract class ModalView : UserControl
         }
     }
 
+    /// <summary>设置这类长页面在窄屏上是否按黄金比例限制高度，避免占满整屏。</summary>
+    public bool LimitHeightToGoldenRatio { get; init; }
+
     protected void Close(object? result = null)
     {
         CloseResult = result;
@@ -57,8 +60,11 @@ public abstract class ModalView : UserControl
 
 public static class ModalHost
 {
-    /// <summary>窄于此宽度按手机布局处理（浮层全出血、对话框启用 narrow 样式）。</summary>
+    /// <summary>窄于此宽度按手机布局处理（浮层启用 narrow 样式）。</summary>
     internal const double NarrowWidth = 600;
+
+    /// <summary>窄屏浮层的最大高宽比，供 <see cref="ModalView.LimitHeightToGoldenRatio"/> 使用。</summary>
+    private const double GoldenRatio = 1.618033988749895;
 
     private static readonly List<ModalView> Overlays = [];
 
@@ -124,12 +130,15 @@ public static class ModalHost
             var area = owner.Bounds.Size;
             var safe = owner.InsetsManager?.SafeAreaPadding ?? default;
 
-            // 窄屏（手机）铺满安全区，桌面浮层保留 24px 边距。
+            // 窄屏（手机）铺满安全区的宽度；长页面按黄金比例限制高度并居中留白。
             var outer = area.Width < NarrowWidth ? 0 : 24;
             var width = Math.Min(requestedWidth,
                 Math.Max(280, area.Width - safe.Left - safe.Right - outer));
             var height = Math.Min(requestedHeight,
                 Math.Max(200, area.Height - safe.Top - safe.Bottom - outer));
+
+            if (view.LimitHeightToGoldenRatio && area.Width < NarrowWidth)
+                height = Math.Min(height, width * GoldenRatio);
 
             host.Width = area.Width;
             host.Height = area.Height;
