@@ -1312,4 +1312,55 @@
   <data name="Mobile.SelectedCount" xml:space="preserve">
     <value>{0} selected</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>Proxy</value>
+  </data>
+  <data name="Settings.ProxyWatermark" xml:space="preserve">
+    <value>e.g. http://127.0.0.1:7890 (leave blank for direct connection)</value>
+  </data>
+  <data name="Settings.ProxyInvalid" xml:space="preserve">
+    <value>Invalid proxy address. Enter host:port or a full URL.</value>
+  </data>
+  <data name="Settings.StoreUpdatesNote" xml:space="preserve">
+    <value>Microsoft Store builds are updated by the Store, so in-app update checks are disabled</value>
+  </data>
+  <data name="Update.StoreManaged" xml:space="preserve">
+    <value>This build was installed from Microsoft Store. Updates are handled by Microsoft Store, so in-app update checks are disabled.</value>
+  </data>
+  <data name="Lyrics.AutoWrap" xml:space="preserve">
+    <value>Word wrap</value>
+  </data>
+  <data name="Lyrics.GoToLine" xml:space="preserve">
+    <value>Go to line</value>
+  </data>
+  <data name="Lyrics.Jump" xml:space="preserve">
+    <value>Go</value>
+  </data>
+  <data name="Lyrics.LineOutOfRange" xml:space="preserve">
+    <value>Line number is out of range</value>
+  </data>
+  <data name="Lyrics.JumpedToLine" xml:space="preserve">
+    <value>Jumped to line {0}</value>
+  </data>
+  <data name="SourceStatus.Domestic" xml:space="preserve">
+    <value>Domestic</value>
+  </data>
+  <data name="SourceStatus.International" xml:space="preserve">
+    <value>International</value>
+  </data>
+  <data name="SourceStatus.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SourceStatus.Group" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceStatus.Failure" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceStatus.ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="SourceStatus.GroupSeparator" xml:space="preserve">
+    <value>; </value>
+  </data>
 </root>

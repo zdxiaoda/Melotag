@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Melotag.UI.Controls"
              xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.LyricsDialog">
 
@@ -41,6 +42,8 @@
             <CheckBox x:Name="RemoveTags" Content="{loc:Tr Key=Lyrics.RemoveTimeTags}" Margin="0,0,16,0" />
             <CheckBox x:Name="DeleteBlank" Content="{loc:Tr Key=Lyrics.DeleteBlankLines}" Margin="0,0,16,0" />
             <CheckBox x:Name="DeleteHead" Content="{loc:Tr Key=Lyrics.DeleteHeadTags}" Margin="0,0,16,0" />
+            <CheckBox x:Name="WrapBox" Content="{loc:Tr Key=Lyrics.AutoWrap}" IsChecked="True"
+                      IsCheckedChanged="OnWrapChanged" Margin="0,0,16,0" />
             <TextBlock Text="{loc:Tr Key=Lyrics.ShiftSeconds}" VerticalAlignment="Center" Margin="8,0,4,0" />
             <NumericUpDown x:Name="ShiftBox" Width="90" Minimum="-600" Maximum="600" Increment="0.1" Value="0" />
           </WrapPanel>
@@ -53,15 +56,23 @@
               <TextBlock Text="{loc:Tr Key=Lyrics.Encoding}" VerticalAlignment="Center" />
               <ComboBox x:Name="EncodingCombo" Width="120" />
             </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,8,6">
+              <TextBlock Text="{loc:Tr Key=Lyrics.GoToLine}" VerticalAlignment="Center" />
+              <NumericUpDown x:Name="LineBox" Width="100" Minimum="1" Maximum="999999" Increment="1" Value="1" />
+              <Button Content="{loc:Tr Key=Lyrics.Jump}" Click="OnJumpLine" />
+            </StackPanel>
+            <TextBlock x:Name="LineStatus" VerticalAlignment="Center" Opacity="0.7" Margin="0,0,8,6" />
           </WrapPanel>
         </StackPanel>
 
-        <TextBox Grid.Row="1"
-                 x:Name="Editor"
-                 AcceptsReturn="True"
-                 TextWrapping="NoWrap"
-                 VerticalContentAlignment="Top"
-                 FontFamily="Consolas, Menlo, monospace" />
+        <Grid Grid.Row="1">
+          <TextBox x:Name="Editor"
+                   AcceptsReturn="True"
+                   TextWrapping="Wrap"
+                   VerticalContentAlignment="Top"
+                   FontFamily="Consolas, Menlo, monospace" />
+          <c:LyricsHighlightOverlay x:Name="Highlight" />
+        </Grid>
 
         <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.75" TextWrapping="Wrap" />

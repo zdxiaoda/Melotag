@@ -48,27 +48,36 @@ public sealed class AcoustIdSource : TagSourceBase
     // AcoustID 本身只有文本；封面通过 release MBID 指向 Cover Art Archive。
     public override SourceCapability Capabilities => SourceCapability.Tags | SourceCapability.Cover;
 
+    // 首次指纹需要在本机解码最多 120 秒音频；须大于 DesktopFingerprinter 的解码预算（210 秒）。
+    public override TimeSpan? SourceTimeout => TimeSpan.FromMinutes(4);
+
     public override async Task<IReadOnlyList<TagCandidate>> SearchAsync(TagQuery query, int limit,
         SourceCapability capability, CancellationToken ct)
     {
         LastError = null;
+        Warning = null;
         if (_fingerprinter is not { } fp)
             return [];
         if (!fp.IsAvailable)
         {
             // 平台解码组件缺失时给出可操作的提示，而不是静默无结果。
-            LastError = OperatingSystem.IsAndroid()
+            LastError = fp.AvailabilityError ?? (OperatingSystem.IsAndroid()
                 ? CoreLocalizer.T("Acoustid.DecoderInitFailed")
-                : CoreLocalizer.T("Acoustid.DecoderMissingLinux");
+                : CoreLocalizer.T("Acoustid.DecoderMissingLinux"));
             return [];
         }
 
         // 纯文本搜索（无文件句柄）不参与指纹，不算错误。
         if (query.File is not { } file) return [];
 
+        // 预检发现缺少部分解码插件时继续可用，但给出提示，让用户知道某些格式可能失败。
+        if (fp.SetupWarning is { Length: > 0 } setupWarning)
+            Warning = setupWarning;
+
         var fingerprint = await GetFingerprintAsync(fp, file, ct);
         if (fingerprint is null)
         {
+            if (ct.IsCancellationRequested) ct.ThrowIfCancellationRequested();
             LastError = fp.LastError ?? CoreLocalizer.F("Acoustid.DecodeFailed", CoreLocalizer.T("Acoustid.UnknownError"));
             return [];
         }
@@ -88,22 +97,8 @@ public sealed class AcoustIdSource : TagSourceBase
         await ThrottleAsync(ct);
         var form = BuildLookupForm(fingerprint.Fingerprint, duration);
 
-        int statusCode;
-        string json;
-        try
-        {
-            (statusCode, json) = await Http.PostFormWithStatusAsync("https://api.acoustid.org/v2/lookup", form, ct);
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            LastError = CoreLocalizer.T("Acoustid.RequestTimeout");
-            return [];
-        }
-        catch (HttpRequestException)
-        {
-            LastError = CoreLocalizer.T("Acoustid.NetworkFailed");
-            return [];
-        }
+        // 网络/超时异常交给 TagSearchService 统一重试与分类提示。
+        var (statusCode, json) = await Http.PostFormWithStatusAsync("https://api.acoustid.org/v2/lookup", form, ct);
 
         try
         {
@@ -371,6 +366,8 @@ public sealed class AcoustIdSource : TagSourceBase
         }
 
         var result = await fp.ComputeAsync(file, ct);
+        if (result is null && ct.IsCancellationRequested)
+            return null; // 取消/超时不是文件本身解码失败，不能写入失败缓存。
 
         // 失败（null）也缓存：解码失败的文件重试代价很高。条目带 (Length, Mtime) 校验，
         // 文件被替换后会自动失效。

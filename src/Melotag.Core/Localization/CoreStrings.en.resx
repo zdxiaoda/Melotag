@@ -183,4 +183,22 @@
   <data name="TagSearch.QueryFailed" xml:space="preserve">
     <value>Query failed. Check your connection and try again.</value>
   </data>
+  <data name="TagSearch.SourceTimeout" xml:space="preserve">
+    <value>Request timed out. Try again later.</value>
+  </data>
+  <data name="TagSearch.Unreachable" xml:space="preserve">
+    <value>Network connection failed. Check your network or proxy settings.</value>
+  </data>
+  <data name="TagSearch.HttpFailed" xml:space="preserve">
+    <value>The service returned an error (HTTP {0})</value>
+  </data>
+  <data name="TagSearch.InvalidResponse" xml:space="preserve">
+    <value>The service returned data that could not be parsed</value>
+  </data>
+  <data name="Acoustid.GstreamerInstall" xml:space="preserve">
+    <value>AcoustID is unavailable: GStreamer components are missing. Run: {0}</value>
+  </data>
+  <data name="Acoustid.GstreamerDecodersMissing" xml:space="preserve">
+    <value>AcoustID warning: some audio decoder plugins are missing, so some formats may not decode. Run: {0}</value>
+  </data>
 </root>

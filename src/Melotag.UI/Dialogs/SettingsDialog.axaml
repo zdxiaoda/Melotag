@@ -24,6 +24,14 @@
     <Style Selector="StackPanel.settingRow">
       <Setter Property="Spacing" Value="6" />
     </Style>
+    <Style Selector="StackPanel.settingRow > TextBox, StackPanel.settingRow > ComboBox, StackPanel.settingRow > NumericUpDown">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Width" Value="320" />
+    </Style>
+    <Style Selector="UserControl.narrow StackPanel.settingRow > TextBox, UserControl.narrow StackPanel.settingRow > ComboBox, UserControl.narrow StackPanel.settingRow > NumericUpDown">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Width" Value="NaN" />
+    </Style>
     <Style Selector="TextBlock.settingLabel">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Opacity" Value="0.75" />
@@ -67,18 +75,15 @@
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.SearchHint}" />
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Threads}" />
-                      <NumericUpDown x:Name="ThreadsBox" Minimum="1" Maximum="8"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="ThreadsBox" Minimum="1" Maximum="8" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.ItemsPerSource}" />
-                      <NumericUpDown x:Name="ItemsBox" Minimum="1" Maximum="50"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="ItemsBox" Minimum="1" Maximum="50" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.AutoMatchThreads}" />
-                      <NumericUpDown x:Name="AutoThreadsBox" Minimum="1" Maximum="8"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="AutoThreadsBox" Minimum="1" Maximum="8" />
                     </StackPanel>
                   </StackPanel>
                 </Border>
@@ -90,28 +95,6 @@
           <TabItem Header="{loc:Tr Key=Settings.Sources}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
-                <Border Classes="card">
-                  <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" />
-                    <StackPanel Classes="settingRow">
-                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.LastFmKey}" />
-                      <TextBox x:Name="LastFmKeyBox" PasswordChar="*"
-                               HorizontalAlignment="Stretch" MaxWidth="380" />
-                    </StackPanel>
-                    <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.MusicBrainzNote}" />
-                    <StackPanel Classes="settingRow">
-                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.ITunesCountry}" />
-                      <ComboBox x:Name="CountryBox" HorizontalAlignment="Stretch" MaxWidth="300">
-                        <ComboBox.ItemTemplate>
-                          <DataTemplate>
-                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
-                          </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                      </ComboBox>
-                    </StackPanel>
-                  </StackPanel>
-                </Border>
-
                 <Border Classes="card">
                   <StackPanel Spacing="8">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.SourceOrder}" />
@@ -126,6 +109,32 @@
                         <c:SourceOrderPanel x:Name="LyricSources" Capability="Lyrics" Margin="2,8,2,2" />
                       </TabItem>
                     </TabControl>
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                  <StackPanel Spacing="14">
+                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" />
+                    <StackPanel Classes="settingRow">
+                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.LastFmKey}" />
+                      <TextBox x:Name="LastFmKeyBox" PasswordChar="*" />
+                    </StackPanel>
+                    <StackPanel Classes="settingRow">
+                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Proxy}" />
+                      <TextBox x:Name="ProxyBox"
+                               PlaceholderText="{loc:Tr Key=Settings.ProxyWatermark}" />
+                    </StackPanel>
+                    <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.MusicBrainzNote}" />
+                    <StackPanel Classes="settingRow">
+                      <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.ITunesCountry}" />
+                      <ComboBox x:Name="CountryBox">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
                   </StackPanel>
                 </Border>
 
@@ -173,16 +182,16 @@
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsSaving}" />
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.DefaultEncoding}" />
-                      <ComboBox x:Name="EncodingBox" HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <ComboBox x:Name="EncodingBox" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.SaveDirectory}" />
-                      <TextBox x:Name="SaveDirBox" HorizontalAlignment="Stretch" MaxWidth="380"
+                      <TextBox x:Name="SaveDirBox"
                                PlaceholderText="{loc:Tr Key=Settings.SaveDirectoryWatermark}" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.LrcFileNameFormat}" />
-                      <TextBox x:Name="LrcNameBox" HorizontalAlignment="Stretch" MaxWidth="240" PlaceholderText="{}{title}" />
+                      <TextBox x:Name="LrcNameBox" PlaceholderText="{}{title}" />
                     </StackPanel>
                   </StackPanel>
                 </Border>
@@ -205,18 +214,15 @@
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.MaxSizeKb}" />
-                      <NumericUpDown x:Name="PicSizeBox" Minimum="64" Maximum="10240" Increment="64"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="PicSizeBox" Minimum="64" Maximum="10240" Increment="64" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.MaxWidth}" />
-                      <NumericUpDown x:Name="PicWidthBox" Minimum="200" Maximum="6000" Increment="100"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="PicWidthBox" Minimum="200" Maximum="6000" Increment="100" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.MaxHeight}" />
-                      <NumericUpDown x:Name="PicHeightBox" Minimum="200" Maximum="6000" Increment="100"
-                                     HorizontalAlignment="Stretch" MaxWidth="200" />
+                      <NumericUpDown x:Name="PicHeightBox" Minimum="200" Maximum="6000" Increment="100" />
                     </StackPanel>
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.CoverFormats}" />
                   </StackPanel>
@@ -233,7 +239,7 @@
                   <StackPanel Spacing="14">
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Id3Version}" />
-                      <ComboBox x:Name="Id3Box" HorizontalAlignment="Stretch" MaxWidth="160" />
+                      <ComboBox x:Name="Id3Box" />
                     </StackPanel>
                     <StackPanel Spacing="8">
                       <CheckBox x:Name="KeepMtimeBox" Content="{loc:Tr Key=Settings.KeepMtime}" />
@@ -254,7 +260,7 @@
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.UiAppearance}" />
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Language}" />
-                      <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" MaxWidth="220">
+                      <ComboBox x:Name="LanguageBox">
                         <ComboBox.ItemTemplate>
                           <DataTemplate>
                             <TextBlock Text="{Binding Label}" />
@@ -264,7 +270,7 @@
                     </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Theme}" />
-                      <ComboBox x:Name="ThemeBox" HorizontalAlignment="Stretch" MaxWidth="220">
+                      <ComboBox x:Name="ThemeBox">
                         <ComboBox.ItemTemplate>
                           <DataTemplate>
                             <TextBlock Text="{Binding Label}" />
@@ -280,6 +286,8 @@
                   <StackPanel Spacing="14">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Updates}" />
                     <CheckBox x:Name="CheckUpdatesBox" Content="{loc:Tr Key=Settings.CheckUpdates}" />
+                    <TextBlock x:Name="UpdateStoreHint" Classes="hint"
+                               Text="{loc:Tr Key=Settings.StoreUpdatesNote}" IsVisible="False" />
                   </StackPanel>
                 </Border>
               </StackPanel>

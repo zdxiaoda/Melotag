@@ -1312,4 +1312,55 @@
   <data name="Mobile.SelectedCount" xml:space="preserve">
     <value>選択中 {0} 件</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>プロキシ</value>
+  </data>
+  <data name="Settings.ProxyWatermark" xml:space="preserve">
+    <value>例：http://127.0.0.1:7890（空欄なら直接接続）</value>
+  </data>
+  <data name="Settings.ProxyInvalid" xml:space="preserve">
+    <value>プロキシの形式が無効です。host:port または完全な URL を入力してください。</value>
+  </data>
+  <data name="Settings.StoreUpdatesNote" xml:space="preserve">
+    <value>Microsoft Store 版はストアで更新されるため、アプリ内の更新確認は無効です</value>
+  </data>
+  <data name="Update.StoreManaged" xml:space="preserve">
+    <value>このビルドは Microsoft Store からインストールされています。更新は Microsoft Store が処理するため、アプリ内の更新確認は無効です。</value>
+  </data>
+  <data name="Lyrics.AutoWrap" xml:space="preserve">
+    <value>折り返し</value>
+  </data>
+  <data name="Lyrics.GoToLine" xml:space="preserve">
+    <value>行へ移動</value>
+  </data>
+  <data name="Lyrics.Jump" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="Lyrics.LineOutOfRange" xml:space="preserve">
+    <value>行番号が範囲外です</value>
+  </data>
+  <data name="Lyrics.JumpedToLine" xml:space="preserve">
+    <value>{0} 行目へ移動しました</value>
+  </data>
+  <data name="SourceStatus.Domestic" xml:space="preserve">
+    <value>国内ソース</value>
+  </data>
+  <data name="SourceStatus.International" xml:space="preserve">
+    <value>海外ソース</value>
+  </data>
+  <data name="SourceStatus.Ok" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="SourceStatus.Group" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="SourceStatus.Failure" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="SourceStatus.ListSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="SourceStatus.GroupSeparator" xml:space="preserve">
+    <value>；</value>
+  </data>
 </root>

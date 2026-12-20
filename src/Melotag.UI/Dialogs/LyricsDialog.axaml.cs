@@ -2,6 +2,7 @@ namespace Melotag.UI.Dialogs;
 
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Melotag.Core.Abstractions;
 using Melotag.Core.Lyrics;
@@ -9,6 +10,7 @@ using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
 using Melotag.UI.ViewModels;
+using Melotag.UI.Views;
 
 public partial class LyricsDialog : ModalView
 {
@@ -22,6 +24,7 @@ public partial class LyricsDialog : ModalView
     public LyricsDialog()
     {
         InitializeComponent();
+        Highlight.Target = Editor;
         HookNarrowMode();
     }
 
@@ -32,6 +35,7 @@ public partial class LyricsDialog : ModalView
         _row = row;
 
         InitializeComponent();
+        Highlight.Target = Editor;
         HookNarrowMode();
 
         Editor.Text = row.Lyrics ?? "";
@@ -84,9 +88,10 @@ public partial class LyricsDialog : ModalView
             _results.AddRange(results);
             ResultCombo.ItemsSource = results.Select(DescribeResult).ToList();
             if (results.Count > 0) ResultCombo.SelectedIndex = 0;
-            Status.Text = results.Count == 0
+            var statusText = results.Count == 0
                 ? Localizer.T("Search.LyricsNotFound")
                 : Localizer.F("Search.LyricsCount", results.Count);
+            Status.Text = $"{statusText} · {SourceStatusUi.Describe(_search, SourceCapability.Lyrics, _settings.Sources.Lyrics)}";
         }
         catch (OperationCanceledException)
         {
@@ -121,6 +126,34 @@ public partial class LyricsDialog : ModalView
         if (index < 0 || index >= _results.Count) return;
         if (string.IsNullOrWhiteSpace(_results[index].LyricsText)) return;
         Editor.Text = _results[index].LyricsText;
+    }
+
+    private void OnWrapChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Editor is null) return;
+        Editor.TextWrapping = WrapBox.IsChecked == true ? TextWrapping.Wrap : TextWrapping.NoWrap;
+    }
+
+    private void OnJumpLine(object? sender, RoutedEventArgs e)
+    {
+        var text = Editor.Text ?? "";
+        var lineCount = Math.Max(1, text.Count(c => c == '\n') + 1);
+        var line = (int)(LineBox.Value ?? 1);
+        if (line < 1 || line > lineCount)
+        {
+            LineStatus.Text = Localizer.T("Lyrics.LineOutOfRange");
+            return;
+        }
+
+        var index = 0;
+        for (var i = 1; i < line; i++)
+            index = text.IndexOf('\n', index) + 1;
+
+        Editor.Focus();
+        Editor.SelectionStart = index;
+        Editor.SelectionEnd = index;
+        Editor.CaretIndex = index;
+        LineStatus.Text = Localizer.F("Lyrics.JumpedToLine", line);
     }
 
     private void OnApplyOps(object? sender, RoutedEventArgs e)

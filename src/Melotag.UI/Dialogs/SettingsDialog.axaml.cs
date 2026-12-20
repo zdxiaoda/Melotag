@@ -9,6 +9,7 @@ using Melotag.Core.Lyrics;
 using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
+using Melotag.UI.Views;
 
 public partial class SettingsDialog : ModalView
 {
@@ -48,6 +49,7 @@ public partial class SettingsDialog : ModalView
         AutoThreadsBox.Value = settings.Search.AutoMatchThreads;
 
         LastFmKeyBox.Text = settings.Sources.LastFmApiKey;
+        ProxyBox.Text = settings.Sources.ProxyUrl;
 
         var countryCode = string.IsNullOrWhiteSpace(settings.Sources.ITunesCountry)
             ? "CN"
@@ -119,6 +121,9 @@ public partial class SettingsDialog : ModalView
         ThemeBox.SelectedItem = themeOptions.First(o => o.Code == currentTheme);
 
         CheckUpdatesBox.IsChecked = settings.Ui.CheckForUpdatesOnStartup;
+        var updatesAvailable = UpdateUi.IsAvailable;
+        CheckUpdatesBox.IsEnabled = updatesAvailable;
+        UpdateStoreHint.IsVisible = !updatesAvailable;
 
         CompactBox.IsChecked = settings.Ui.UseCompactRows;
     }
@@ -175,11 +180,19 @@ public partial class SettingsDialog : ModalView
 
     private void OnSave(object? sender, RoutedEventArgs e)
     {
+        var proxy = ProxyBox.Text?.Trim() ?? "";
+        if (!Http.TryConfigureProxy(proxy))
+        {
+            Message.Text = Localizer.T("Settings.ProxyInvalid");
+            return;
+        }
+
         _settings.Search.Threads = (int)(ThreadsBox.Value ?? 4);
         _settings.Search.ItemsPerSource = (int)(ItemsBox.Value ?? 10);
         _settings.Search.AutoMatchThreads = (int)(AutoThreadsBox.Value ?? 2);
 
         _settings.Sources.LastFmApiKey = LastFmKeyBox.Text?.Trim() ?? "";
+        _settings.Sources.ProxyUrl = proxy;
         _settings.Sources.ITunesCountry = (CountryBox.SelectedItem as CountryOption)?.Code ?? "CN";
 
         _settings.Sources.Tags = TagSources.GetOrderedIds();

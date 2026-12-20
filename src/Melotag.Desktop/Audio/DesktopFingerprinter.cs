@@ -24,6 +24,12 @@ public sealed class DesktopFingerprinter : IFingerprinter
     public bool IsAvailable =>
         OperatingSystem.IsWindows() || GstInterop.IsAvailable;
 
+    public string? AvailabilityError =>
+        OperatingSystem.IsWindows() ? null : GstInterop.UnavailableMessage;
+
+    public string? SetupWarning =>
+        OperatingSystem.IsWindows() ? null : GstInterop.SetupWarning;
+
     public Task<FingerprintResult?> ComputeAsync(IFileHandle file, CancellationToken ct) =>
         Task.Run(() => Compute(file, ct), ct);
 
@@ -190,8 +196,21 @@ public sealed class DesktopFingerprinter : IFingerprinter
 
         private static string TimeoutMessage => CoreLocalizer.T("Acoustid.DecodeTimeout");
 
-        private static bool? _available;
+        private enum ProbeStatus
+        {
+            Unknown,
+            Ready,
+            LibsMissing,
+            ElementsMissing,
+            DecodersMissing,
+        }
+
+        private static bool _someDecodersMissing;
+        private static readonly Lazy<ProbeStatus> ProbeLazy =
+            new(Probe, LazyThreadSafetyMode.ExecutionAndPublication);
         private static readonly Lock InitLock = new();
+
+        private static ProbeStatus Status => ProbeLazy.Value;
 
         [StructLayout(LayoutKind.Sequential)]
         private struct GValue
@@ -251,36 +270,123 @@ public sealed class DesktopFingerprinter : IFingerprinter
         [DllImport(Glib)] private static extern void g_error_free(nint error);
         [DllImport(Glib)] private static extern void g_free(nint memory);
 
-        public static bool IsAvailable
+        public static bool IsAvailable => Status == ProbeStatus.Ready;
+
+        public static string? UnavailableMessage
         {
             get
             {
-                if (_available is { } cached) return cached;
-                lock (InitLock)
+                return Status switch
                 {
-                    if (_available is { } cached2) return cached2;
-                    _available = Probe();
-                    return _available.Value;
-                }
+                    ProbeStatus.ElementsMissing or ProbeStatus.LibsMissing =>
+                        CoreLocalizer.F("Acoustid.GstreamerInstall", InstallCommand()),
+                    ProbeStatus.DecodersMissing =>
+                        CoreLocalizer.F("Acoustid.GstreamerDecodersMissing", InstallCommand()),
+                    _ => null,
+                };
             }
         }
 
-        private static bool Probe()
+        public static string? SetupWarning
+        {
+            get
+            {
+                return Status == ProbeStatus.Ready && _someDecodersMissing
+                    ? CoreLocalizer.F("Acoustid.GstreamerDecodersMissing", InstallCommand())
+                    : null;
+            }
+        }
+
+        private static ProbeStatus Probe()
         {
             try
             {
                 gst_init(nint.Zero, nint.Zero);
                 foreach (var factory in new[] { "filesrc", "decodebin", "audioconvert", "audioresample", "appsink" })
                 {
-                    var element = gst_element_factory_make(factory, null);
-                    if (element == nint.Zero) return false;
-                    gst_object_unref(element);
+                    if (!FactoryExists(factory)) return ProbeStatus.ElementsMissing;
                 }
-                return true;
+
+                // 预检常见音频解码插件，缺插件时在首次搜索前就给出安装命令，而不是等解码文件失败。
+                (string Name, string[] Factories)[] groups =
+                [
+                    ("MP3", ["mpg123audiodec", "avdec_mp3", "avdec_mp3float", "mad"]),
+                    ("FLAC", ["flacdec", "avdec_flac"]),
+                    ("Vorbis", ["vorbisdec", "avdec_vorbis"]),
+                    ("Opus", ["opusdec", "avdec_opus"]),
+                    ("AAC", ["avdec_aac", "avdec_aac_fixed", "faad"]),
+                    ("WAV", ["wavparse", "avdec_pcm_s16le"]),
+                ];
+                var availableGroups = 0;
+                foreach (var (_, factories) in groups)
+                {
+                    if (factories.Any(FactoryExists)) availableGroups++;
+                    else _someDecodersMissing = true;
+                }
+
+                // 只要还能解码至少一种格式就保持 AcoustID 可用，缺失剩余格式时给出安装提示，
+                // 避免缺 AAC 插件就禁用本可正常解码的 MP3/FLAC 指纹源。
+                return availableGroups == 0 ? ProbeStatus.DecodersMissing : ProbeStatus.Ready;
+            }
+            catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException)
+            {
+                return ProbeStatus.LibsMissing;
             }
             catch (Exception)
             {
-                return false;
+                return ProbeStatus.ElementsMissing;
+            }
+        }
+
+        private static bool FactoryExists(string name)
+        {
+            var element = gst_element_factory_make(name, null);
+            if (element == nint.Zero) return false;
+            gst_object_unref(element);
+            return true;
+        }
+
+        private static string InstallCommand()
+        {
+            var ids = ReadOsReleaseIds();
+            if (ids.Any(id => id.Contains("fedora", StringComparison.Ordinal) ||
+                              id.Contains("rhel", StringComparison.Ordinal) ||
+                              id.Contains("centos", StringComparison.Ordinal) ||
+                              id.Contains("rocky", StringComparison.Ordinal) ||
+                              id.Contains("almalinux", StringComparison.Ordinal)))
+                return "sudo dnf install gstreamer1-plugins-base gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugins-ugly-free";
+
+            if (ids.Any(id => id.Contains("arch", StringComparison.Ordinal) ||
+                              id.Contains("manjaro", StringComparison.Ordinal) ||
+                              id.Contains("endeavouros", StringComparison.Ordinal)))
+                return "sudo pacman -S gst-plugins-base gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav";
+
+            if (ids.Any(id => id.Contains("suse", StringComparison.Ordinal) ||
+                              id.Contains("sles", StringComparison.Ordinal)))
+                return "sudo zypper install gstreamer-plugins-base gstreamer-plugins-good gstreamer-plugins-bad gstreamer-plugins-ugly gstreamer-plugins-libav";
+
+            return "sudo apt install gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav";
+        }
+
+        private static string[] ReadOsReleaseIds()
+        {
+            try
+            {
+                var values = new List<string>();
+                foreach (var line in File.ReadLines("/etc/os-release"))
+                {
+                    if (!line.StartsWith("ID=", StringComparison.Ordinal) &&
+                        !line.StartsWith("ID_LIKE=", StringComparison.Ordinal)) continue;
+
+                    var value = line[(line.IndexOf('=') + 1)..].Trim().Trim('"').ToLowerInvariant();
+                    values.AddRange(value.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+                }
+
+                return [.. values];
+            }
+            catch (Exception)
+            {
+                return [];
             }
         }
 
@@ -289,7 +395,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         {
             if (!IsAvailable)
             {
-                onError(CoreLocalizer.T("Acoustid.GstreamerMissing"));
+                onError(UnavailableMessage ?? CoreLocalizer.T("Acoustid.GstreamerMissing"));
                 return null;
             }
 
@@ -397,7 +503,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                 }
                 catch (DllNotFoundException)
                 {
-                    onError(CoreLocalizer.T("Acoustid.GstreamerMissing"));
+                    onError(UnavailableMessage ?? CoreLocalizer.T("Acoustid.GstreamerMissing"));
                     return null;
                 }
                 catch (Exception ex) when (!ct.IsCancellationRequested)

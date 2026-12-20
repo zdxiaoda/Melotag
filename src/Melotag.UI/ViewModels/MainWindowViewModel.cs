@@ -16,6 +16,7 @@ using Melotag.Core.Sources;
 using Melotag.Core.Text;
 using Melotag.Storage;
 using Melotag.UI.Localization;
+using Melotag.UI.Views;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
 {
@@ -943,9 +944,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (failed > 0)
                 StatusText = $"{StatusText} · {Localizer.T("TrackStatus.Failed")} {failed}";
 
-            // 指纹解码失败（如 Linux 缺 GStreamer 解码插件）随批量结果一并提示。
-            if (_search.Find("acoustid")?.LastError is { } decodeError)
-                StatusText = $"{StatusText} · {decodeError}";
+            // 源级失败（超时、网络、缺 GStreamer 解码插件等）按国内/国际源分组展示。
+            var sourceStatus = SourceStatusUi.Describe(_search, capability, options.SourceOrder, alwaysShow: false);
+            if (sourceStatus.Length > 0)
+                StatusText = $"{StatusText} · {sourceStatus}";
         }
         finally
         {

@@ -45,6 +45,8 @@ public partial class App : Application
         var historyStore = new SqliteHistoryStore();
         historyStore.Initialize();
 
+        Core.Sources.Http.TryConfigureProxy(settings.Sources.ProxyUrl);
+
         var searchService = new Core.Sources.TagSearchService(
         [
             new Core.Sources.NeteaseSource(),
@@ -90,7 +92,7 @@ public partial class App : Application
             }
         }
 
-        if (settings.Ui.CheckForUpdatesOnStartup)
+        if (settings.Ui.CheckForUpdatesOnStartup && UpdateUi.IsAvailable)
             _ = new UpdateUi().CheckOnStartupAsync(viewModel);
 
         if (StartupPaths.Count > 0)

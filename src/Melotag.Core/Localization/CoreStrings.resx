@@ -183,4 +183,22 @@
   <data name="TagSearch.QueryFailed" xml:space="preserve">
     <value>查询失败，请检查网络后重试</value>
   </data>
+  <data name="TagSearch.SourceTimeout" xml:space="preserve">
+    <value>请求超时，请稍后重试</value>
+  </data>
+  <data name="TagSearch.Unreachable" xml:space="preserve">
+    <value>网络连接失败，请检查网络或代理设置</value>
+  </data>
+  <data name="TagSearch.HttpFailed" xml:space="preserve">
+    <value>服务返回错误（HTTP {0}）</value>
+  </data>
+  <data name="TagSearch.InvalidResponse" xml:space="preserve">
+    <value>服务返回的数据无法解析</value>
+  </data>
+  <data name="Acoustid.GstreamerInstall" xml:space="preserve">
+    <value>AcoustID 不可用：GStreamer 组件缺失，请运行：{0}</value>
+  </data>
+  <data name="Acoustid.GstreamerDecodersMissing" xml:space="preserve">
+    <value>AcoustID 提示：缺少部分音频解码插件，某些格式可能无法识别，可运行：{0}</value>
+  </data>
 </root>

@@ -23,4 +23,7 @@ public static class PlatformServices
 
     /// <summary>音频指纹提供方；各平台头在启动时注入（桌面系统解码 + AcoustID.NET，Android MediaCodec + AcoustID.NET）。</summary>
     public static IFingerprinter? Fingerprinter { get; set; }
+
+    /// <summary>Microsoft Store / MSIX 打包版本由商店负责更新，禁用应用内更新检查。</summary>
+    public static bool UpdatesDisabledByStore { get; set; }
 }

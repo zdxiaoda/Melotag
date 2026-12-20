@@ -7,6 +7,7 @@ using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
 using Melotag.UI.ViewModels;
+using Melotag.UI.Views;
 
 /// <summary>结果列表的展示行：空字段自动省略，来源显示为本地化名称。</summary>
 public sealed record TagSearchResultRow(
@@ -122,14 +123,12 @@ public partial class TagSearchDialog : ModalView
             UpdateFilterOptions(results);
             ApplyFilter();
 
-            // 解码失败等源级错误随结果一起提示（如缺 GStreamer 解码插件）。
+            // 源级错误已按国内/国际分组展示在状态行里；没有错误但无结果时补充 AcoustID 提示。
             var acoustId = _search.Find("acoustid");
-            if (acoustId?.LastError is { } acoustIdError)
-                Status.Text = $"{Status.Text} · {acoustIdError}";
-            else if (results.Count == 0
-                     && acoustId is { IsConfigured: true }
-                     && _row?.Source is not null
-                     && _settings.Sources.Tags.Contains("acoustid", StringComparer.OrdinalIgnoreCase))
+            if (results.Count == 0
+                && acoustId is { IsConfigured: true, LastError: null }
+                && _row?.Source is not null
+                && _settings.Sources.Tags.Contains("acoustid", StringComparer.OrdinalIgnoreCase))
                 Status.Text = $"{Status.Text} · {Localizer.T("Search.AcoustIdNoMatch")}";
         }
         catch (OperationCanceledException)
@@ -198,9 +197,19 @@ public partial class TagSearchDialog : ModalView
         EmptyHint.IsVisible = rows.Count == 0;
         if (rows.Count > 0) ResultsList.SelectedItem = rows[0];
 
-        Status.Text = rows.Count == 0
+        var status = rows.Count == 0
             ? Localizer.T("Search.NoResults")
             : Localizer.F("Search.CandidateCount", rows.Count);
+        if (_search is not null && _settings is not null)
+        {
+            var sourceStatus = SourceStatusUi.Describe(
+                _search,
+                SourceCapability.Tags | SourceCapability.Cover | SourceCapability.Lyrics,
+                _settings.Sources.Tags);
+            status = $"{status} · {sourceStatus}";
+        }
+
+        Status.Text = status;
     }
 
     private TagSearchResultRow ToRow(TagCandidate candidate)

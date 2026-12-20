@@ -1312,4 +1312,55 @@
   <data name="Mobile.SelectedCount" xml:space="preserve">
     <value>已选 {0} 项</value>
   </data>
+  <data name="Settings.Proxy" xml:space="preserve">
+    <value>代理地址</value>
+  </data>
+  <data name="Settings.ProxyWatermark" xml:space="preserve">
+    <value>例如 http://127.0.0.1:7890，留空直连</value>
+  </data>
+  <data name="Settings.ProxyInvalid" xml:space="preserve">
+    <value>代理地址格式无效，请填写 host:port 或完整 URL</value>
+  </data>
+  <data name="Settings.StoreUpdatesNote" xml:space="preserve">
+    <value>Microsoft Store 版本由商店自动更新，应用内更新检查已禁用</value>
+  </data>
+  <data name="Update.StoreManaged" xml:space="preserve">
+    <value>此版本通过 Microsoft Store 安装，更新由 Microsoft Store 自动处理，应用内检查更新已禁用。</value>
+  </data>
+  <data name="Lyrics.AutoWrap" xml:space="preserve">
+    <value>自动换行</value>
+  </data>
+  <data name="Lyrics.GoToLine" xml:space="preserve">
+    <value>跳转到行</value>
+  </data>
+  <data name="Lyrics.Jump" xml:space="preserve">
+    <value>跳转</value>
+  </data>
+  <data name="Lyrics.LineOutOfRange" xml:space="preserve">
+    <value>行号超出范围</value>
+  </data>
+  <data name="Lyrics.JumpedToLine" xml:space="preserve">
+    <value>已跳转到第 {0} 行</value>
+  </data>
+  <data name="SourceStatus.Domestic" xml:space="preserve">
+    <value>国内源</value>
+  </data>
+  <data name="SourceStatus.International" xml:space="preserve">
+    <value>国际源</value>
+  </data>
+  <data name="SourceStatus.Ok" xml:space="preserve">
+    <value>正常</value>
+  </data>
+  <data name="SourceStatus.Group" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="SourceStatus.Failure" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="SourceStatus.ListSeparator" xml:space="preserve">
+    <value>、</value>
+  </data>
+  <data name="SourceStatus.GroupSeparator" xml:space="preserve">
+    <value>；</value>
+  </data>
 </root>

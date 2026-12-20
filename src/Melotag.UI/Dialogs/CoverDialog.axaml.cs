@@ -11,6 +11,7 @@ using Melotag.Core.Services;
 using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
+using Melotag.UI.Views;
 using Melotag.UI.Media;
 using Melotag.UI.ViewModels;
 
@@ -225,9 +226,10 @@ public partial class CoverDialog : ModalView
             _results.AddRange(results.Where(r => !string.IsNullOrWhiteSpace(r.CoverUrl)));
             ResultCombo.ItemsSource = _results.Select(r => $"{r.SourceId} · {r.Summary}").ToList();
             if (_results.Count > 0) ResultCombo.SelectedIndex = 0;
-            Status.Text = _results.Count == 0
+            var statusText = _results.Count == 0
                 ? Localizer.T("Search.NoCoverCandidates")
                 : Localizer.F("Search.CandidateCount", _results.Count);
+            Status.Text = $"{statusText} · {SourceStatusUi.Describe(_search, SourceCapability.Cover, _settings.Sources.Pictures)}";
         }
         catch (OperationCanceledException)
         {

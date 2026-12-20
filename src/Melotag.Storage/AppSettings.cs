@@ -31,6 +31,9 @@ public sealed class SourceSettings
     public string ConnectorsLyricAndTranslation { get; set; } = "\n";
     public string LastFmApiKey { get; set; } = "";
     public string ITunesCountry { get; set; } = "CN";
+
+    /// <summary>可选 HTTP 代理，例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080；空表示直连。</summary>
+    public string ProxyUrl { get; set; } = "";
 }
 
 public sealed class LyricsSettings
@@ -119,6 +122,7 @@ public sealed class AppSettings
         Sources.Tags ??= [];
         Sources.Pictures ??= [];
         Sources.Lyrics ??= [];
+        Sources.ProxyUrl ??= "";
 
         Pictures.AllowedFormats ??= ["jpg", "png"];
         Ui.VisibleColumns ??= [];

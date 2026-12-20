@@ -1,10 +1,17 @@
 namespace Melotag.Desktop;
 
+using System.Runtime.InteropServices;
+using System.Text;
 using Avalonia;
 using Melotag.UI.Platform;
 
 internal static class Program
 {
+    private const int ErrorInsufficientBuffer = 122;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetCurrentPackageFullName(ref uint packageFullNameLength, StringBuilder? packageFullName);
+
     [STAThread]
     public static void Main(string[] args)
     {
@@ -12,7 +19,23 @@ internal static class Program
         UI.App.StartupPaths = args;
         // 指纹解码是平台差异（Windows Media Foundation / Linux GStreamer），必须在 App 装配源之前注入。
         PlatformServices.Fingerprinter = new Audio.DesktopFingerprinter();
+        PlatformServices.UpdatesDisabledByStore = IsPackagedWindowsApp();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    private static bool IsPackagedWindowsApp()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            uint length = 0;
+            var result = GetCurrentPackageFullName(ref length, null);
+            return result is ErrorInsufficientBuffer or 0;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp()

@@ -20,6 +20,12 @@ public interface IFingerprinter
     /// <summary>平台解码组件是否可用（Windows 的 Media Foundation 恒可用；Linux 探测 GStreamer）。</summary>
     bool IsAvailable { get; }
 
+    /// <summary>IsAvailable 为 false 时的可操作提示（如缺少依赖及安装命令）。</summary>
+    string? AvailabilityError { get; }
+
+    /// <summary>仍可使用但依赖不完整时的提示（如缺少部分解码插件及安装命令）。</summary>
+    string? SetupWarning { get; }
+
     /// <summary>最近一次失败的原因；成功后清空。用户可见文案。</summary>
     string? LastError { get; }
 

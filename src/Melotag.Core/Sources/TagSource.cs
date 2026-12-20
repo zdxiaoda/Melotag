@@ -94,8 +94,14 @@ public interface ITagSource
     /// <summary>当前配置下是否可以实际查询；未配置必需凭据的源不参与搜索。</summary>
     bool IsConfigured { get; }
 
+    /// <summary>单源超时覆盖；需要本地解码等慢操作时设置更长（null 使用全局默认）。</summary>
+    TimeSpan? SourceTimeout { get; }
+
     /// <summary>最近一次搜索的用户可见错误（如缺少解码器）；无错误为 null。</summary>
     string? LastError { get; }
+
+    /// <summary>非致命提示（如部分解码插件缺失）；无提示为 null。</summary>
+    string? Warning { get; }
 
     Task<IReadOnlyList<TagCandidate>> SearchAsync(TagQuery query, int limit, SourceCapability capability, CancellationToken ct);
     Task<byte[]?> DownloadCoverAsync(string coverUrl, CancellationToken ct);
@@ -109,11 +115,20 @@ public abstract class TagSourceBase : ITagSource
 
     public virtual bool IsConfigured => true;
 
+    public virtual TimeSpan? SourceTimeout => null;
+
     /// <summary>子类在搜索失败时写入用户可处理的提示。</summary>
     public string? LastError { get; protected set; }
 
+    /// <summary>子类写入的非致命提示，不影响搜索结果。</summary>
+    public string? Warning { get; protected set; }
+
     /// <summary>每次搜索前清掉上一次的错误，避免“上次失败、这次成功”仍显示旧提示。</summary>
-    internal void ResetError() => LastError = null;
+    internal void ResetError()
+    {
+        LastError = null;
+        Warning = null;
+    }
 
     /// <summary>供搜索调度器在源抛出异常时写入简短提示，避免失败被吞成「无结果」。</summary>
     internal void SetError(string message) =>
@@ -128,17 +143,73 @@ public abstract class TagSourceBase : ITagSource
 
 public static class Http
 {
-    private static readonly HttpClient Client = Create();
+    private static readonly Lock ClientLock = new();
+    private static volatile HttpClient Client = Create(null);
+    private static Uri? _proxy;
 
-    private static HttpClient Create()
+    private static HttpClient Create(Uri? proxy)
     {
         var handler = new SocketsHttpHandler
         {
             AutomaticDecompression = System.Net.DecompressionMethods.All,
-            ConnectTimeout = TimeSpan.FromSeconds(15),
+            // 小于单源搜索超时，避免连接黑洞总是被判成超时而不是「无法连接」。
+            ConnectTimeout = TimeSpan.FromSeconds(8),
         };
+        if (proxy is not null)
+        {
+            var webProxy = new System.Net.WebProxy(proxy);
+            if (!string.IsNullOrEmpty(proxy.UserInfo))
+            {
+                var parts = proxy.UserInfo.Split(':', 2);
+                webProxy.Credentials = new System.Net.NetworkCredential(
+                    Uri.UnescapeDataString(parts[0]),
+                    parts.Length > 1 ? Uri.UnescapeDataString(parts[1]) : "");
+            }
+            handler.Proxy = webProxy;
+            handler.UseProxy = true;
+        }
+        else
+        {
+            // 明确直连，不隐式读取 HTTP_PROXY/HTTPS_PROXY 等环境变量。
+            handler.UseProxy = false;
+        }
         var client = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(25) };
         return client;
+    }
+
+    /// <summary>
+    /// 配置全局在线请求代理；空字符串恢复直连。地址无效时返回 false 并保持原配置。
+    /// 允许省略协议（按 http:// 处理）。
+    /// </summary>
+    public static bool TryConfigureProxy(string? proxyUrl)
+    {
+        if (!TryNormalizeProxy(proxyUrl, out var normalized)) return false;
+
+        lock (ClientLock)
+        {
+            // Uri.Equals 忽略 UserInfo：仅修改代理账号密码时也必须重建客户端。
+            if (string.Equals(_proxy?.AbsoluteUri, normalized?.AbsoluteUri, StringComparison.Ordinal))
+                return true;
+            Client = Create(normalized);
+            _proxy = normalized;
+        }
+
+        return true;
+    }
+
+    private static bool TryNormalizeProxy(string? proxyUrl, out Uri? normalized)
+    {
+        normalized = null;
+        var text = proxyUrl?.Trim();
+        if (string.IsNullOrEmpty(text)) return true;
+
+        if (!text.Contains("://", StringComparison.Ordinal)) text = "http://" + text;
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var uri)) return false;
+        if (string.IsNullOrWhiteSpace(uri.Host)) return false;
+        if (uri.Scheme is not ("http" or "https" or "socks4" or "socks4a" or "socks5")) return false;
+
+        normalized = uri;
+        return true;
     }
 
     public static string UserAgent { get; set; } = ProductInfo.UserAgent;
@@ -151,7 +222,8 @@ public static class Http
             request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
             if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
             if (accept is not null) request.Headers.TryAddWithoutValidation("Accept", accept);
-            using var response = await Client.SendAsync(request, ct);
+            var client = Client;
+            using var response = await client.SendAsync(request, ct);
 
             if ((int)response.StatusCode is 429 or 503 && attempt < 2)
             {
@@ -194,7 +266,8 @@ public static class Http
             request.Content.Headers.ContentEncoding.Add("gzip");
             request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
-            using var response = await Client.SendAsync(request, ct);
+            var client = Client;
+            using var response = await client.SendAsync(request, ct);
 
             if ((int)response.StatusCode is 429 or 503 && attempt < 2)
             {
@@ -216,7 +289,8 @@ public static class Http
             using var request = new HttpRequestMessage(HttpMethod.Get, url);
             request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
             if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
-            using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            var client = Client;
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
             if (!response.IsSuccessStatusCode) return null;
             if (response.Content.Headers.ContentLength > MaxImageBytes) return null;
 

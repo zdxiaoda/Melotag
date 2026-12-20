@@ -183,4 +183,22 @@
   <data name="TagSearch.QueryFailed" xml:space="preserve">
     <value>クエリに失敗しました。ネットワーク接続を確認して再試行してください。</value>
   </data>
+  <data name="TagSearch.SourceTimeout" xml:space="preserve">
+    <value>リクエストがタイムアウトしました。しばらくしてから再試行してください。</value>
+  </data>
+  <data name="TagSearch.Unreachable" xml:space="preserve">
+    <value>ネットワーク接続に失敗しました。ネットワークまたはプロキシ設定を確認してください。</value>
+  </data>
+  <data name="TagSearch.HttpFailed" xml:space="preserve">
+    <value>サービスがエラーを返しました（HTTP {0}）</value>
+  </data>
+  <data name="TagSearch.InvalidResponse" xml:space="preserve">
+    <value>サービスが返したデータを解析できません</value>
+  </data>
+  <data name="Acoustid.GstreamerInstall" xml:space="preserve">
+    <value>AcoustID を利用できません：GStreamer のコンポーネントが不足しています。次を実行してください：{0}</value>
+  </data>
+  <data name="Acoustid.GstreamerDecodersMissing" xml:space="preserve">
+    <value>AcoustID の警告：一部の音声デコーダープラグインが不足しているため、一部の形式をデコードできない可能性があります。次を実行してください：{0}</value>
+  </data>
 </root>

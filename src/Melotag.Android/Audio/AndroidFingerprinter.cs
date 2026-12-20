@@ -35,6 +35,10 @@ public sealed class AndroidFingerprinter : IFingerprinter
 
     public bool IsAvailable => true;
 
+    public string? AvailabilityError => null;
+
+    public string? SetupWarning => null;
+
     public string? LastError { get; private set; }
 
     public Task<FingerprintResult?> ComputeAsync(IFileHandle file, CancellationToken ct) =>

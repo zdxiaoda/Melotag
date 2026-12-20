@@ -16,8 +16,13 @@ public sealed class UpdateUi
 {
     private readonly UpdateService _service = new();
 
+    /// <summary>Microsoft Store 安装版本禁用应用内更新检查，由商店负责更新。</summary>
+    public static bool IsAvailable => !Platform.PlatformServices.UpdatesDisabledByStore;
+
     public async Task CheckOnStartupAsync(MainWindowViewModel viewModel)
     {
+        if (!IsAvailable) return;
+
         var info = await _service.CheckLatestAsync(AppInfo.Version, CancellationToken.None);
         if (info is not { IsNewer: true }) return;
 
@@ -27,6 +32,18 @@ public sealed class UpdateUi
 
     public async Task ShowManualAsync(TopLevel? owner)
     {
+        if (!IsAvailable)
+        {
+            var note = new TextBlock
+            {
+                Text = Localizer.T("Update.StoreManaged"),
+                TextWrapping = TextWrapping.Wrap,
+            };
+            var infoDialog = new InfoDialog(Localizer.T("Menu.Help.CheckUpdates"), note);
+            await ModalHost.ShowAsync(owner, infoDialog, Localizer.T("Menu.Help.CheckUpdates"), 520, 260);
+            return;
+        }
+
         var info = await _service.CheckLatestAsync(AppInfo.Version, CancellationToken.None);
 
         var content = new StackPanel { Spacing = 10 };
