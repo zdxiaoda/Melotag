@@ -218,7 +218,7 @@
       </Border>
 
       <ScrollViewer Grid.Row="1">
-        <StackPanel Margin="12" Spacing="10">
+        <StackPanel Margin="12,12,16,12" Spacing="10">
 
           <Border Height="140" CornerRadius="6" Padding="6"
                   Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">

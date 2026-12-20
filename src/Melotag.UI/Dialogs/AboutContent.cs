@@ -113,6 +113,10 @@ public static class AboutContent
         buttons.Children.Add(checkUpdates);
 
         stack.Children.Add(buttons);
-        return new ScrollViewer { Content = stack };
+        return new ScrollViewer
+        {
+            Content = stack,
+            Padding = new Thickness(0, 0, 16, 0),
+        };
     }
 }

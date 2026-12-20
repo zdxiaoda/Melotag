@@ -61,7 +61,7 @@
           <!-- 搜索 -->
           <TabItem Header="{loc:Tr Key=Settings.Search}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.SearchHint}" />
@@ -89,7 +89,7 @@
           <!-- 在线源 -->
           <TabItem Header="{loc:Tr Key=Settings.Sources}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" />
@@ -154,7 +154,7 @@
           <!-- 歌词 -->
           <TabItem Header="{loc:Tr Key=Settings.Lyrics}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsOptions}" />
@@ -193,7 +193,7 @@
           <!-- 封面 -->
           <TabItem Header="{loc:Tr Key=Settings.Covers}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.PictureLimits}" />
@@ -228,7 +228,7 @@
           <!-- 写入 -->
           <TabItem Header="{loc:Tr Key=Settings.Writing}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Classes="settingRow">
@@ -248,7 +248,7 @@
           <!-- 界面 -->
           <TabItem Header="{loc:Tr Key=Settings.Ui}">
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-              <StackPanel Margin="4,10,4,4" Spacing="12">
+              <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <TextBlock Classes="section" Text="{loc:Tr Key=Settings.UiAppearance}" />

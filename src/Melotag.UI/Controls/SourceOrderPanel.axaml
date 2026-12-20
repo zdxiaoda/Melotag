@@ -8,7 +8,7 @@
             BorderThickness="1" CornerRadius="6"
             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
       <ScrollViewer MaxHeight="272" VerticalScrollBarVisibility="Auto">
-        <ItemsControl x:Name="SourcesList" Margin="6,4">
+        <ItemsControl x:Name="SourcesList" Margin="6,4,16,4">
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,1">

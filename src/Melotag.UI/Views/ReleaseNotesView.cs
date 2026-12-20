@@ -18,7 +18,7 @@ internal static partial class ReleaseNotesView
         @"\*\*(?<bold>.+?)\*\*|`(?<code>[^`]+)`|\[(?<text>[^\]]+)\]\((?<url>[^)]+)\)",
         RegexOptions.Compiled);
 
-    public static Control Build(string markdown)
+    public static Control Build(string markdown, bool scrollable = true)
     {
         var panel = new StackPanel { Spacing = 4 };
 
@@ -42,10 +42,13 @@ internal static partial class ReleaseNotesView
             panel.Children.Add(block);
         }
 
+        if (!scrollable) return panel;
+
         return new ScrollViewer
         {
             Content = panel,
             MaxHeight = MaxHeight,
+            Padding = new Thickness(0, 0, 16, 0),
             VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };

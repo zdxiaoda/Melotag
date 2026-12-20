@@ -42,7 +42,7 @@ public sealed class UpdateUi
         {
             content.Children.Add(string.IsNullOrWhiteSpace(info.Notes)
                 ? new TextBlock { Text = Localizer.T("Update.NoNotes"), TextWrapping = TextWrapping.Wrap }
-                : ReleaseNotesView.Build(info.Notes));
+                : ReleaseNotesView.Build(info.Notes, scrollable: false));
 
             var open = new Button { Content = Localizer.T("Update.OpenRelease"), Classes = { "accent" } };
             open.Click += async (_, _) =>
@@ -61,12 +61,13 @@ public sealed class UpdateUi
                 Text = Localizer.F("Update.WhatsNew", AppInfo.Version),
                 FontWeight = FontWeight.SemiBold,
             });
-            content.Children.Add(ReleaseNotesView.Build(info.Notes));
+            content.Children.Add(ReleaseNotesView.Build(info.Notes, scrollable: false));
         }
 
         var scroller = new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Padding = new Thickness(0, 0, 16, 0),
             Content = content,
         };
         var dialog = new InfoDialog(Localizer.T("Menu.Help.CheckUpdates"), scroller);
