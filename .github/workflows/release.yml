@@ -550,7 +550,7 @@ jobs:
 
           dpkg-deb --root-owner-group -Zxz --build "$root" "out/${pkg}_${APP_VERSION}_amd64.deb"
           dpkg-deb --info "out/${pkg}_${APP_VERSION}_amd64.deb"
-          dpkg-deb --contents "out/${pkg}_${APP_VERSION}_amd64.deb" | head -20
+          dpkg-deb --contents "out/${pkg}_${APP_VERSION}_amd64.deb" | sed -n '1,20p'
           ls -lh out
 
       - name: Build AppImage
