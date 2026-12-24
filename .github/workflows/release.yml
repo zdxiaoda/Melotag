@@ -464,7 +464,7 @@ jobs:
             "out/melotag-${APP_VERSION}-1.x86_64.rpm"
           ls -lh out/*.rpm
 
-      - name: Publish self-contained Linux (AppImage/Flatpak)
+      - name: Publish self-contained Linux (Spark deb/AppImage/Flatpak)
         shell: bash
         run: |
           set -euo pipefail
@@ -475,6 +475,83 @@ jobs:
             -p:Version="$APP_VERSION" \
             -o dist/linux-x64-selfcontained
           find dist/linux-x64-selfcontained -name '*.pdb' -delete
+
+      - name: Build self-contained .deb (Spark Store)
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg=melotag-standalone
+          root="stage/deb-standalone"
+          rm -rf "$root"
+          mkdir -p out "$root/DEBIAN" \
+                   "$root/usr/bin" \
+                   "$root/usr/lib/$pkg" \
+                   "$root/usr/share/applications" \
+                   "$root/usr/share/icons/hicolor/512x512/apps" \
+                   "$root/usr/share/doc/$pkg"
+
+          # 使用 self-contained 发布目录，安装包自带 .NET 运行时。
+          cp -a dist/linux-x64-selfcontained/. "$root/usr/lib/$pkg/"
+          chmod 755 "$root/usr/lib/$pkg/Melotag"
+          cat > "$root/usr/bin/$pkg" <<'EOF'
+          #!/bin/sh
+          exec /usr/lib/melotag-standalone/Melotag "$@"
+          EOF
+          chmod 755 "$root/usr/bin/$pkg"
+          install -m644 docs/branding/melotag-logo.png "$root/usr/share/icons/hicolor/512x512/apps/$pkg.png"
+          sed -e 's/^Exec=Melotag/Exec=melotag-standalone/' \
+              -e 's/^Icon=melotag$/Icon=melotag-standalone/' \
+              -e 's/^StartupWMClass=Melotag/StartupWMClass=melotag/' \
+              packaging/linux/melotag.desktop \
+            > "$root/usr/share/applications/$pkg.desktop"
+          chmod 644 "$root/usr/share/applications/$pkg.desktop"
+
+          cat > "$root/usr/share/doc/$pkg/copyright" <<EOF
+          Melotag ${APP_VERSION}
+          跨平台音乐标签编辑器。
+
+          上游项目：https://github.com/${GITHUB_REPOSITORY}
+          许可证：MIT；本包同时包含下列第三方组件：
+           Avalonia (MIT)、FluentAvalonia (MIT)、TagLib# (LGPL-2.1)、
+           SkiaSharp (MIT)、OpenCC (Apache-2.0)、Microsoft.Data.Sqlite (MIT)、AcoustID.NET (LGPL-2.1)。
+          本包自带 .NET 运行时。
+          EOF
+          chmod 644 "$root/usr/share/doc/$pkg/copyright"
+          install -m644 LICENSE "$root/usr/share/doc/$pkg/LICENSE"
+
+          {
+            echo "$pkg (${APP_VERSION}) unstable; urgency=medium"
+            echo
+            echo "  * Release ${APP_VERSION}."
+            echo
+            echo " -- zdxiaoda <xiaoda@duck.com>  $(date -R)"
+          } | gzip -9n > "$root/usr/share/doc/$pkg/changelog.Debian.gz"
+
+          size=$(du -sk "$root" | cut -f1)
+          (cd "$root" && find usr -type f -print0 | sort -z | xargs -0 md5sum -t) > "$root/DEBIAN/md5sums"
+          chmod 644 "$root/DEBIAN/md5sums"
+          cat > "$root/DEBIAN/control" <<EOF
+          Package: $pkg
+          Version: ${APP_VERSION}
+          Architecture: amd64
+          Maintainer: zdxiaoda <xiaoda@duck.com>
+          Installed-Size: ${size}
+          Section: sound
+          Priority: optional
+          Homepage: https://github.com/${GITHUB_REPOSITORY}
+          Depends: libc6, libfontconfig1, libfreetype6, libice6, libsm6, libx11-6, libxcb1, libxkbcommon0, libxrandr2, libxi6, libxcursor1, libxinerama1, libegl1, libgl1, libglib2.0-0 | libglib2.0-0t64
+          Recommends: gstreamer1.0-libav
+          Description: 音签 Melotag - 跨平台音乐标签编辑器（独立运行版）
+           支持 MP3 / FLAC / APE / OGG / MP4 等容器的标签、封面与歌词读写，
+           可从多个在线源匹配元数据，并带有重命名、历史撤销与简繁转换。
+           .
+           本包自带 .NET 运行时，无需另外安装；Linux 音频指纹解码依赖系统 GStreamer 及插件。
+          EOF
+
+          dpkg-deb --root-owner-group -Zxz --build "$root" "out/${pkg}_${APP_VERSION}_amd64.deb"
+          dpkg-deb --info "out/${pkg}_${APP_VERSION}_amd64.deb"
+          dpkg-deb --contents "out/${pkg}_${APP_VERSION}_amd64.deb" | head -20
+          ls -lh out
 
       - name: Build AppImage
         shell: bash

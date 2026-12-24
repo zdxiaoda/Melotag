@@ -96,6 +96,7 @@ Android 数据目录是应用私有空间 `files/data`。
 | `Melotag-<ver>.msixbundle` | 自带运行时 | Microsoft Store 用，内含 x64 + arm64，需配置 `MSIX_*` Variables/Secrets |
 | `Melotag-<ver>-linux-x64.tar.gz` | 框架依赖 | 单文件 + `.desktop` + `install.sh` |
 | `melotag_<ver>_amd64.deb` | 框架依赖 | Debian / Ubuntu |
+| `melotag-standalone_<ver>_amd64.deb` | 自带运行时 | Debian / Ubuntu（星火应用商店投稿用） |
 | `melotag-<ver>-1.x86_64.rpm` | 框架依赖 | Fedora / RHEL 系 |
 | `Melotag-<ver>-x86_64.AppImage` | 自带运行时 | 免安装 |
 | `Melotag-<ver>.flatpak` | 自带运行时 | 依赖 Freedesktop 运行时 |
@@ -111,6 +112,7 @@ Android 数据目录是应用私有空间 `files/data`。
 - **Windows 安装包**：`packaging/windows/melotag.iss`（melotag-release 仓库），Inno Setup 6；CI 在 `windows-latest` 上生成。
 - **MSIX**：`packaging/windows/msix/Package.appxmanifest` + `build-msix.ps1`；需要 Partner Center 的三个产品标识，见
   [Microsoft Store 上架指南](docs/dev/MicrosoftStore上架指南.md)。
+- **Linux deb**：`melotag` 为框架依赖小包；`melotag-standalone` 复用 self-contained Linux 发布目录，自带 .NET 运行时，供星火应用商店投稿。
 - **Linux RPM**：`packaging/linux/melotag.spec`，CI 用 `rpmbuild`。
 - **AppImage**：self-contained Linux 发布 + `appimagetool`。
 - **Flatpak**：`packaging/flatpak/io.melotag.app.yml` + Freedesktop 24.08 运行时。
