@@ -66,8 +66,13 @@ public sealed record TagCandidate(
     string? CoverUrl = null,
     string? ReleaseId = null,
     string? LyricsText = null,
-    string? Detail = null)
+    string? Detail = null,
+    double? Score = null)
 {
+    /// <summary>0..1 匹配置信度：指纹源填服务端返回的真实值，文本源由
+    /// <see cref="MatchScore"/> 的相似度启发式补全，供批量匹配做阈值决策。</summary>
+    public double EffectiveScore => Score is { } s && double.IsFinite(s) ? Math.Clamp(s, 0, 1) : 0;
+
     public string Summary =>
         string.Join(" · ", new[] { Artist, Album, Year?.ToString() }.Where(s => !string.IsNullOrWhiteSpace(s)));
 

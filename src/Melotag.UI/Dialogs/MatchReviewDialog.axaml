@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Melotag.UI.Localization"
+             x:Class="Melotag.UI.Dialogs.MatchReviewDialog">
+
+  <UserControl.Styles>
+    <Style Selector="UserControl.narrow Grid.pad">
+      <Setter Property="Margin" Value="8" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+          BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+          BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*">
+
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+              BorderThickness="0,0,0,1"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{loc:Tr Key=Dialog.MatchReview}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="✕" Click="OnClose" Width="36" Height="30" Padding="0"
+                  Background="Transparent" BorderThickness="0" />
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <TextBlock Grid.Row="0" x:Name="Summary" Classes="hint" TextWrapping="Wrap" />
+
+        <Border Grid.Row="1" Classes="card">
+          <ListBox x:Name="RowList">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <StackPanel Spacing="4" Margin="0,4">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding ScoreText}" FontSize="12" FontWeight="SemiBold"
+                               Classes.score-high="{Binding IsScoreHigh}"
+                               Classes.score-mid="{Binding IsScoreMid}"
+                               Classes.score-low="{Binding IsScoreLow}" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding Meta}" FontSize="12" Opacity="0.7" />
+                  <ItemsControl ItemsSource="{Binding Changes}" Margin="12,0,0,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" FontSize="12" Opacity="0.8" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <StackPanel Orientation="Horizontal" Spacing="8" Margin="12,2,0,0">
+                    <ComboBox ItemsSource="{Binding RuleOptions}"
+                              SelectedIndex="{Binding RuleIndex, Mode=TwoWay}" Width="170" />
+                    <Button Content="{loc:Tr Key=MatchReview.Apply}" Click="OnApply" Classes="accent" />
+                    <Button Content="{loc:Tr Key=MatchReview.Skip}" Click="OnSkip" />
+                  </StackPanel>
+                </StackPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Content="{loc:Tr Key=MatchReview.ApplyAll}" Click="OnApplyAll" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=MatchReview.SkipAll}" Click="OnSkipAll" />
+          <Button Grid.Column="3" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

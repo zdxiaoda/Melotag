@@ -1,12 +1,22 @@
 namespace Melotag.UI.Dialogs;
 
 using Avalonia.Controls;
+using Melotag.Core.Models;
 using Melotag.UI.Localization;
 using Melotag.UI.ViewModels;
 
 /// <summary>桌面与移动端共用的对话框流程，避免两个 Shell 各写一份。</summary>
 public static class TrackDialogs
 {
+    /// <summary>有批量流程占用写入门闩时给出提示并拒绝打开会改动行的模态流程。</summary>
+    private static bool RejectWhenBusy(MainWindowViewModel vm)
+    {
+        if (!vm.IsBusy) return false;
+
+        vm.StatusText = Localizer.T("Status.Busy");
+        return true;
+    }
+
     public static async Task ShowBatchEditAsync(
         TopLevel? owner, MainWindowViewModel vm, IReadOnlyList<TrackRowViewModel> rows)
     {
@@ -15,6 +25,8 @@ public static class TrackDialogs
             vm.StatusText = Localizer.T("Status.EmptyList");
             return;
         }
+
+        if (RejectWhenBusy(vm)) return;
 
         var dialog = new BatchEditDialog(rows);
         if (await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.BatchEdit"), 780, 640) is not true ||
@@ -33,6 +45,8 @@ public static class TrackDialogs
             return;
         }
 
+        if (RejectWhenBusy(vm)) return;
+
         var dialog = new HealthDialog(vm, rows);
         if (await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.Health"), 900, 680) is not true) return;
 
@@ -49,6 +63,8 @@ public static class TrackDialogs
     public static async Task ShowMojibakeAsync(
         TopLevel? owner, MainWindowViewModel vm, IReadOnlyList<TrackRowViewModel> rows)
     {
+        if (RejectWhenBusy(vm)) return;
+
         var items = vm.ScanMojibake(rows);
         if (items.Count == 0)
         {
@@ -72,9 +88,23 @@ public static class TrackDialogs
             return;
         }
 
+        if (RejectWhenBusy(vm)) return;
+
         var dialog = new AutoMatchDialog(vm.Settings, vm.Search.Sources, rows.Count);
-        if (await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.AutoMatch"), 860, 720) is true &&
-            dialog.Options is { } options)
-            await vm.AutoMatchAsync(rows, options);
+        if (await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.AutoMatch"), 860, 720) is not true ||
+            dialog.Options is not { } options)
+            return;
+
+        vm.Settings.Search.AutoApplyThreshold = options.Threshold;
+        vm.SaveSettings();
+        await vm.AutoMatchAsync(rows, options);
+    }
+
+    /// <summary>打开低置信度候选的确认队列。</summary>
+    public static async Task ShowMatchReviewAsync(TopLevel? owner, MainWindowViewModel vm)
+    {
+        if (RejectWhenBusy(vm)) return;
+
+        await ModalHost.ShowAsync(owner, new MatchReviewDialog(vm), Localizer.T("Dialog.MatchReview"), 900, 680);
     }
 }

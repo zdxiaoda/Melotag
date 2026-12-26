@@ -8,6 +8,9 @@ public sealed class SearchSettings
     public int ItemsPerSource { get; set; } = 10;
     public int Threads { get; set; } = 4;
     public int AutoMatchThreads { get; set; } = 2;
+
+    /// <summary>批量匹配里置信度达到该值的候选直接应用，其余进确认队列。</summary>
+    public double AutoApplyThreshold { get; set; } = 0.85;
 }
 
 /// <summary>各类别默认的在线源顺序；设置界面「恢复默认」与旧配置迁移共用这一份。</summary>

@@ -430,8 +430,11 @@
   <data name="Status.AutoMatching" xml:space="preserve">
     <value>自动匹配 {0}/{1}：{2}</value>
   </data>
-  <data name="Status.AutoMatchDone" xml:space="preserve">
-    <value>自动匹配完成：{0} 个已应用，{1} 个无结果（保存后写入文件）</value>
+  <data name="Status.AutoMatchSummary" xml:space="preserve">
+    <value>自动匹配完成：已应用 {0}，待确认 {1}，失败 {2}（保存后写入文件）</value>
+  </data>
+  <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
+    <value>无候选 {0}</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>没有可提取的封面</value>
@@ -1377,6 +1380,54 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
+  </data>
+  <data name="AutoMatch.Threshold" xml:space="preserve">
+    <value>置信度阈值</value>
+  </data>
+  <data name="AutoMatch.AutoApply" xml:space="preserve">
+    <value>高置信度自动应用</value>
+  </data>
+  <data name="AutoMatch.FingerprintFirst" xml:space="preserve">
+    <value>指纹优先</value>
+  </data>
+  <data name="AutoMatch.FingerprintUnavailable" xml:space="preserve">
+    <value>当前平台没有可用的指纹解码组件</value>
+  </data>
+  <data name="Status.ReviewQueue" xml:space="preserve">
+    <value>查看待确认</value>
+  </data>
+  <data name="Dialog.MatchReview" xml:space="preserve">
+    <value>确认匹配</value>
+  </data>
+  <data name="MatchReview.Summary" xml:space="preserve">
+    <value>剩余 {0} 项待确认</value>
+  </data>
+  <data name="MatchReview.Empty" xml:space="preserve">
+    <value>没有待确认的候选</value>
+  </data>
+  <data name="MatchReview.Source" xml:space="preserve">
+    <value>来源</value>
+  </data>
+  <data name="MatchReview.Apply" xml:space="preserve">
+    <value>采纳</value>
+  </data>
+  <data name="MatchReview.Skip" xml:space="preserve">
+    <value>跳过</value>
+  </data>
+  <data name="MatchReview.ApplyAll" xml:space="preserve">
+    <value>采纳剩余全部</value>
+  </data>
+  <data name="MatchReview.SkipAll" xml:space="preserve">
+    <value>跳过剩余全部</value>
+  </data>
+  <data name="Status.Busy" xml:space="preserve">
+    <value>当前有任务正在进行，请稍候再试</value>
+  </data>
+  <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
+    <value>指纹优先需要先勾选 AcoustID 来源</value>
+  </data>
+  <data name="Source.acoustid" xml:space="preserve">
+    <value>AcoustID</value>
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>整理选项</value>

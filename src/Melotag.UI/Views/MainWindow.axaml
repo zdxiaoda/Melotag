@@ -362,6 +362,10 @@
         <TextBlock Grid.Column="0" Text="{Binding CountText}" Opacity="0.8" />
         <TextBlock Grid.Column="1" Text="{Binding StatusText}" Margin="16,0" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Content="{loc:Tr Key=Status.ReviewQueue}" Click="OnReviewQueue"
+                  IsVisible="{Binding HasReviewQueue}" Padding="8,2" FontSize="11" />
+          <Button Content="{loc:Tr Key=Button.Cancel}" Command="{Binding CancelAutoMatchCommand}"
+                  IsVisible="{Binding IsAutoMatching}" Padding="8,2" FontSize="11" />
           <Button Content="{loc:Tr Key=Button.Cancel}" Command="{Binding CancelLoadCommand}"
                   IsVisible="{Binding IsLoading}" Padding="8,2" FontSize="11" />
           <Image Source="avares://Melotag.UI/Assets/melotag-logo.png" Width="14" Height="14"

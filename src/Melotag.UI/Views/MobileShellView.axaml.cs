@@ -383,11 +383,13 @@ public partial class MobileShellView : UserControl
     private async void OnAutoMatch(object? sender, RoutedEventArgs e)
     {
         if (Vm is null) return;
+        await TrackDialogs.ShowAutoMatchAsync(Top, Vm, Vm.AllTracks.ToList());
+    }
 
-        var dialog = new AutoMatchDialog(Vm.Settings, Vm.Search.Sources, Vm.AllTracks.Count);
-        if (await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.AutoMatch"), 860, 720) is true &&
-            dialog.Options is { } options)
-            await Vm.AutoMatchAllAsync(options);
+    private async void OnReviewQueue(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null) return;
+        await TrackDialogs.ShowMatchReviewAsync(Top, Vm);
     }
 
     private async void OnExtractCovers(object? sender, RoutedEventArgs e)

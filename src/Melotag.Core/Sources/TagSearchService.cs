@@ -64,7 +64,9 @@ public sealed class TagSearchService
         });
 
         var results = await Task.WhenAll(tasks);
-        return results.SelectMany(r => r).ToList();
+        // 文本源没有服务端打分，统一补相似度启发分；指纹源已填真实 score 的保持不动。
+        return [.. results.SelectMany(r => r)
+            .Select(c => c.Score is null ? c with { Score = MatchScore.Evaluate(query, c) } : c)];
     }
 
     private async Task<IReadOnlyList<TagCandidate>> SearchSourceAsync(

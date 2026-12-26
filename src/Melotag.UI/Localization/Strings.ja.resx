@@ -430,8 +430,11 @@
   <data name="Status.AutoMatching" xml:space="preserve">
     <value>自動マッチ {0}/{1}：{2}</value>
   </data>
-  <data name="Status.AutoMatchDone" xml:space="preserve">
-    <value>自動マッチ完了：{0} 件が一致、{1} 件は不一致。保存するとファイルに書き込まれます</value>
+  <data name="Status.AutoMatchSummary" xml:space="preserve">
+    <value>自動マッチ完了：適用 {0}、要確認 {1}、失敗 {2}。保存するとファイルに書き込まれます</value>
+  </data>
+  <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
+    <value>候補なし {0}</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>抽出できるカバーがありません</value>
@@ -1377,6 +1380,54 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
+  </data>
+  <data name="AutoMatch.Threshold" xml:space="preserve">
+    <value>信頼度のしきい値</value>
+  </data>
+  <data name="AutoMatch.AutoApply" xml:space="preserve">
+    <value>信頼度が高い候補を自動適用</value>
+  </data>
+  <data name="AutoMatch.FingerprintFirst" xml:space="preserve">
+    <value>指紋を優先</value>
+  </data>
+  <data name="AutoMatch.FingerprintUnavailable" xml:space="preserve">
+    <value>このプラットフォームでは指紋のデコードを利用できません</value>
+  </data>
+  <data name="Status.ReviewQueue" xml:space="preserve">
+    <value>要確認の候補を表示</value>
+  </data>
+  <data name="Dialog.MatchReview" xml:space="preserve">
+    <value>候補の確認</value>
+  </data>
+  <data name="MatchReview.Summary" xml:space="preserve">
+    <value>残り {0} 件の確認待ち</value>
+  </data>
+  <data name="MatchReview.Empty" xml:space="preserve">
+    <value>確認待ちの候補はありません</value>
+  </data>
+  <data name="MatchReview.Source" xml:space="preserve">
+    <value>ソース</value>
+  </data>
+  <data name="MatchReview.Apply" xml:space="preserve">
+    <value>採用</value>
+  </data>
+  <data name="MatchReview.Skip" xml:space="preserve">
+    <value>スキップ</value>
+  </data>
+  <data name="MatchReview.ApplyAll" xml:space="preserve">
+    <value>残りをすべて採用</value>
+  </data>
+  <data name="MatchReview.SkipAll" xml:space="preserve">
+    <value>残りをすべてスキップ</value>
+  </data>
+  <data name="Status.Busy" xml:space="preserve">
+    <value>別の処理が進行中です。完了してからお試しください。</value>
+  </data>
+  <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
+    <value>指紋を優先するには AcoustID ソースを有効にしてください。</value>
+  </data>
+  <data name="Source.acoustid" xml:space="preserve">
+    <value>AcoustID</value>
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>整理オプション</value>

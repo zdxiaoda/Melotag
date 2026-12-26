@@ -7,11 +7,14 @@ using Melotag.Core.Models;
 using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.ViewModels;
 
-/// <summary>批量自动匹配前的选项：勾选字段、在线源与覆盖方式。</summary>
+/// <summary>批量自动匹配前的选项：勾选字段、在线源、覆盖方式与置信度策略。</summary>
 public partial class AutoMatchDialog : ModalView
 {
+    private const string FingerprintSourceId = "acoustid";
+
     public AutoMatchDialog()
     {
         InitializeComponent();
@@ -33,6 +36,15 @@ public partial class AutoMatchDialog : ModalView
             Localizer.T("Merge.KeepExisting"),
         };
         RuleCombo.SelectedIndex = 1;
+
+        ThresholdBox.Value = (decimal)Math.Clamp(settings.Search.AutoApplyThreshold, 0.5, 1);
+
+        // 平台没有可用解码组件时开关禁用，并把可操作的诊断文案显示出来。
+        var fingerprinter = PlatformServices.Fingerprinter;
+        var available = fingerprinter is { IsAvailable: true };
+        FingerprintBox.IsEnabled = available;
+        FingerprintHint.IsVisible = !available;
+        FingerprintHint.Text = fingerprinter?.AvailabilityError ?? Localizer.T("AutoMatch.FingerprintUnavailable");
     }
 
     public AutoMatchOptions? Options { get; private set; }
@@ -79,7 +91,30 @@ public partial class AutoMatchDialog : ModalView
             return;
         }
 
-        Options = new AutoMatchOptions(Rule, fields, includeCover, sourceOrder);
+        var fingerprintFirst = FingerprintBox.IsChecked == true;
+        if (fingerprintFirst)
+        {
+            // 指纹优先要求 AcoustID 在已勾选的在线来源里，不能绕过用户取消勾选的设置。
+            if (!sourceOrder.Contains(FingerprintSourceId, StringComparer.OrdinalIgnoreCase))
+            {
+                Message.Text = Localizer.T("AutoMatch.NeedAcoustId");
+                return;
+            }
+
+            // 指纹优先时 AcoustID 排第一；其余源保持用户顺序（查询不带文本，它们会直接返回空）。
+            sourceOrder = new[] { FingerprintSourceId }
+                .Concat(sourceOrder.Where(id => !string.Equals(id, FingerprintSourceId, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+        }
+
+        Options = new AutoMatchOptions(
+            Rule,
+            fields,
+            includeCover,
+            sourceOrder,
+            Threshold: (double)(ThresholdBox.Value ?? 0.85m),
+            AutoApply: AutoApplyBox.IsChecked == true,
+            FingerprintFirst: fingerprintFirst);
         Close(true);
     }
 

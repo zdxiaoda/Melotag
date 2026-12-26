@@ -430,8 +430,11 @@
   <data name="Status.AutoMatching" xml:space="preserve">
     <value>Matching {0}/{1}: {2}</value>
   </data>
-  <data name="Status.AutoMatchDone" xml:space="preserve">
-    <value>Matched {0} files; no match for {1}. Save to write tags.</value>
+  <data name="Status.AutoMatchSummary" xml:space="preserve">
+    <value>Matching finished: {0} applied, {1} need review, {2} failed. Save to write tags.</value>
+  </data>
+  <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
+    <value>No candidates {0}</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>No covers to extract</value>
@@ -1377,6 +1380,54 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>; </value>
+  </data>
+  <data name="AutoMatch.Threshold" xml:space="preserve">
+    <value>Confidence threshold</value>
+  </data>
+  <data name="AutoMatch.AutoApply" xml:space="preserve">
+    <value>Auto-apply high-confidence matches</value>
+  </data>
+  <data name="AutoMatch.FingerprintFirst" xml:space="preserve">
+    <value>Prefer audio fingerprint</value>
+  </data>
+  <data name="AutoMatch.FingerprintUnavailable" xml:space="preserve">
+    <value>Fingerprint decoding is unavailable on this platform</value>
+  </data>
+  <data name="Status.ReviewQueue" xml:space="preserve">
+    <value>Review pending matches</value>
+  </data>
+  <data name="Dialog.MatchReview" xml:space="preserve">
+    <value>Review matches</value>
+  </data>
+  <data name="MatchReview.Summary" xml:space="preserve">
+    <value>{0} left to review</value>
+  </data>
+  <data name="MatchReview.Empty" xml:space="preserve">
+    <value>No candidates to review</value>
+  </data>
+  <data name="MatchReview.Source" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="MatchReview.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="MatchReview.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="MatchReview.ApplyAll" xml:space="preserve">
+    <value>Apply all remaining</value>
+  </data>
+  <data name="MatchReview.SkipAll" xml:space="preserve">
+    <value>Skip all remaining</value>
+  </data>
+  <data name="Status.Busy" xml:space="preserve">
+    <value>Another task is in progress. Please wait and try again.</value>
+  </data>
+  <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
+    <value>Fingerprint-first requires the AcoustID source to be enabled.</value>
+  </data>
+  <data name="Source.acoustid" xml:space="preserve">
+    <value>AcoustID</value>
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>Cleanup options</value>

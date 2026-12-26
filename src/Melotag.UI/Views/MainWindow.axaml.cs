@@ -557,20 +557,12 @@ public partial class MainWindow : Window
     private async void OnAutoMatch(object? sender, RoutedEventArgs e) => await ShowAutoMatchAsync(null);
 
     /// <summary>rows 为 null 时处理全部；多选右键时只处理选中行。</summary>
-    private async Task ShowAutoMatchAsync(IReadOnlyList<TrackRowViewModel>? rows)
+    private Task ShowAutoMatchAsync(IReadOnlyList<TrackRowViewModel>? rows) =>
+        Vm is { } vm ? TrackDialogs.ShowAutoMatchAsync(this, vm, rows ?? vm.AllTracks.ToList()) : Task.CompletedTask;
+
+    private async void OnReviewQueue(object? sender, RoutedEventArgs e)
     {
-        if (Vm is null) return;
-
-        var count = rows?.Count ?? Vm.AllTracks.Count;
-        var dialog = new AutoMatchDialog(Vm.Settings, Vm.Search.Sources, count);
-        if (await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.AutoMatch"), 860, 720) is not true ||
-            dialog.Options is not { } options)
-            return;
-
-        if (rows is null)
-            await Vm.AutoMatchAllAsync(options);
-        else
-            await Vm.AutoMatchAsync(rows, options);
+        if (Vm is { } vm) await TrackDialogs.ShowMatchReviewAsync(this, vm);
     }
 
     private async void OnBatchEdit(object? sender, RoutedEventArgs e)

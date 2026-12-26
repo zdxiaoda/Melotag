@@ -39,8 +39,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     // 批量操作守卫：重复点击直接返回，避免两次操作并发写同一批文件。
     private bool _isSaving;
-    private bool _isAutoMatching;
     private bool _isConverting;
+
+    /// <summary>批量匹配/抓封面/抓歌词进行中；状态栏的取消按钮据此显示。</summary>
+    [ObservableProperty] private bool isAutoMatching;
+
+    /// <summary>是否有批量流程占用写入门闩（自动匹配 / 抓取封面歌词 / 保存）；模态流程据此避免并发写同一批行。</summary>
+    public bool IsBusy => IsAutoMatching || _isSaving;
+
+    partial void OnIsAutoMatchingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
+
+    private readonly List<MatchResult> _reviewQueue = [];
+    private OverwriteRule _reviewRule = OverwriteRule.Replace;
 
     // 恢复 DataGrid 原生选中项期间，忽略绑定回写的临时 null，避免封面反复解码。
     private int _selectionRestoreDepth;
@@ -192,6 +202,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void CancelActiveLoad() => Cancel(_loadCts);
 
+    [RelayCommand]
     private void CancelAutoMatch() => Cancel(_autoMatchCts);
 
     private void CancelConvert() => Cancel(_convertCts);
@@ -548,7 +559,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task SaveSelectedAsync()
     {
         // 与「保存全部」「自动匹配」共用写入门闩，避免同一文件被两个流程同时写。
-        if (_isSaving || _isAutoMatching) return;
+        if (_isSaving || IsAutoMatching) return;
 
         if (SelectedTrack is null)
         {
@@ -557,6 +568,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         _isSaving = true;
+        OnPropertyChanged(nameof(IsBusy));
         try
         {
             await SaveRowsAsync([SelectedTrack]);
@@ -564,15 +576,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         finally
         {
             _isSaving = false;
+            OnPropertyChanged(nameof(IsBusy));
         }
     }
 
     public async Task SaveAllAsync()
     {
         // 重复点击/与自动匹配并发会同时写同一批文件：直接用守卫挡掉后来的请求。
-        if (_isSaving || _isAutoMatching) return;
+        if (_isSaving || IsAutoMatching) return;
 
         _isSaving = true;
+        OnPropertyChanged(nameof(IsBusy));
         try
         {
             var rows = _all.Where(r => r.Status is not (TrackStatus.Failed or TrackStatus.Skipped)).ToList();
@@ -587,6 +601,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         finally
         {
             _isSaving = false;
+            OnPropertyChanged(nameof(IsBusy));
         }
     }
 
@@ -602,7 +617,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>保存右键菜单里选中的多行（不是整个列表）。</summary>
     public async Task SaveSelectedRowsAsync(IEnumerable<TrackRowViewModel> selection)
     {
-        if (_isSaving || _isAutoMatching) return;
+        if (_isSaving || IsAutoMatching) return;
 
         var rows = selection
             .Where(r => r.Status is not (TrackStatus.Failed or TrackStatus.Skipped))
@@ -614,6 +629,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         _isSaving = true;
+        OnPropertyChanged(nameof(IsBusy));
         try
         {
             await SaveRowsAsync(rows);
@@ -621,6 +637,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         finally
         {
             _isSaving = false;
+            OnPropertyChanged(nameof(IsBusy));
         }
     }
 
@@ -735,6 +752,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _all.Remove(row);
         Tracks.Remove(row);
         row.Dispose();
+        PurgeReviewQueue([row]);
 
         if (wasSelected) SelectedTrack = null;
 
@@ -755,6 +773,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             row.Dispose();
         }
 
+        PurgeReviewQueue(list);
+
         if (SelectedTrack is not null && list.Contains(SelectedTrack))
             SelectedTrack = Tracks.FirstOrDefault();
 
@@ -762,6 +782,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         StatusText = list.Count == 1
             ? Localizer.T("Status.RemovedFromList")
             : Localizer.F("Status.RemovedMany", list.Count);
+    }
+
+    /// <summary>行被移除/销毁后，把指向这些行的待确认候选一并清出队列，避免对已销毁对象应用候选。</summary>
+    private void PurgeReviewQueue(IReadOnlyCollection<TrackRowViewModel> removed)
+    {
+        if (_reviewQueue.Count == 0) return;
+
+        var set = removed.ToHashSet();
+        if (_reviewQueue.RemoveAll(result => set.Contains(result.Row)) == 0) return;
+
+        OnPropertyChanged(nameof(HasReviewQueue));
     }
 
     [RelayCommand]
@@ -835,22 +866,46 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             _ => false,
         };
 
-    /// <summary>对全部可匹配行执行批量自动匹配。</summary>
-    public Task AutoMatchAllAsync(AutoMatchOptions? options = null) => AutoMatchAsync(_all, options);
+    /// <summary>候选是否真的携带了本次批量匹配勾选的字段或封面数据。</summary>
+    private static bool CarriesRequestedData(TagCandidate candidate, AutoMatchOptions options)
+    {
+        if (options.IncludeCover && !string.IsNullOrWhiteSpace(candidate.CoverUrl)) return true;
 
-    /// <summary>对指定行（右键多选）执行批量自动匹配。</summary>
+        foreach (var field in options.Fields)
+        {
+            var has = field switch
+            {
+                FieldKey.Title => !string.IsNullOrWhiteSpace(candidate.Title),
+                FieldKey.Artist => !string.IsNullOrWhiteSpace(candidate.Artist),
+                FieldKey.Album => !string.IsNullOrWhiteSpace(candidate.Album),
+                FieldKey.AlbumArtist => !string.IsNullOrWhiteSpace(candidate.AlbumArtist),
+                FieldKey.Year => candidate.Year is > 0,
+                FieldKey.Track => candidate.Track is > 0,
+                FieldKey.Disc => candidate.Disc is > 0,
+                FieldKey.Genre => !string.IsNullOrWhiteSpace(candidate.Genre),
+                FieldKey.Lyrics => !string.IsNullOrWhiteSpace(candidate.LyricsText),
+                _ => false,
+            };
+            if (has) return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>对指定行（工具栏全部 / 右键多选）执行批量自动匹配。</summary>
     public async Task AutoMatchAsync(IEnumerable<TrackRowViewModel> selection, AutoMatchOptions? options = null)
     {
         // 重复点击会并发写同一批文件（尤其包含封面时），直接返回。
-        if (_isAutoMatching || _isSaving) return;
+        if (IsAutoMatching || _isSaving) return;
 
         options ??= new AutoMatchOptions(
             OverwriteRule.Replace,
             Enum.GetValues<FieldKey>().ToHashSet(),
             IncludeCover: false,
-            Settings.Sources.Tags);
+            Settings.Sources.Tags,
+            Threshold: Settings.Search.AutoApplyThreshold);
 
-        _isAutoMatching = true;
+        IsAutoMatching = true;
         using var cts = new CancellationTokenSource();
         _autoMatchCts = cts;
         var token = cts.Token;
@@ -875,7 +930,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 | (options.IncludeCover ? SourceCapability.Cover : SourceCapability.None)
                 | (options.Fields.Contains(FieldKey.Lyrics) ? SourceCapability.Lyrics : SourceCapability.None);
 
-            var hit = 0;
+            // 新一轮匹配取代上一轮尚未确认的队列，避免同一行出现两条待确认候选。
+            ClearReviewQueue();
+            _reviewRule = options.Rule;
+
+            var applied = 0;
+            var queued = 0;
             var miss = 0;
             var failed = 0;
             var canceled = false;
@@ -891,7 +951,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 var row = rows[index];
                 StatusText = Localizer.F("Status.AutoMatching", index + 1, rows.Count, row.FileName);
 
-                var query = QueryOf(row);
+                // 指纹优先时查询只带文件句柄与时长：文件名里的杂质会把文本源带偏。
+                var query = options.FingerprintFirst
+                    ? new TagQuery { File = row.Source, Duration = row.Info?.Duration }
+                    : QueryOf(row);
 
                 try
                 {
@@ -905,7 +968,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                         break;
                     }
 
-                    var best = results.FirstOrDefault();
+                    // 取全部候选里置信度最高的；同分时保持源顺序（OrderByDescending 是稳定排序）。
+                    // 只考虑确实带有用户勾选字段/封面的候选，避免选中只有标题相似的「空」候选计为已应用。
+                    var best = results
+                        .Where(candidate => CarriesRequestedData(candidate, options))
+                        .OrderByDescending(candidate => candidate.EffectiveScore)
+                        .FirstOrDefault();
                     if (best is null)
                     {
                         // 搜索正常但没有候选：不算错误。
@@ -913,10 +981,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                         continue;
                     }
 
-                    await ApplyCandidateAsync(
-                        row, best, overwrite, options.IncludeCover,
-                        resort: false, spoolCoverToDisk: true, cancellationToken: token);
-                    hit++;
+                    var score = best.EffectiveScore;
+                    if (options.AutoApply && score >= options.Threshold)
+                    {
+                        await ApplyCandidateAsync(
+                            row, best, overwrite, options.IncludeCover,
+                            resort: false, spoolCoverToDisk: true, cancellationToken: token);
+                        applied++;
+                    }
+                    else
+                    {
+                        _reviewQueue.Add(new MatchResult(row, best, score, overwrite, options.IncludeCover));
+                        queued++;
+                    }
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
@@ -933,6 +1010,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
 
             ReapplyView();
+            OnPropertyChanged(nameof(HasReviewQueue));
 
             if (canceled)
             {
@@ -940,9 +1018,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            StatusText = Localizer.F("Status.AutoMatchDone", hit, miss);
-            if (failed > 0)
-                StatusText = $"{StatusText} · {Localizer.T("TrackStatus.Failed")} {failed}";
+            StatusText = Localizer.F("Status.AutoMatchSummary", applied, queued, failed);
+            if (miss > 0)
+                StatusText = $"{StatusText} · {Localizer.F("Status.AutoMatchNoCandidate", miss)}";
 
             // 源级失败（超时、网络、缺 GStreamer 解码插件等）按国内/国际源分组展示。
             var sourceStatus = SourceStatusUi.Describe(_search, capability, options.SourceOrder, alwaysShow: false);
@@ -953,8 +1031,29 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
-            _isAutoMatching = false;
+            IsAutoMatching = false;
         }
+    }
+
+    /// <summary>低置信度候选的确认队列；仅内存态，窗口关闭即丢弃（退出确认已有保护）。</summary>
+    public IReadOnlyList<MatchResult> ReviewQueue => _reviewQueue;
+
+    public bool HasReviewQueue => _reviewQueue.Count > 0;
+
+    /// <summary>入队时批量匹配用的覆盖规则；确认队列默认沿用，行内可改。</summary>
+    public OverwriteRule ReviewRule => _reviewRule;
+
+    public void RemoveFromReviewQueue(MatchResult result)
+    {
+        if (!_reviewQueue.Remove(result)) return;
+        OnPropertyChanged(nameof(HasReviewQueue));
+    }
+
+    public void ClearReviewQueue()
+    {
+        if (_reviewQueue.Count == 0) return;
+        _reviewQueue.Clear();
+        OnPropertyChanged(nameof(HasReviewQueue));
     }
 
     /// <summary>把已有封面导出到音频同目录，命名为 "文件名-cover.jpg/png"。</summary>
@@ -1228,7 +1327,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Title = row.Title,
         Artist = row.Artist,
         Album = row.Album,
-        FileName = row.FileName,
+        // 文件名回退评分时不带扩展名："晴天.mp3" 与候选 "晴天" 应视为完全一致。
+        FileName = Path.GetFileNameWithoutExtension(row.FileName),
         Duration = row.Info?.Duration,
         File = row.Source,
     };
@@ -1349,12 +1449,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>为指定行在线搜索封面并写入待保存封面。返回成功的行数。</summary>
     public async Task<int> FetchCoversAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
     {
-        if (_isAutoMatching || _isSaving) return 0;
+        if (IsAutoMatching || _isSaving) return 0;
 
         var list = EditableRows(rows);
         if (list.Count == 0) return 0;
 
-        _isAutoMatching = true;
+        IsAutoMatching = true;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _autoMatchCts = cts;
         var token = cts.Token;
@@ -1415,19 +1515,19 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
-            _isAutoMatching = false;
+            IsAutoMatching = false;
         }
     }
 
     /// <summary>为缺歌词的行在线搜索歌词；已有歌词的行不动。返回成功的行数。</summary>
     public async Task<int> FetchLyricsAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
     {
-        if (_isAutoMatching || _isSaving) return 0;
+        if (IsAutoMatching || _isSaving) return 0;
 
         var list = EditableRows(rows);
         if (list.Count == 0) return 0;
 
-        _isAutoMatching = true;
+        IsAutoMatching = true;
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _autoMatchCts = cts;
         var token = cts.Token;
@@ -1470,7 +1570,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
-            _isAutoMatching = false;
+            IsAutoMatching = false;
         }
     }
 

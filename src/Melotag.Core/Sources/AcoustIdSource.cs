@@ -295,7 +295,9 @@ public sealed class AcoustIdSource : TagSourceBase
                     Year: year,
                     CoverUrl: coverUrl,
                     ReleaseId: id,
-                    Detail: $"{(int)Math.Round(score * 100)}%"));
+                    Detail: $"{(int)Math.Round(score * 100)}%",
+                    // AcoustID 的 result.score 是 0..1 的真实匹配分，供批量匹配做阈值决策。
+                    Score: Math.Clamp(score, 0, 1)));
             }
 
             if (candidates.Count >= limit) break;
