@@ -50,6 +50,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private string? _savedGenre;
     private string? _savedComposer;
     private string? _savedComment;
+    private string? _savedLyricist;
     private string? _savedLyrics;
 
     public TrackRowViewModel(
@@ -157,6 +158,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     public string DiscLabel => FieldLabel("Field.Disc", ParseUInt(DiscText) != _savedDisc);
     public string GenreLabel => FieldLabel("Field.Genre", !SameText(Genre, _savedGenre));
     public string ComposerLabel => FieldLabel("Field.Composer", !SameText(Composer, _savedComposer));
+    public string LyricistLabel => FieldLabel("Field.Lyricist", !SameText(Lyricist, _savedLyricist));
     public string CommentLabel => FieldLabel("Field.Comment", !SameText(Comment, _savedComment));
     public string LyricsLabel => FieldLabel("Field.Lyrics", !SameText(Lyrics, _savedLyrics));
 
@@ -214,6 +216,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         _savedGenre = TrackTags.Normalize(item.Tags.Genre);
         _savedComposer = TrackTags.Normalize(item.Tags.Composer);
         _savedComment = TrackTags.Normalize(item.Tags.Comment);
+        _savedLyricist = TrackTags.Normalize(item.Tags.Lyricist);
         _savedLyrics = TrackTags.Normalize(item.Tags.Lyrics);
 
         Title = item.Tags.Title;
@@ -729,7 +732,11 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ComposerLabel));
     }
 
-    partial void OnLyricistChanged(string? value) => MarkModified();
+    partial void OnLyricistChanged(string? value)
+    {
+        MarkModified();
+        OnPropertyChanged(nameof(LyricistLabel));
+    }
 
     partial void OnLyricsChanged(string? value)
     {
@@ -748,6 +755,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DiscLabel));
         OnPropertyChanged(nameof(GenreLabel));
         OnPropertyChanged(nameof(ComposerLabel));
+        OnPropertyChanged(nameof(LyricistLabel));
         OnPropertyChanged(nameof(CommentLabel));
         OnPropertyChanged(nameof(LyricsLabel));
     }

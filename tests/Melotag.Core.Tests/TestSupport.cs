@@ -60,6 +60,9 @@ public static class Ffmpeg
         {
             ".mp3" => "libmp3lame",
             ".flac" => "flac",
+            ".ogg" => "libvorbis",
+            ".wav" => "pcm_s16le",
+            ".aiff" => "pcm_s16be",
             _ => null,
         };
         if (codec is null) return false;

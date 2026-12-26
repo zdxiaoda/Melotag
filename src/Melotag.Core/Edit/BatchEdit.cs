@@ -31,7 +31,7 @@ public sealed record BatchEditOperation(
 public static class BatchEdit
 {
     /// <summary>
-    /// 可批量编辑的字段。Lyricist 既不读也不写，歌词是多行文本，都不参与批量编辑。
+    /// 可批量编辑的字段。作词（Lyricist）与歌词（多行文本）不参与批量编辑。
     /// </summary>
     public static IReadOnlyList<FieldKey> EditableFields { get; } =
     [

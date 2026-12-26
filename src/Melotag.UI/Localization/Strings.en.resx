@@ -262,6 +262,9 @@
   <data name="Field.Composer" xml:space="preserve">
     <value>Composer</value>
   </data>
+  <data name="Field.Lyricist" xml:space="preserve">
+    <value>Lyricist</value>
+  </data>
   <data name="Field.Lyrics" xml:space="preserve">
     <value>Lyrics</value>
   </data>

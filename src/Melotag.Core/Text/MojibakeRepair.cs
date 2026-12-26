@@ -36,7 +36,7 @@ public static class MojibakeRepair
     private static readonly Dictionary<int, Encoding> Encodings = [];
     private static readonly Dictionary<int, string> EncodingNames = [];
 
-    /// <summary>扫描参与修复的文本字段（数值字段与未读写的 Lyricist 不参与）。</summary>
+    /// <summary>扫描参与修复的文本字段（数值字段与作词字段不参与）。</summary>
     private static readonly FieldKey[] TextFields =
     [
         FieldKey.Title, FieldKey.Artist, FieldKey.Album, FieldKey.AlbumArtist,

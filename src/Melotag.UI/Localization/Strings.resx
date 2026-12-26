@@ -262,6 +262,9 @@
   <data name="Field.Composer" xml:space="preserve">
     <value>作曲</value>
   </data>
+  <data name="Field.Lyricist" xml:space="preserve">
+    <value>作词</value>
+  </data>
   <data name="Field.Lyrics" xml:space="preserve">
     <value>歌词</value>
   </data>

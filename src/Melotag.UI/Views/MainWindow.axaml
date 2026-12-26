@@ -330,6 +330,11 @@
             </StackPanel>
 
             <StackPanel Classes="field">
+              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricistLabel}" />
+              <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
+            </StackPanel>
+
+            <StackPanel Classes="field">
               <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.CommentLabel}" />
               <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
             </StackPanel>

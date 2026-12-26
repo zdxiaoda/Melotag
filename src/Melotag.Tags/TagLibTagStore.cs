@@ -38,8 +38,7 @@ public sealed class TagLibTagStore : ITagStore
             Genre = TrackTags.Normalize(tag.FirstGenre),
             Comment = TrackTags.Normalize(tag.Comment),
             Composer = TrackTags.Normalize(tag.FirstComposer),
-            // TagLib# 2.3 未暴露 Lyricist（ID3v2 TEXT / Vorbis LYRICIST 需后续按容器单独实现）
-            Lyricist = null,
+            Lyricist = TrackTags.Normalize(ReadLyricist(tl)),
             Lyrics = TrackTags.Normalize(tag.Lyrics),
         };
 
@@ -159,7 +158,7 @@ public sealed class TagLibTagStore : ITagStore
         if (options.WriteLyricsToTag)
             tag.Lyrics = tags.Lyrics ?? string.Empty;
 
-        // Lyricist：TagLib# 2.3 未暴露该字段，按容器单独实现前不写（不假装支持）
+        WriteLyricist(tl, file.Extension, tags.Lyricist);
 
         if (options.ReplacePictures)
         {
@@ -189,6 +188,144 @@ public sealed class TagLibTagStore : ITagStore
         if (existing.Length == 0 && next.Length == 0) return;
 
         apply(next);
+    }
+
+    // TagLib# 2.3 没有暴露 Lyricist，按容器直接读写对应帧 / 字段。
+    private const string Id3v2LyricistFrame = "TEXT";
+    private const string XiphLyricistField = "LYRICIST";
+    private const string ApeLyricistItem = "Lyricist";
+
+    private static readonly TL.TagTypes[] LyricistContainers =
+        [TL.TagTypes.Id3v2, TL.TagTypes.Xiph, TL.TagTypes.Ape];
+
+    private static string? ReadLyricist(TL.File file)
+    {
+        if (file.GetTag(TL.TagTypes.Id3v2) is TL.Id3v2.Tag id3v2 &&
+            ReadId3v2Lyricist(id3v2) is { } fromId3v2) return fromId3v2;
+
+        if (file.GetTag(TL.TagTypes.Xiph) is TL.Ogg.XiphComment xiph &&
+            ReadXiphLyricist(xiph) is { } fromXiph) return fromXiph;
+
+        if (file.GetTag(TL.TagTypes.Ape) is TL.Ape.Tag ape &&
+            ReadApeLyricist(ape) is { } fromApe) return fromApe;
+
+        return null;
+    }
+
+    private static string? ReadId3v2Lyricist(TL.Id3v2.Tag tag) =>
+        tag.GetFrames(new TL.ByteVector(Id3v2LyricistFrame))
+            .OfType<TL.Id3v2.TextInformationFrame>()
+            .SelectMany(frame => frame.Text ?? [])
+            .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim();
+
+    private static string? ReadXiphLyricist(TL.Ogg.XiphComment tag) =>
+        tag.GetField(XiphLyricistField)?
+            .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim();
+
+    private static string? ReadApeLyricist(TL.Ape.Tag tag) =>
+        tag.GetItem(ApeLyricistItem)?
+            .ToStringArray()?
+            .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))?.Trim();
+
+    /// <summary>
+    /// 写入作词：已存在的容器全部同步（与 <c>tl.Tag</c> 写其他字段的方式一致），
+    /// 没有任何容器时才按扩展名建主容器——避免给 FLAC 塞 ID3v2、给 MP3 塞 APE。
+    /// 清空（null）会移除帧 / 字段，让「清空作词」能真正写穿。
+    /// </summary>
+    private static void WriteLyricist(TL.File file, string extension, string? value)
+    {
+        var next = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        var primary = PrimaryLyricistContainer(extension);
+        var seen = new List<TL.Tag>();
+
+        void Apply(TL.Tag? tag)
+        {
+            if (tag is null) return;
+            var type = ContainerTypeOf(tag);
+            if (type is null || seen.Any(existing => ContainerTypeOf(existing) == type)) return;
+            seen.Add(tag);
+
+            switch (tag)
+            {
+                case TL.Id3v2.Tag id3v2: WriteId3v2Lyricist(id3v2, next); break;
+                case TL.Ogg.XiphComment xiph: WriteXiphLyricist(xiph, next); break;
+                case TL.Ape.Tag ape: WriteApeLyricist(ape, next); break;
+            }
+        }
+
+        // 先处理 File.Tag 本身：Aiff 等容器的 Tag 就是 ID3v2，必须直接改它才会被 Save 持久化；
+        // 对其调用 GetTag(type, create:true) 可能拿到未挂入保存流程的新实例，帧会丢失。
+        Apply(file.Tag);
+
+        foreach (var type in LyricistContainers)
+        {
+            if (seen.Any(existing => ContainerTypeOf(existing) == type)) continue;
+
+            var tag = file.GetTag(type);
+            if (tag is null && next is not null && type == primary)
+            {
+                tag = file.Tag is { } own && ContainerTypeOf(own) == type
+                    ? own
+                    : file.GetTag(type, create: true);
+            }
+
+            Apply(tag);
+        }
+    }
+
+    private static TL.TagTypes? ContainerTypeOf(TL.Tag tag) => tag switch
+    {
+        TL.Id3v2.Tag => TL.TagTypes.Id3v2,
+        TL.Ogg.XiphComment => TL.TagTypes.Xiph,
+        TL.Ape.Tag => TL.TagTypes.Ape,
+        _ => null,
+    };
+
+    /// <summary>
+    /// MP4（©wrt）与 WMA（WM/Writer）的作词语义存疑，不在支持范围；
+    /// AIFF 在 TagLib# 中强制为 ID3v2.2（帧 ID 只有 3 字符，没有 TEXT 帧），也无法写入作词。
+    /// </summary>
+    private static TL.TagTypes? PrimaryLyricistContainer(string extension) => extension.ToLowerInvariant() switch
+    {
+        ".mp3" or ".wav" or ".dsf" => TL.TagTypes.Id3v2,
+        ".flac" or ".ogg" or ".opus" => TL.TagTypes.Xiph,
+        ".ape" or ".wv" or ".mpc" => TL.TagTypes.Ape,
+        _ => null,
+    };
+
+    // 三个容器都遵循同样的差分写入：首值相同时不动磁盘上的多值数组。
+
+    private static void WriteId3v2Lyricist(TL.Id3v2.Tag tag, string? value)
+    {
+        if (string.Equals(ReadId3v2Lyricist(tag), value, StringComparison.Ordinal)) return;
+
+        tag.RemoveFrames(new TL.ByteVector(Id3v2LyricistFrame));
+        if (value is null) return;
+
+        // ID3v2.3 只认 ISO-8859-1 / UTF-16，UTF-8 要到 2.4 才允许。
+        // 看标签自身的版本而不是全局 DefaultVersion：只有 .mp3 走 WriteId3v2 的版本锁，
+        // .wav/.aif/.dsf 等容器不设置全局状态，读全局会拿到与该标签无关的版本。
+        var encoding = tag.Version >= 4 ? TL.StringType.UTF8 : TL.StringType.UTF16;
+        tag.AddFrame(new TL.Id3v2.TextInformationFrame(new TL.ByteVector(Id3v2LyricistFrame), encoding)
+        {
+            Text = [value],
+        });
+    }
+
+    private static void WriteXiphLyricist(TL.Ogg.XiphComment tag, string? value)
+    {
+        if (string.Equals(ReadXiphLyricist(tag), value, StringComparison.Ordinal)) return;
+
+        if (value is null) tag.RemoveField(XiphLyricistField);
+        else tag.SetField(XiphLyricistField, [value]);
+    }
+
+    private static void WriteApeLyricist(TL.Ape.Tag tag, string? value)
+    {
+        if (string.Equals(ReadApeLyricist(tag), value, StringComparison.Ordinal)) return;
+
+        if (value is null) tag.RemoveItem(ApeLyricistItem);
+        else tag.SetItem(new TL.Ape.Item(ApeLyricistItem, value));
     }
 
     private static string? FormatName(string extension)

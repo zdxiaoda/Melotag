@@ -298,6 +298,10 @@
             <TextBox Text="{Binding SelectedTrack.Composer, Mode=TwoWay}" />
           </StackPanel>
           <StackPanel Spacing="4">
+            <TextBlock Classes="label" Text="{Binding SelectedTrack.LyricistLabel}" />
+            <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
+          </StackPanel>
+          <StackPanel Spacing="4">
             <TextBlock Classes="label" Text="{Binding SelectedTrack.CommentLabel}" />
             <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
           </StackPanel>
