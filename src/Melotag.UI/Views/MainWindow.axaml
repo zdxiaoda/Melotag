@@ -343,6 +343,7 @@
               <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricsLabel}" />
               <TextBox Text="{Binding SelectedTrack.Lyrics, Mode=TwoWay}"
                        AcceptsReturn="True" TextWrapping="Wrap"
+                       FontFamily="{DynamicResource MonoFontFamily}"
                        Height="150" VerticalContentAlignment="Top" />
             </StackPanel>
 

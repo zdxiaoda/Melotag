@@ -173,6 +173,7 @@
                       <CheckBox x:Name="BlankBox" Content="{loc:Tr Key=Settings.DeleteBlankLines}" Margin="0,0,20,8" />
                       <CheckBox x:Name="HeadBox" Content="{loc:Tr Key=Settings.DeleteHeadTags}" Margin="0,0,20,8" />
                       <CheckBox x:Name="InstrumentBox" Content="{loc:Tr Key=Settings.SkipInstrumental}" Margin="0,0,20,8" />
+                      <CheckBox x:Name="NormalizeBox" Content="{loc:Tr Key=Settings.NormalizeTimeTagsOnOpen}" Margin="0,0,20,8" />
                     </WrapPanel>
                   </StackPanel>
                 </Border>

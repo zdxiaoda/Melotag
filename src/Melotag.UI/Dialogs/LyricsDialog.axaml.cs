@@ -39,6 +39,8 @@ public partial class LyricsDialog : ModalView
         HookNarrowMode();
 
         Editor.Text = row.Lyrics ?? "";
+        if (settings.Lyrics.NormalizeTimeTagsOnOpen) NormalizeTimeTags();
+
         EncodingCombo.ItemsSource = TextFile.EncodingChoices;
         EncodingCombo.SelectedItem = settings.Lyrics.Encoding;
 
@@ -134,6 +136,12 @@ public partial class LyricsDialog : ModalView
         Editor.TextWrapping = WrapBox.IsChecked == true ? TextWrapping.Wrap : TextWrapping.NoWrap;
     }
 
+    private void OnOptionsToggled(object? sender, RoutedEventArgs e)
+    {
+        if (OptionsPanel is null) return;
+        OptionsPanel.IsVisible = OptionsToggle.IsChecked == true;
+    }
+
     private void OnJumpLine(object? sender, RoutedEventArgs e)
     {
         var text = Editor.Text ?? "";
@@ -174,6 +182,22 @@ public partial class LyricsDialog : ModalView
         Message.Text = Localizer.T("Lyrics.Applied");
     }
 
+    private void OnNormalizeTimeTags(object? sender, RoutedEventArgs e) =>
+        Message.Text = NormalizeTimeTags()
+            ? Localizer.T("Lyrics.Normalized")
+            : Localizer.T("Lyrics.NothingToNormalize");
+
+    /// <summary>把时间戳统一成固定宽度，文本没变时返回 false。</summary>
+    private bool NormalizeTimeTags()
+    {
+        var text = Editor.Text ?? "";
+        var normalized = LrcDocument.NormalizeTimeTagWidths(text);
+        if (normalized == text) return false;
+
+        Editor.Text = normalized;
+        return true;
+    }
+
     private async void OnImport(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage) return;
@@ -190,6 +214,7 @@ public partial class LyricsDialog : ModalView
         await using var stream = await files[0].OpenReadAsync();
         var text = TextFile.ReadAllText(stream, out var encoding);
         Editor.Text = text;
+        if (_settings?.Lyrics.NormalizeTimeTagsOnOpen == true) NormalizeTimeTags();
         Message.Text = Localizer.F("Lyrics.Imported", encoding);
     }
 

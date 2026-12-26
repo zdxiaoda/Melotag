@@ -75,6 +75,7 @@ public partial class SettingsDialog : ModalView
         BlankBox.IsChecked = settings.Lyrics.DeleteBlankLines;
         HeadBox.IsChecked = settings.Lyrics.DeleteHeadTags;
         InstrumentBox.IsChecked = settings.Lyrics.DontDownloadLyricWithInstrumentInTitle;
+        NormalizeBox.IsChecked = settings.Lyrics.NormalizeTimeTagsOnOpen;
         EncodingBox.ItemsSource = TextFile.EncodingChoices;
         EncodingBox.SelectedItem = settings.Lyrics.Encoding;
         SaveDirBox.Text = settings.Lyrics.SaveDirectory;
@@ -204,6 +205,7 @@ public partial class SettingsDialog : ModalView
         _settings.Lyrics.DeleteBlankLines = BlankBox.IsChecked == true;
         _settings.Lyrics.DeleteHeadTags = HeadBox.IsChecked == true;
         _settings.Lyrics.DontDownloadLyricWithInstrumentInTitle = InstrumentBox.IsChecked == true;
+        _settings.Lyrics.NormalizeTimeTagsOnOpen = NormalizeBox.IsChecked == true;
         _settings.Lyrics.Encoding = EncodingBox.SelectedItem as string ?? "utf-8";
         _settings.Lyrics.SaveDirectory = SaveDirBox.Text?.Trim() ?? "";
         _settings.Lyrics.FileNameFormat = LrcNameBox.Text?.Trim() ?? "";

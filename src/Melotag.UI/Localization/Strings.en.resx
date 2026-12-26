@@ -601,6 +601,15 @@
   <data name="Lyrics.ApplyOps" xml:space="preserve">
     <value>Apply changes</value>
   </data>
+  <data name="Lyrics.NormalizeTimeTags" xml:space="preserve">
+    <value>Align timestamps</value>
+  </data>
+  <data name="Lyrics.Normalized" xml:space="preserve">
+    <value>Timestamps aligned</value>
+  </data>
+  <data name="Lyrics.NothingToNormalize" xml:space="preserve">
+    <value>No timestamps to align</value>
+  </data>
   <data name="Lyrics.ImportLrc" xml:space="preserve">
     <value>Import .lrc</value>
   </data>
@@ -855,6 +864,9 @@
   </data>
   <data name="Settings.SkipInstrumental" xml:space="preserve">
     <value>Skip instrumental tracks</value>
+  </data>
+  <data name="Settings.NormalizeTimeTagsOnOpen" xml:space="preserve">
+    <value>Align timestamps when opening lyrics</value>
   </data>
   <data name="Settings.DefaultEncoding" xml:space="preserve">
     <value>Default encoding</value>
@@ -1365,5 +1377,8 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>; </value>
+  </data>
+  <data name="Lyrics.Options" xml:space="preserve">
+    <value>Cleanup options</value>
   </data>
 </root>

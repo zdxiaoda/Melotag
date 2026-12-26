@@ -44,6 +44,10 @@ public sealed class LyricsSettings
     public bool DeleteHeadTags { get; set; } = true;
     public bool DownloadTranslation { get; set; }
     public bool DontDownloadLyricWithInstrumentInTitle { get; set; } = true;
+
+    /// <summary>打开歌词编辑器与导入 .lrc 时把时间戳统一成 [mm:ss.cc]，等宽字体下时间列才对得齐。</summary>
+    public bool NormalizeTimeTagsOnOpen { get; set; } = true;
+
     public string SaveDirectory { get; set; } = "";
     public string FileNameFormat { get; set; } = "{title}";
     public string Encoding { get; set; } = "utf-8";

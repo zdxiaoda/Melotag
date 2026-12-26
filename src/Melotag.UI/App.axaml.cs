@@ -104,6 +104,9 @@ public partial class App : Application
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     /// <summary>界面字体随语言切换：中日英各自用当前平台上显示效果最好的系统字体。</summary>
-    private void ApplyUiFont() =>
+    private void ApplyUiFont()
+    {
         Resources["UiFontFamily"] = Platform.PlatformFonts.For(Localizer.Instance.CurrentLanguage);
+        Resources["MonoFontFamily"] = Platform.PlatformFonts.Mono();
+    }
 }

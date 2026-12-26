@@ -601,6 +601,15 @@
   <data name="Lyrics.ApplyOps" xml:space="preserve">
     <value>应用处理</value>
   </data>
+  <data name="Lyrics.NormalizeTimeTags" xml:space="preserve">
+    <value>对齐时间戳</value>
+  </data>
+  <data name="Lyrics.Normalized" xml:space="preserve">
+    <value>已对齐时间戳</value>
+  </data>
+  <data name="Lyrics.NothingToNormalize" xml:space="preserve">
+    <value>没有可对齐的时间戳</value>
+  </data>
   <data name="Lyrics.ImportLrc" xml:space="preserve">
     <value>导入 .lrc 歌词</value>
   </data>
@@ -855,6 +864,9 @@
   </data>
   <data name="Settings.SkipInstrumental" xml:space="preserve">
     <value>跳过伴奏和纯音乐</value>
+  </data>
+  <data name="Settings.NormalizeTimeTagsOnOpen" xml:space="preserve">
+    <value>打开歌词时对齐时间戳</value>
   </data>
   <data name="Settings.DefaultEncoding" xml:space="preserve">
     <value>默认编码</value>
@@ -1365,5 +1377,8 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
+  </data>
+  <data name="Lyrics.Options" xml:space="preserve">
+    <value>整理选项</value>
   </data>
 </root>

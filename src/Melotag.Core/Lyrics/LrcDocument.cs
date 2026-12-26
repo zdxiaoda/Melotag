@@ -14,7 +14,10 @@ public sealed class LrcLine
 /// <summary>LRC 解析与处理：重排/移除/偏移时间标签、去空行、去头部标签、合并译文。</summary>
 public sealed class LrcDocument
 {
-    private static readonly Regex TimeToken = new(@"\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]", RegexOptions.Compiled);
+    /// <summary>时间戳的匹配模式；歌词编辑器的着色层共用同一份，避免两边各写一份而出现「解析得出但高亮不出」的缝隙。</summary>
+    public const string TimeTokenPattern = @"\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]";
+
+    private static readonly Regex TimeToken = new(TimeTokenPattern, RegexOptions.Compiled);
     private static readonly Regex HeadTag = new(@"^\[[A-Za-z][A-Za-z0-9_-]*:[^\]]*\]$", RegexOptions.Compiled);
 
     /// <summary>[offset:±毫秒] 头部标签，用于整体平移时间轴。</summary>
@@ -134,6 +137,15 @@ public sealed class LrcDocument
     {
         foreach (var line in Lines) line.Times.Clear();
     }
+
+    /// <summary>
+    /// 把文本里的时间戳全部重写成 <c>[mm:ss.cc]</c> 固定宽度，配合等宽字体即实现时间列对齐。
+    /// 与 <see cref="Parse"/>/<see cref="ToLrcText"/> 往返不同：不应用 [offset:] 头、
+    /// 不拆多时间戳行、不排序、不改动时间戳以外的任何字符（含正文与空白）。
+    /// 时间精度与 <see cref="ToLrcText"/> 一致：三位小数的毫秒会被截到百分之一秒。
+    /// </summary>
+    public static string NormalizeTimeTagWidths(string text) =>
+        TimeToken.Replace(text, match => FormatTime(ToTimeSpan(match)));
 
     /// <summary>
     /// 整体平移时间轴。若平移会让最早的一行低于 0，则统一按最早时间截断（等价于把最早一行挪到 0），

@@ -601,6 +601,15 @@
   <data name="Lyrics.ApplyOps" xml:space="preserve">
     <value>適用</value>
   </data>
+  <data name="Lyrics.NormalizeTimeTags" xml:space="preserve">
+    <value>タイムスタンプを揃える</value>
+  </data>
+  <data name="Lyrics.Normalized" xml:space="preserve">
+    <value>タイムスタンプを揃えました</value>
+  </data>
+  <data name="Lyrics.NothingToNormalize" xml:space="preserve">
+    <value>揃えるタイムスタンプがありません</value>
+  </data>
   <data name="Lyrics.ImportLrc" xml:space="preserve">
     <value>.lrc をインポート</value>
   </data>
@@ -855,6 +864,9 @@
   </data>
   <data name="Settings.SkipInstrumental" xml:space="preserve">
     <value>インスト曲をスキップ</value>
+  </data>
+  <data name="Settings.NormalizeTimeTagsOnOpen" xml:space="preserve">
+    <value>歌詞を開いたときにタイムスタンプを揃える</value>
   </data>
   <data name="Settings.DefaultEncoding" xml:space="preserve">
     <value>既定のエンコード</value>
@@ -1365,5 +1377,8 @@
   </data>
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
+  </data>
+  <data name="Lyrics.Options" xml:space="preserve">
+    <value>整理オプション</value>
   </data>
 </root>

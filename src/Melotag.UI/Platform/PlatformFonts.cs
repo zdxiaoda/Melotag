@@ -30,8 +30,21 @@ public static class PlatformFonts
     private const string AndroidLatin = "Roboto";
     private const string LinuxLatin = "Noto Sans, DejaVu Sans";
 
+    private const string WindowsMono = "Consolas, Cascadia Mono, monospace";
+    private const string AndroidMono = "Droid Sans Mono, Noto Sans Mono, monospace";
+    private const string LinuxMono = "DejaVu Sans Mono, Noto Sans Mono, WenQuanYi Mono, monospace";
+
     /// <summary>language 取 Localizer 的语言代码（zh-Hans / zh-Hant / ja / en）。</summary>
     public static FontFamily For(string language) => new(Names(language));
+
+    /// <summary>
+    /// 等宽字体，歌词编辑器的时间列对齐依赖它；不随语言切换。
+    /// 家族名里带 CJK 等宽备选，找不到时由 Avalonia 继续回落到平台默认等宽字体。
+    /// </summary>
+    public static FontFamily Mono() => new(
+        OperatingSystem.IsWindows() ? WindowsMono :
+        OperatingSystem.IsAndroid() ? AndroidMono :
+        LinuxMono);
 
     private static string Names(string language)
     {

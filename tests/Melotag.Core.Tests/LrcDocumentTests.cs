@@ -185,4 +185,46 @@ public class LrcDocumentTests
         Assert.Equal("hello\n你好", original.Lines[0].Text);
         Assert.Equal("world", original.Lines[1].Text);
     }
+
+    /// <summary>对齐只统一时间戳宽度：不拆多时间戳行、不排序、不动正文与头部标签。</summary>
+    [Fact]
+    public void NormalizeTimeTagWidths_PadsWithoutTouchingStructure()
+    {
+        const string text = "[0:1.5]a\n[00:02][00:01.00]b\n[ti:Title]\n[01:02.345]c";
+
+        var normalized = LrcDocument.NormalizeTimeTagWidths(text);
+
+        Assert.Equal("[00:01.50]a\n[00:02.00][00:01.00]b\n[ti:Title]\n[01:02.34]c", normalized);
+    }
+
+    /// <summary>正文里的方括号内容不是时间戳，不能被改写。</summary>
+    [Fact]
+    public void NormalizeTimeTagWidths_LeavesNonTimestampTextAlone()
+    {
+        const string text = "[00:01.00]他说 [00:02] 的时候 [abc:def]";
+
+        Assert.Equal("[00:01.00]他说 [00:02.00] 的时候 [abc:def]", LrcDocument.NormalizeTimeTagWidths(text));
+    }
+
+    [Fact]
+    public void NormalizeTimeTagWidths_KeepsLineEndings()
+    {
+        const string text = "[0:01.0]a\r\n[0:02]b";
+
+        Assert.Equal("[00:01.00]a\r\n[00:02.00]b", LrcDocument.NormalizeTimeTagWidths(text));
+    }
+
+    /// <summary>对齐后的文本重新解析，时间值与对齐前一致。</summary>
+    [Fact]
+    public void NormalizeTimeTagWidths_PreservesTimelineValues()
+    {
+        const string text = "[0:1.5]a\n[00:12.34]b";
+
+        var before = LrcDocument.Parse(text);
+        var after = LrcDocument.Parse(LrcDocument.NormalizeTimeTagWidths(text));
+
+        Assert.Equal(
+            before.Lines.SelectMany(l => l.Times),
+            after.Lines.SelectMany(l => l.Times));
+    }
 }
