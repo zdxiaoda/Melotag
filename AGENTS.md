@@ -29,7 +29,7 @@ Remotion 宣传片项目）。`release.yml` 发布时会把它 checkout 到主�
 
 ```bash
 dotnet build Melotag.slnx
-dotnet test  Melotag.slnx
+dotnet test  --solution Melotag.slnx
 dotnet build Melotag.slnx -c Release
 
 dotnet run --project src/Melotag.Desktop -- "D:\music"
@@ -39,6 +39,9 @@ dotnet run --project tools/Melotag.Branding -- emit .
 # MSIX 图标生成需要先 checkout melotag-release 到 packaging/（见"项目结构"）：
 dotnet run --project tools/Melotag.Branding -- msix packaging/windows/msix/Assets
 ```
+
+测试使用 xUnit v3 与 Microsoft.Testing.Platform（见根目录 `global.json`），
+`dotnet test` 需通过 `--solution` 或 `--project` 指定目标。
 
 国内网络还原 NuGet 时使用镜像（不要把镜像配置提交成 `NuGet.Config`）：
 

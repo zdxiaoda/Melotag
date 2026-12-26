@@ -30,8 +30,9 @@ public sealed class CoreLocalizerTests
         var previous = CultureInfo.CurrentUICulture;
         try
         {
+            // OpenCC 0.1.12 的 tw2 词典按台湾日常用词转换：模板 → 範本（旧版直译为「樣板」）
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-Hant");
-            Assert.Equal("樣板不能為空", CoreLocalizer.T("Rename.Pattern.Empty"));
+            Assert.Equal("範本不能為空", CoreLocalizer.T("Rename.Pattern.Empty"));
         }
         finally
         {

@@ -30,7 +30,7 @@ public class FileSystemPlatformHostTests : IDisposable
 
         Assert.NotNull(exported);
         Assert.Equal(Path.Combine(_dir, "song-cover.jpg"), exported);
-        Assert.Equal(data, await File.ReadAllBytesAsync(exported!));
+        Assert.Equal(data, await File.ReadAllBytesAsync(exported!, TestContext.Current.CancellationToken));
     }
 
     /// <summary>
@@ -43,14 +43,14 @@ public class FileSystemPlatformHostTests : IDisposable
         var audio = CreateAudio("song.mp3");
         var existing = Path.Combine(_dir, "song-cover.jpg");
         byte[] existingData = [0x01, 0x02];
-        await File.WriteAllBytesAsync(existing, existingData);
+        await File.WriteAllBytesAsync(existing, existingData, TestContext.Current.CancellationToken);
 
         byte[] data = [0xFF, 0xD8, 0xFF, 0xD9];
         var exported = await _host.ExportCoverAsync(new PhysicalFileHandle(audio), data, ".jpg");
 
         Assert.Equal(Path.Combine(_dir, "song-cover (2).jpg"), exported);
-        Assert.Equal(data, await File.ReadAllBytesAsync(exported!));
-        Assert.Equal(existingData, await File.ReadAllBytesAsync(existing));
+        Assert.Equal(data, await File.ReadAllBytesAsync(exported!, TestContext.Current.CancellationToken));
+        Assert.Equal(existingData, await File.ReadAllBytesAsync(existing, TestContext.Current.CancellationToken));
     }
 
     [Fact]

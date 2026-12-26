@@ -210,15 +210,15 @@ internal static class Program
             var x = gap + i * (cell + gap);
             using (var big = Render(cell, variants[i].Item1))
             using (var image = SKImage.FromBitmap(big))
-                canvas.DrawImage(image, x, gap);
+                canvas.DrawImage(image, x, gap, SKSamplingOptions.Default, null);
 
             using (var smallImage = Render(small, variants[i].Item1))
             using (var image = SKImage.FromBitmap(smallImage))
-                canvas.DrawImage(image, x, gap + cell + 24);
+                canvas.DrawImage(image, x, gap + cell + 24, SKSamplingOptions.Default, null);
 
             using (var tiny = Render(16, variants[i].Item1))
             using (var image = SKImage.FromBitmap(tiny))
-                canvas.DrawImage(image, x + small + 12, gap + cell + 24 + 8);
+                canvas.DrawImage(image, x + small + 12, gap + cell + 24 + 8, SKSamplingOptions.Default, null);
         }
 
         canvas.Flush();
@@ -285,7 +285,7 @@ internal static class Program
             surface.Canvas.Clear(new SKColor(0x6E, 0x5B, 0xF5));
             using var logo = Render(150, variant);
             using var image = SKImage.FromBitmap(logo);
-            surface.Canvas.DrawImage(image, (310 - 150) / 2f, 0);
+            surface.Canvas.DrawImage(image, (310 - 150) / 2f, 0, SKSamplingOptions.Default, null);
             surface.Canvas.Flush();
             using var snapshot = surface.Snapshot();
             using var data = snapshot.Encode(SKEncodedImageFormat.Png, 100);

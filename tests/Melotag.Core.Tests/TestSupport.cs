@@ -1,15 +1,19 @@
 namespace Melotag.Core.Tests;
 
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 /// <summary>
-/// xUnit v2（本项目 2.9.3，没有 v3 的 <c>Assert.Skip</c>）的跳过方案：
 /// 派生特性在<b>测试发现期</b>探测 ffmpeg，缺失时给 <c>Skip</c> 赋值，
 /// 结果记为「已跳过」而不是像 <c>return</c> 那样冒充通过。
+/// （xUnit v3 也提供运行时 <c>Assert.Skip</c>，但发现期跳过无需先执行测试体。）
 /// </summary>
 public sealed class FfmpegFactAttribute : FactAttribute
 {
-    public FfmpegFactAttribute()
+    public FfmpegFactAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         if (!Ffmpeg.IsAvailable) Skip = Ffmpeg.SkipReason;
     }
@@ -18,7 +22,10 @@ public sealed class FfmpegFactAttribute : FactAttribute
 /// <summary>与 <see cref="FfmpegFactAttribute"/> 相同，用于 [InlineData] 的参数化用例。</summary>
 public sealed class FfmpegTheoryAttribute : TheoryAttribute
 {
-    public FfmpegTheoryAttribute()
+    public FfmpegTheoryAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1)
+        : base(sourceFilePath, sourceLineNumber)
     {
         if (!Ffmpeg.IsAvailable) Skip = Ffmpeg.SkipReason;
     }

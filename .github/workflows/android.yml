@@ -133,4 +133,4 @@ jobs:
         run: dotnet restore tests/Melotag.Core.Tests/Melotag.Core.Tests.csproj
 
       - name: Test
-        run: dotnet test tests/Melotag.Core.Tests/Melotag.Core.Tests.csproj -c Release --logger "console;verbosity=minimal"
+        run: dotnet test --project tests/Melotag.Core.Tests/Melotag.Core.Tests.csproj -c Release
