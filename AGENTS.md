@@ -13,7 +13,7 @@ src/
   Melotag.Desktop/    桌面入口（net10.0）
   Melotag.Android/    Android 头项目（net10.0-android，不在 Melotag.slnx 中）
 tests/
-  Melotag.Core.Tests/ 261 个单元测试
+  Melotag.Core.Tests/ 321 个单元测试
 tools/
   Melotag.Probe/      在线源诊断
   Melotag.Branding/   LOGO / .ico / MSIX 图标生成
@@ -73,7 +73,7 @@ Android 数据目录是应用私有空间 `files/data`。
 
 ### 版本规则
 
-- 应用版本只在 `Directory.Build.props` 的 `Version` 维护（当前 `1.9.0`）；桌面端、
+- 应用版本只在 `Directory.Build.props` 的 `Version` 维护（当前 `2.0.0`）；桌面端、
   Android 的 `ApplicationDisplayVersion` 与默认 User-Agent 都由程序集版本自动派生，
   发布流水线也可用 `-p:Version=...` 覆盖。
 - Android `ApplicationVersion`（versionCode）每次发布递增。
@@ -153,10 +153,10 @@ Android 数据目录是应用私有空间 `files/data`。
 | Android 单文件授权的连带改名 | 通过 `ACTION_OPEN_DOCUMENT` 选中的单个文件无法枚举同目录，`.lrc`/封面不会随音频一起改名；用「添加文件夹」导入即可 |
 | Android 云盘改名 | 是否支持由 provider 的 `FLAG_SUPPORTS_RENAME` 决定，不支持时按文件失败并提示 |
 | Android 改名后的历史记录 | 重命名会改变 `content://` URI，旧历史记录键不再匹配（与桌面改路径一致） |
-| 托盘最小化 | 需要 `TrayIcon` 集成 |
 | 全局查找替换 | 已由「批量编辑」（设为固定值 / 前后缀 / 字段内查找替换）覆盖 |
-| 作词字段写入 | TagLib# 2.3 未暴露 Lyricist |
-| DSF/DFF 写入 | 能识别但未用真实 DSD 样本验证 |
+| 作词字段写入 | TagLib# 2.3 未暴露 Lyricist，改由 `TagLibTagStore` 按容器直写：ID3v2 `TEXT` 帧、Xiph `LYRICIST` 字段、APE `Lyricist` 项；MP4（`©wrt`）与 WMA（`WM/Writer`）语义存疑，不写；AIFF 在 TagLib# 中为 ID3v2.2，无法写入 `TEXT` 帧，也不支持 |
+| DSF 写入 | 已用真实 DSD64 样本（decaud.io 公有领域 Goldberg 变奏曲样本，不入库）完成读写往返验证，含作词字段 |
+| DFF（DSDIFF）/ TTA | TagLib# 2.3 未实现，`Create` 直接抛 `UnsupportedFormatException`，导入时按不支持扩展名跳过 |
 | 多音轨音频 | TagLib 不支持按轨编辑，文件会被跳过 |
 
 - 图像处理用 SkiaSharp（MIT）；ImageSharp 4.x 的许可门禁会在 Release 构建失败。
