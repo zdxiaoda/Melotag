@@ -281,6 +281,7 @@
                       </ComboBox>
                     </StackPanel>
                     <CheckBox x:Name="CompactBox" Content="{loc:Tr Key=Settings.CompactRows}" />
+                    <CheckBox x:Name="RoundBox" Content="{loc:Tr Key=Settings.RoundWindowCorners}" />
                     <StackPanel x:Name="TrayRow" Spacing="4">
                       <CheckBox x:Name="TrayBox" Content="{loc:Tr Key=Settings.CloseToTray}" />
                       <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.CloseToTrayHint}" />

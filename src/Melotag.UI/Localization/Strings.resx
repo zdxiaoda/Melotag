@@ -1387,6 +1387,9 @@
   <data name="Settings.CloseToTrayHint" xml:space="preserve">
     <value>隐藏后从托盘图标恢复；系统没有托盘时，关闭窗口仍会退出。</value>
   </data>
+  <data name="Settings.RoundWindowCorners" xml:space="preserve">
+    <value>窗口圆角</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>全部保存前先预览改动</value>
   </data>

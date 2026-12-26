@@ -103,6 +103,9 @@ public sealed class UiSettings
 
     /// <summary>关闭窗口时隐藏到托盘而不是退出（仅桌面端）。</summary>
     public bool CloseToTray { get; set; }
+
+    /// <summary>窗口四角圆角（桌面端，默认开启）。Linux 走自绘透明圆角窗面，Windows 走 DWM 圆角偏好。</summary>
+    public bool RoundWindowCorners { get; set; } = true;
 }
 
 public sealed class AppSettings

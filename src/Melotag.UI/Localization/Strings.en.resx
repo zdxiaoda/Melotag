@@ -1387,6 +1387,9 @@
   <data name="Settings.CloseToTrayHint" xml:space="preserve">
     <value>Restore the window from the tray icon. Without a system tray, closing the window still exits.</value>
   </data>
+  <data name="Settings.RoundWindowCorners" xml:space="preserve">
+    <value>Rounded window corners</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>Preview changes before saving all</value>
   </data>

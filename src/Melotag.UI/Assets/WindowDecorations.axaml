@@ -67,7 +67,7 @@
                    VerticalAlignment="Top"
                    IsVisible="{TemplateBinding HasTitleBar}"
                    Background="Transparent"
-                   WindowDecorationProperties.ElementRole="TitleBar">
+                   WindowDecorationProperties.ElementRole="DecorationsElement">
               <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,0,4,0">
                 <Image Grid.Column="0"
                        Source="avares://Melotag.UI/Assets/melotag-logo.png"
@@ -161,7 +161,7 @@
                    VerticalAlignment="Top"
                    IsVisible="{TemplateBinding HasTitleBar}"
                    Background="Transparent"
-                   WindowDecorationProperties.ElementRole="TitleBar">
+                   WindowDecorationProperties.ElementRole="DecorationsElement">
               <Grid ColumnDefinitions="Auto,*,Auto" Margin="8,0,4,0">
                 <Image Grid.Column="0"
                        Source="avares://Melotag.UI/Assets/melotag-logo.png"
@@ -223,4 +223,5 @@
       <Setter Property="IsVisible" Value="False" />
     </Style>
   </ControlTheme>
+
 </ResourceDictionary>

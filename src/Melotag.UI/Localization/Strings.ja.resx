@@ -1387,6 +1387,9 @@
   <data name="Settings.CloseToTrayHint" xml:space="preserve">
     <value>非表示にしたあとはトレイアイコンから復帰できます。トレイがない環境では、通常どおり終了します。</value>
   </data>
+  <data name="Settings.RoundWindowCorners" xml:space="preserve">
+    <value>ウィンドウの角丸</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>まとめて保存する前に変更をプレビュー</value>
   </data>
