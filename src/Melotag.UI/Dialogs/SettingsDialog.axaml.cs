@@ -91,6 +91,7 @@ public partial class SettingsDialog : ModalView
         Id3Box.SelectedItem = settings.Writing.Id3v2Version;
         KeepMtimeBox.IsChecked = settings.Writing.KeepModifiedTime;
         WriteLyricsBox.IsChecked = settings.Writing.WriteLyricsToTag;
+        PreviewBox.IsChecked = settings.Writing.PreviewBeforeSave;
 
         var languageOptions = new List<LanguageOption>
         {
@@ -218,6 +219,7 @@ public partial class SettingsDialog : ModalView
         _settings.Writing.Id3v2Version = Id3Box.SelectedItem as string ?? "2.3";
         _settings.Writing.KeepModifiedTime = KeepMtimeBox.IsChecked == true;
         _settings.Writing.WriteLyricsToTag = WriteLyricsBox.IsChecked == true;
+        _settings.Writing.PreviewBeforeSave = PreviewBox.IsChecked == true;
 
         _settings.Ui.UseCompactRows = CompactBox.IsChecked == true;
 

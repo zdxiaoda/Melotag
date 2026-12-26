@@ -605,14 +605,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>尚未写回文件的修改行（退出确认与保存前预览用）。</summary>
+    public IReadOnlyList<TrackRowViewModel> UnsavedRows =>
+        _all.Where(r => r.Status == TrackStatus.Modified).ToList();
+
     /// <summary>尚未写回文件的修改行数。</summary>
-    public int UnsavedCount => _all.Count(r => r.Status == TrackStatus.Modified);
+    public int UnsavedCount => UnsavedRows.Count;
 
     public bool HasUnsavedChanges => UnsavedCount > 0;
 
     /// <summary>保存所有尚未写回文件的修改行（退出确认用）。</summary>
-    public Task SaveUnsavedAsync() =>
-        SaveSelectedRowsAsync(_all.Where(r => r.Status == TrackStatus.Modified));
+    public Task SaveUnsavedAsync() => SaveSelectedRowsAsync(UnsavedRows);
 
     /// <summary>保存右键菜单里选中的多行（不是整个列表）。</summary>
     public async Task SaveSelectedRowsAsync(IEnumerable<TrackRowViewModel> selection)

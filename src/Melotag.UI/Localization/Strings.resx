@@ -1381,6 +1381,30 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
   </data>
+  <data name="Settings.PreviewBeforeSave" xml:space="preserve">
+    <value>全部保存前先预览改动</value>
+  </data>
+  <data name="Dialog.SavePreview" xml:space="preserve">
+    <value>保存前预览</value>
+  </data>
+  <data name="SavePreview.Summary" xml:space="preserve">
+    <value>{0} 个文件有未保存的修改</value>
+  </data>
+  <data name="SavePreview.SelectAll" xml:space="preserve">
+    <value>全选</value>
+  </data>
+  <data name="SavePreview.SelectNone" xml:space="preserve">
+    <value>取消全选</value>
+  </data>
+  <data name="SavePreview.SaveSelected" xml:space="preserve">
+    <value>保存所选</value>
+  </data>
+  <data name="SavePreview.Empty" xml:space="preserve">
+    <value>（空）</value>
+  </data>
+  <data name="SavePreview.CoverChanged" xml:space="preserve">
+    <value>封面已修改</value>
+  </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>置信度阈值</value>
   </data>

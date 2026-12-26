@@ -74,6 +74,9 @@ public sealed class WriteSettings
     public bool KeepModifiedTime { get; set; } = true;
     public bool WriteLyricsToTag { get; set; } = true;
     public bool CommentTagWrite163Key { get; set; }
+
+    /// <summary>「全部保存」前先列出未保存的改动，确认后只写回勾选的行。</summary>
+    public bool PreviewBeforeSave { get; set; }
 }
 
 public sealed class UiSettings

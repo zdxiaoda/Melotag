@@ -1381,6 +1381,30 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="Settings.PreviewBeforeSave" xml:space="preserve">
+    <value>Preview changes before saving all</value>
+  </data>
+  <data name="Dialog.SavePreview" xml:space="preserve">
+    <value>Preview before saving</value>
+  </data>
+  <data name="SavePreview.Summary" xml:space="preserve">
+    <value>{0} files have unsaved changes</value>
+  </data>
+  <data name="SavePreview.SelectAll" xml:space="preserve">
+    <value>Select all</value>
+  </data>
+  <data name="SavePreview.SelectNone" xml:space="preserve">
+    <value>Clear selection</value>
+  </data>
+  <data name="SavePreview.SaveSelected" xml:space="preserve">
+    <value>Save selected</value>
+  </data>
+  <data name="SavePreview.Empty" xml:space="preserve">
+    <value>(empty)</value>
+  </data>
+  <data name="SavePreview.CoverChanged" xml:space="preserve">
+    <value>Cover changed</value>
+  </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>Confidence threshold</value>
   </data>

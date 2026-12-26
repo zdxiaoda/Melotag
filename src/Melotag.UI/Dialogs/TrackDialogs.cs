@@ -126,4 +126,22 @@ public static class TrackDialogs
         var dialog = new AlbumMatchDialog(vm, editable);
         await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.AlbumMatch"), 920, 720);
     }
+
+    /// <summary>全部保存：开启「保存前预览」时先列出差异字段，勾选后只保存勾选行；关闭预览则不保存。</summary>
+    public static async Task SaveAllWithPreviewAsync(TopLevel? owner, MainWindowViewModel vm)
+    {
+        if (RejectWhenBusy(vm)) return;
+
+        if (vm.Settings.Writing.PreviewBeforeSave && vm.HasUnsavedChanges)
+        {
+            var dialog = new SavePreviewDialog(vm.UnsavedRows);
+            if (await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.SavePreview"), 760, 620) is not true) return;
+
+            var selected = dialog.SelectedRows;
+            if (selected.Count > 0) await vm.SaveSelectedRowsAsync(selected);
+            return;
+        }
+
+        await vm.SaveAllAsync();
+    }
 }

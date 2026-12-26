@@ -532,7 +532,7 @@ public partial class MainWindow : Window
 
     private async void OnSaveAll(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.SaveAllAsync();
+        if (Vm is { } vm) await TrackDialogs.SaveAllWithPreviewAsync(this, vm);
     }
 
     private async void OnClearTags(object? sender, RoutedEventArgs e)

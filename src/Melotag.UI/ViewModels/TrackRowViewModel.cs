@@ -168,6 +168,43 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private static bool SameText(string? value, string? saved) =>
         string.Equals(TrackTags.Normalize(value), saved, StringComparison.Ordinal);
 
+    /// <summary>
+    /// 相对上次保存有改动的字段（保存前预览用）。封面改动不在字段列表里，
+    /// 由 <see cref="PicturesDirty"/> 单独表示。
+    /// </summary>
+    public IReadOnlyList<(FieldKey Field, string? Saved, string? Current)> DirtyFields()
+    {
+        var changes = new List<(FieldKey, string?, string?)>();
+
+        void AddText(FieldKey field, string? current, string? saved)
+        {
+            if (SameText(current, saved)) return;
+            changes.Add((field, saved, TrackTags.Normalize(current)));
+        }
+
+        void AddNumber(FieldKey field, string? current, uint? saved)
+        {
+            var value = ParseUInt(current);
+            if (value == saved) return;
+            changes.Add((field, saved?.ToString(), value?.ToString()));
+        }
+
+        AddText(FieldKey.Title, Title, _savedTitle);
+        AddText(FieldKey.Artist, Artist, _savedArtist);
+        AddText(FieldKey.Album, Album, _savedAlbum);
+        AddText(FieldKey.AlbumArtist, AlbumArtist, _savedAlbumArtist);
+        AddNumber(FieldKey.Year, YearText, _savedYear);
+        AddNumber(FieldKey.Track, TrackText, _savedTrack);
+        AddNumber(FieldKey.Disc, DiscText, _savedDisc);
+        AddText(FieldKey.Genre, Genre, _savedGenre);
+        AddText(FieldKey.Composer, Composer, _savedComposer);
+        AddText(FieldKey.Comment, Comment, _savedComment);
+        AddText(FieldKey.Lyricist, Lyricist, _savedLyricist);
+        AddText(FieldKey.Lyrics, Lyrics, _savedLyrics);
+
+        return changes;
+    }
+
     /// <summary>供 DataGrid 按数值排序（显示仍用 *Text）。</summary>
     public uint? TrackNumber => ParseUInt(TrackText);
     public uint? DiscNumber => ParseUInt(DiscText);

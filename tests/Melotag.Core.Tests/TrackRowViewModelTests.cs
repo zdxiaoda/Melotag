@@ -124,6 +124,46 @@ public class TrackRowViewModelTests
         Assert.Equal("7", row.GetFieldText(FieldKey.Track));
     }
 
+    [Fact]
+    public void DirtyFields_ListsChangedFieldsWithNormalizedCurrentValue()
+    {
+        using var row = CreateRow("track.mp3");
+        row.Title = "晴天";
+        row.Artist = "  周杰伦  ";
+        row.TrackText = "3";
+
+        var changes = row.DirtyFields();
+
+        Assert.Equal(new[] { FieldKey.Title, FieldKey.Artist, FieldKey.Track }, changes.Select(change => change.Field));
+        Assert.Null(changes[0].Saved);
+        Assert.Equal("晴天", changes[0].Current);
+        Assert.Equal("周杰伦", changes[1].Current);
+        Assert.Equal("3", changes[2].Current);
+    }
+
+    [Fact]
+    public void DirtyFields_IgnoresWhitespaceOnlyDifferences()
+    {
+        using var row = CreateRow("track.mp3");
+        row.Title = "   ";
+
+        Assert.Empty(row.DirtyFields());
+    }
+
+    [Fact]
+    public void DirtyFields_ReportsClearedLyricistThenNothingWhenReverted()
+    {
+        using var row = CreateRow("track.mp3");
+        row.Lyricist = "方文山";
+
+        var change = Assert.Single(row.DirtyFields());
+        Assert.Equal(FieldKey.Lyricist, change.Field);
+        Assert.Equal("方文山", change.Current);
+
+        row.Lyricist = null;
+        Assert.Empty(row.DirtyFields());
+    }
+
     private static TrackRowViewModel CreateRow(string fileName, uint? track = null) => new(new TrackItem
     {
         Path = Path.Combine("music", fileName),

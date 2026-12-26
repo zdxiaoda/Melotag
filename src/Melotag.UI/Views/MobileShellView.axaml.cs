@@ -364,7 +364,7 @@ public partial class MobileShellView : UserControl
 
     private async void OnSaveAll(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.SaveAllAsync();
+        if (Vm is { } vm) await TrackDialogs.SaveAllWithPreviewAsync(Top, vm);
     }
 
     private async void OnSaveSelected(object? sender, RoutedEventArgs e)

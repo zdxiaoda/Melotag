@@ -245,6 +245,7 @@
                     <StackPanel Spacing="8">
                       <CheckBox x:Name="KeepMtimeBox" Content="{loc:Tr Key=Settings.KeepMtime}" />
                       <CheckBox x:Name="WriteLyricsBox" Content="{loc:Tr Key=Settings.WriteLyrics}" />
+                      <CheckBox x:Name="PreviewBox" Content="{loc:Tr Key=Settings.PreviewBeforeSave}" />
                     </StackPanel>
                   </StackPanel>
                 </Border>

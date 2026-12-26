@@ -1381,6 +1381,30 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
   </data>
+  <data name="Settings.PreviewBeforeSave" xml:space="preserve">
+    <value>まとめて保存する前に変更をプレビュー</value>
+  </data>
+  <data name="Dialog.SavePreview" xml:space="preserve">
+    <value>保存前のプレビュー</value>
+  </data>
+  <data name="SavePreview.Summary" xml:space="preserve">
+    <value>{0} 件のファイルに未保存の変更があります</value>
+  </data>
+  <data name="SavePreview.SelectAll" xml:space="preserve">
+    <value>すべて選択</value>
+  </data>
+  <data name="SavePreview.SelectNone" xml:space="preserve">
+    <value>選択を解除</value>
+  </data>
+  <data name="SavePreview.SaveSelected" xml:space="preserve">
+    <value>選択したファイルを保存</value>
+  </data>
+  <data name="SavePreview.Empty" xml:space="preserve">
+    <value>（空）</value>
+  </data>
+  <data name="SavePreview.CoverChanged" xml:space="preserve">
+    <value>カバーが変更されました</value>
+  </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>信頼度のしきい値</value>
   </data>
