@@ -136,4 +136,181 @@ public class MusicBrainzSourceTests
         Assert.Null(candidate.CoverUrl);
         Assert.Null(candidate.Detail);
     }
+
+    [Fact]
+    public void BuildReleaseSearchUrl_UsesReleaseSearchAndDismax()
+    {
+        var url = MusicBrainzSource.BuildReleaseSearchUrl("叶惠美 周杰伦", 999);
+
+        Assert.StartsWith("https://musicbrainz.org/ws/2/release?query=", url);
+        Assert.Contains("dismax=true", url);
+        Assert.Contains("limit=25", url);
+    }
+
+    [Fact]
+    public void BuildReleaseQuery_DropsQuotesAndBlankParts()
+    {
+        Assert.Equal("叶惠美 周杰伦", MusicBrainzSource.BuildReleaseQuery("周杰伦", "叶惠美"));
+        Assert.Equal("叶惠美", MusicBrainzSource.BuildReleaseQuery(null, " 叶惠美 "));
+        Assert.Equal("周杰伦", MusicBrainzSource.BuildReleaseQuery("周杰伦", "  "));
+        Assert.Equal("Live 2005", MusicBrainzSource.BuildReleaseQuery(null, "\"Live\" 2005"));
+        Assert.Equal(string.Empty, MusicBrainzSource.BuildReleaseQuery(null, null));
+    }
+
+    [Fact]
+    public void BuildReleaseUrl_RequestsRecordingsAndMedia()
+    {
+        var url = MusicBrainzSource.BuildReleaseUrl("rel-1");
+
+        Assert.Equal(
+            "https://musicbrainz.org/ws/2/release/rel-1?inc=recordings+media+artist-credits&fmt=json",
+            url);
+    }
+
+    [Fact]
+    public void ParseReleases_ReadsCandidatesAndDropsDuplicates()
+    {
+        const string json = """
+        {
+          "releases": [
+            {
+              "id": "rel-1",
+              "title": "叶惠美",
+              "date": "2003-07-31",
+              "country": "TW",
+              "track-count": 11,
+              "artist-credit": [ { "name": "周杰伦", "artist": { "name": "周杰伦" } } ],
+              "media": [ { "format": "CD", "track-count": 11 } ]
+            },
+            { "id": "rel-1", "title": "叶惠美（重复）" },
+            { "id": "rel-2", "title": "Live 2005", "date": "2005", "media": [ { "format": "DVD" } ] }
+          ]
+        }
+        """;
+
+        var releases = MusicBrainzSource.ParseReleases(json, 10);
+
+        Assert.Equal(2, releases.Count);
+        Assert.Equal("rel-1", releases[0].Id);
+        Assert.Equal("叶惠美", releases[0].Title);
+        Assert.Equal("周杰伦", releases[0].Artist);
+        Assert.Equal(2003u, releases[0].Year);
+        Assert.Equal(11, releases[0].TrackCount);
+        Assert.Equal("TW", releases[0].Country);
+        Assert.Equal("CD", releases[0].Format);
+
+        Assert.Equal("rel-2", releases[1].Id);
+        Assert.Null(releases[1].Artist);
+        Assert.Equal(2005u, releases[1].Year);
+        Assert.Null(releases[1].TrackCount);
+        Assert.Equal("DVD", releases[1].Format);
+    }
+
+    [Fact]
+    public void ParseReleases_RespectsLimitAndIgnoresInvalidJson()
+    {
+        const string json = """
+        {
+          "releases": [
+            { "id": "a", "title": "A" },
+            { "id": "b", "title": "B" },
+            { "title": "无 id" }
+          ]
+        }
+        """;
+
+        Assert.Equal(2, MusicBrainzSource.ParseReleases(json, 10).Count);
+        Assert.Single(MusicBrainzSource.ParseReleases(json, 1));
+        Assert.Empty(MusicBrainzSource.ParseReleases("{}", 10));
+        Assert.Empty(MusicBrainzSource.ParseReleases("""{ "releases": "nope" }""", 10));
+    }
+
+    [Fact]
+    public void ParseReleaseDetail_ReadsTracksAcrossMedia()
+    {
+        const string json = """
+        {
+          "id": "rel-1",
+          "title": "叶惠美",
+          "date": "2003-07-31",
+          "country": "TW",
+          "artist-credit": [ { "name": "周杰伦" } ],
+          "media": [
+            {
+              "position": 1,
+              "format": "CD",
+              "tracks": [
+                { "position": 1, "number": "1", "title": "以父之名", "length": 330000 },
+                { "position": 2, "number": "2", "title": "晴天", "recording": { "title": "晴天", "length": 269000 } }
+              ]
+            },
+            {
+              "position": 2,
+              "format": "CD",
+              "tracks": [
+                { "number": "A1", "title": "Bonus" }
+              ]
+            }
+          ]
+        }
+        """;
+
+        var detail = Assert.IsType<ReleaseDetail>(MusicBrainzSource.ParseReleaseDetail(json));
+
+        Assert.Equal("rel-1", detail.Id);
+        Assert.Equal("叶惠美", detail.Title);
+        Assert.Equal("周杰伦", detail.Artist);
+        Assert.Equal(2003u, detail.Year);
+        Assert.Equal("TW", detail.Country);
+        Assert.Equal("CD", detail.Format);
+        Assert.Equal("https://coverartarchive.org/release/rel-1/front", detail.CoverUrl);
+
+        Assert.Equal(3, detail.Tracks.Count);
+
+        Assert.Equal(1u, detail.Tracks[0].Disc);
+        Assert.Equal(1u, detail.Tracks[0].Track);
+        Assert.Equal("以父之名", detail.Tracks[0].Title);
+        Assert.Equal(TimeSpan.FromSeconds(330), detail.Tracks[0].Duration);
+
+        // 标题与时长可以只出现在 recording 上
+        Assert.Equal("晴天", detail.Tracks[1].Title);
+        Assert.Equal(TimeSpan.FromSeconds(269), detail.Tracks[1].Duration);
+
+        // "A1" 这类非数字编号退回介质内序号，缺失时长保持 null
+        Assert.Equal(2u, detail.Tracks[2].Disc);
+        Assert.Equal(1u, detail.Tracks[2].Track);
+        Assert.Equal("Bonus", detail.Tracks[2].Title);
+        Assert.Null(detail.Tracks[2].Duration);
+    }
+
+    [Fact]
+    public void ParseReleaseDetail_UsesMediumOrderWhenPositionMissing()
+    {
+        const string json = """
+        {
+          "id": "rel-2",
+          "title": "合辑",
+          "media": [
+            { "track": [ { "number": "3", "title": "Third" } ] },
+            { "track": [ { "position": 1, "title": "First" } ] }
+          ]
+        }
+        """;
+
+        var detail = Assert.IsType<ReleaseDetail>(MusicBrainzSource.ParseReleaseDetail(json));
+
+        Assert.Equal(2, detail.Tracks.Count);
+        Assert.Equal(1u, detail.Tracks[0].Disc);
+        Assert.Equal(3u, detail.Tracks[0].Track);
+        Assert.Equal(2u, detail.Tracks[1].Disc);
+        Assert.Equal(1u, detail.Tracks[1].Track);
+    }
+
+    [Fact]
+    public void ParseReleaseDetail_ReturnsNullWithoutIdentity()
+    {
+        Assert.Null(MusicBrainzSource.ParseReleaseDetail("""{ "error": "Not Found" }"""));
+        Assert.Null(MusicBrainzSource.ParseReleaseDetail("""{ "id": "rel-1" }"""));
+        Assert.Null(MusicBrainzSource.ParseReleaseDetail("[]"));
+    }
 }

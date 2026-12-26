@@ -107,4 +107,23 @@ public static class TrackDialogs
 
         await ModalHost.ShowAsync(owner, new MatchReviewDialog(vm), Localizer.T("Dialog.MatchReview"), 900, 680);
     }
+
+    /// <summary>专辑匹配：按目录分组挑发行版，把曲目映射回文件后整组写回。</summary>
+    public static async Task ShowAlbumMatchAsync(
+        TopLevel? owner, MainWindowViewModel vm, IReadOnlyList<TrackRowViewModel> rows)
+    {
+        var editable = rows
+            .Where(r => r.Status is not (TrackStatus.Failed or TrackStatus.Skipped))
+            .ToList();
+        if (editable.Count == 0)
+        {
+            vm.StatusText = Localizer.T("Status.NoMatchFiles");
+            return;
+        }
+
+        if (RejectWhenBusy(vm)) return;
+
+        var dialog = new AlbumMatchDialog(vm, editable);
+        await ModalHost.ShowAsync(owner, dialog, Localizer.T("Dialog.AlbumMatch"), 920, 720);
+    }
 }

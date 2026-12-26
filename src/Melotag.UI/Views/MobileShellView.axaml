@@ -75,6 +75,7 @@
               <MenuItem Header="{loc:Tr Key=Menu.File.SaveAll}" Click="OnSaveAll" />
               <Separator />
               <MenuItem Header="{loc:Tr Key=Toolbar.AutoMatch}" Click="OnAutoMatch" />
+              <MenuItem Header="{loc:Tr Key=Menu.Tools.AlbumMatch}" Click="OnAlbumMatch" />
               <MenuItem Header="{loc:Tr Key=Toolbar.ExtractCovers}" Click="OnExtractCovers" />
               <Separator />
               <MenuItem Header="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEdit" />
@@ -185,6 +186,10 @@
             <Button Classes="icon" Click="OnAutoMatchChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.AutoMatchSelected}" AutomationProperties.Name="{loc:Tr Key=Context.AutoMatchSelected}">
               <Path Data="{StaticResource IconAutoMatch}" />
+            </Button>
+            <Button Classes="icon" Click="OnAlbumMatchChecked"
+                    ToolTip.Tip="{loc:Tr Key=Context.AlbumMatchSelected}" AutomationProperties.Name="{loc:Tr Key=Context.AlbumMatchSelected}">
+              <Path Data="{StaticResource IconAlbum}" />
             </Button>
             <Button Classes="icon" Click="OnBatchEditChecked"
                     ToolTip.Tip="{loc:Tr Key=Menu.Tools.BatchEdit}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.BatchEdit}">

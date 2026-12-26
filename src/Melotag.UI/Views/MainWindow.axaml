@@ -89,6 +89,7 @@
       <MenuItem Header="{loc:Tr Key=Menu.Tools}">
         <MenuItem Header="{loc:Tr Key=Menu.Tools.Rename}" Click="OnRename" />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.TagSearch}" Click="OnTagSearch" />
+        <MenuItem Header="{loc:Tr Key=Menu.Tools.AlbumMatch}" Click="OnAlbumMatch" />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.Lyrics}" Click="OnLyrics" />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.Cover}" Click="OnCover" />
         <MenuItem Header="{loc:Tr Key=Menu.Tools.History}" Click="OnHistory" />

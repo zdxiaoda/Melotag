@@ -27,6 +27,171 @@ public sealed class MusicBrainzSource : TagSourceBase
     }
 
     /// <summary>
+    /// 专辑搜索。recording 搜索刻意回避了 release（会把专辑名当成歌名写回标签），
+    /// 专辑工作流需要按「艺术家 + 专辑名」找发行版，因此单独提供；与 recording 搜索共用 1 req/s 限速。
+    /// </summary>
+    public async Task<IReadOnlyList<ReleaseCandidate>> SearchReleasesAsync(string? artist, string? album, int limit, CancellationToken ct)
+    {
+        var term = BuildReleaseQuery(artist, album);
+        if (string.IsNullOrWhiteSpace(term)) return [];
+
+        await ThrottleAsync(ct);
+        var json = await Http.GetStringAsync(BuildReleaseSearchUrl(term, limit), ct);
+        return ParseReleases(json, limit);
+    }
+
+    /// <summary>发行版详情：专辑级字段 + 完整曲目表（每专辑一次请求）。</summary>
+    public async Task<ReleaseDetail?> GetReleaseAsync(string releaseId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(releaseId)) return null;
+
+        await ThrottleAsync(ct);
+        var json = await Http.GetStringAsync(BuildReleaseUrl(releaseId), ct);
+        return ParseReleaseDetail(json);
+    }
+
+    /// <summary>双引号会破坏 dismax 的短语解析，查询词里直接去掉并把空白压成单空格。</summary>
+    internal static string BuildReleaseQuery(string? artist, string? album) =>
+        string.Join(' ', new[] { album, artist }
+            .Where(part => !string.IsNullOrWhiteSpace(part))
+            .SelectMany(part => part!.Replace('"', ' ').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+
+    internal static string BuildReleaseSearchUrl(string term, int limit) =>
+        $"https://musicbrainz.org/ws/2/release?query={Uri.EscapeDataString(term)}" +
+        $"&fmt=json&dismax=true&limit={Math.Clamp(limit, 1, 25)}";
+
+    internal static string BuildReleaseUrl(string releaseId) =>
+        $"https://musicbrainz.org/ws/2/release/{Uri.EscapeDataString(releaseId)}" +
+        "?inc=recordings+media+artist-credits&fmt=json";
+
+    internal static IReadOnlyList<ReleaseCandidate> ParseReleases(string json, int limit)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.ValueKind != JsonValueKind.Object ||
+            !doc.RootElement.TryGetProperty("releases", out var releases) ||
+            releases.ValueKind != JsonValueKind.Array) return [];
+
+        var results = new List<ReleaseCandidate>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var release in releases.EnumerateArray())
+        {
+            if (release.ValueKind != JsonValueKind.Object) continue;
+            if (results.Count >= Math.Max(1, limit)) break;
+
+            var id = JsonFields.String(release, "id");
+            var title = JsonFields.String(release, "title");
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(title)) continue;
+            if (!seen.Add(id)) continue;
+
+            results.Add(new ReleaseCandidate(
+                Id: id,
+                Title: title,
+                Artist: ReadArtistCredit(release),
+                Year: ReadYear(release),
+                TrackCount: JsonFields.Int32(release, "track-count"),
+                Country: JsonFields.String(release, "country"),
+                Format: ReadFormat(release)));
+        }
+
+        return results;
+    }
+
+    internal static ReleaseDetail? ParseReleaseDetail(string json)
+    {
+        using var doc = JsonDocument.Parse(json);
+        var root = doc.RootElement;
+        if (root.ValueKind != JsonValueKind.Object) return null;
+
+        var id = JsonFields.String(root, "id");
+        var title = JsonFields.String(root, "title");
+        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(title)) return null;
+
+        var tracks = new List<ReleaseTrack>();
+        if (root.TryGetProperty("media", out var media) && media.ValueKind == JsonValueKind.Array)
+        {
+            var discIndex = 0u;
+            foreach (var medium in media.EnumerateArray())
+            {
+                if (medium.ValueKind != JsonValueKind.Object) continue;
+                discIndex++;
+                var position = JsonFields.UInt32(medium, "position");
+                ReadMediumTracks(medium, position is > 0 ? position.Value : discIndex, tracks);
+            }
+        }
+
+        return new ReleaseDetail(
+            Id: id,
+            Title: title,
+            Tracks: tracks,
+            Artist: ReadArtistCredit(root),
+            Year: ReadYear(root),
+            Country: JsonFields.String(root, "country"),
+            Format: ReadFormat(root),
+            CoverUrl: $"https://coverartarchive.org/release/{id}/front");
+    }
+
+    /// <summary>发行版详情用 <c>tracks</c>，部分响应仍带 recording 搜索里的 <c>track</c>。</summary>
+    private static void ReadMediumTracks(JsonElement medium, uint disc, List<ReleaseTrack> target)
+    {
+        var tracks = medium.TryGetProperty("tracks", out var named) && named.ValueKind == JsonValueKind.Array
+            ? named
+            : medium.TryGetProperty("track", out var legacy) && legacy.ValueKind == JsonValueKind.Array
+                ? legacy
+                : default;
+
+        if (tracks.ValueKind != JsonValueKind.Array) return;
+
+        var index = 0u;
+        foreach (var track in tracks.EnumerateArray())
+        {
+            if (track.ValueKind != JsonValueKind.Object) continue;
+            index++;
+
+            var recording = track.TryGetProperty("recording", out var nested) && nested.ValueKind == JsonValueKind.Object
+                ? nested
+                : default;
+
+            var trackTitle = JsonFields.String(track, "title");
+            if (string.IsNullOrWhiteSpace(trackTitle) && recording.ValueKind == JsonValueKind.Object)
+                trackTitle = JsonFields.String(recording, "title");
+            if (string.IsNullOrWhiteSpace(trackTitle)) continue;
+
+            // position 缺失时退回 number 文本（"A1" 这类非数字编号再退回介质内序号）
+            var number = JsonFields.UInt32(track, "position");
+            if (number is null or 0)
+            {
+                number = uint.TryParse(JsonFields.String(track, "number"), out var parsed) && parsed > 0
+                    ? parsed
+                    : null;
+                number ??= index;
+            }
+
+            var length = JsonFields.Int64(track, "length")
+                ?? (recording.ValueKind == JsonValueKind.Object ? JsonFields.Int64(recording, "length") : null);
+
+            target.Add(new ReleaseTrack(
+                Disc: disc,
+                Track: number.Value,
+                Title: trackTitle,
+                Duration: length is > 0 ? TimeSpan.FromMilliseconds(length.Value) : null));
+        }
+    }
+
+    private static string? ReadFormat(JsonElement release)
+    {
+        if (!release.TryGetProperty("media", out var media) || media.ValueKind != JsonValueKind.Array) return null;
+
+        foreach (var medium in media.EnumerateArray())
+        {
+            if (medium.ValueKind != JsonValueKind.Object) continue;
+            if (JsonFields.String(medium, "format") is { Length: > 0 } format) return format;
+        }
+
+        return null;
+    }
+
+    /// <summary>
     /// dismax=true 让服务端按普通搜索转义 Lucene 特殊字符（标题里的 <c>:</c>、<c>/</c> 等不会
     /// 被当成字段查询），这是官方文档推荐的宽松搜索方式。
     /// </summary>

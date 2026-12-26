@@ -270,6 +270,11 @@ public partial class MobileShellView : UserControl
         if (RequireChecked() is { } rows) await TrackDialogs.ShowAutoMatchAsync(Top, Vm!, rows);
     }
 
+    private async void OnAlbumMatchChecked(object? sender, RoutedEventArgs e)
+    {
+        if (RequireChecked() is { } rows) await TrackDialogs.ShowAlbumMatchAsync(Top, Vm!, rows);
+    }
+
     private async void OnBatchEditChecked(object? sender, RoutedEventArgs e)
     {
         if (RequireChecked() is { } rows) await TrackDialogs.ShowBatchEditAsync(Top, Vm!, rows);
@@ -384,6 +389,12 @@ public partial class MobileShellView : UserControl
     {
         if (Vm is null) return;
         await TrackDialogs.ShowAutoMatchAsync(Top, Vm, Vm.AllTracks.ToList());
+    }
+
+    private async void OnAlbumMatch(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is null) return;
+        await TrackDialogs.ShowAlbumMatchAsync(Top, Vm, Vm.AllTracks.ToList());
     }
 
     private async void OnReviewQueue(object? sender, RoutedEventArgs e)

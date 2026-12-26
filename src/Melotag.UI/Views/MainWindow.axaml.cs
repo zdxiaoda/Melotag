@@ -443,6 +443,7 @@ public partial class MainWindow : Window
         [
             TrackMenu(Localizer.T("Context.SaveSelected"), () => _ = vm.SaveSelectedRowsAsync(rows)),
             TrackMenu(Localizer.T("Context.AutoMatchSelected"), () => _ = ShowAutoMatchAsync(rows)),
+            TrackMenu(Localizer.T("Context.AlbumMatchSelected"), () => _ = ShowAlbumMatchAsync(rows)),
             TrackMenu(Localizer.T("Menu.Tools.BatchEdit"), () => _ = TrackDialogs.ShowBatchEditAsync(this, vm, rows)),
             TrackMenu(Localizer.T("Context.HealthSelected"), () => _ = TrackDialogs.ShowHealthAsync(this, vm, rows)),
             TrackMenu(Localizer.T("Menu.Edit.ClearTags"), () => _ = vm.ClearTagsAsync(rows)),
@@ -559,6 +560,15 @@ public partial class MainWindow : Window
     /// <summary>rows 为 null 时处理全部；多选右键时只处理选中行。</summary>
     private Task ShowAutoMatchAsync(IReadOnlyList<TrackRowViewModel>? rows) =>
         Vm is { } vm ? TrackDialogs.ShowAutoMatchAsync(this, vm, rows ?? vm.AllTracks.ToList()) : Task.CompletedTask;
+
+    private async void OnAlbumMatch(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm)
+            await TrackDialogs.ShowAlbumMatchAsync(this, vm, vm.AllTracks.ToList());
+    }
+
+    private Task ShowAlbumMatchAsync(IReadOnlyList<TrackRowViewModel> rows) =>
+        Vm is { } vm ? TrackDialogs.ShowAlbumMatchAsync(this, vm, rows) : Task.CompletedTask;
 
     private async void OnReviewQueue(object? sender, RoutedEventArgs e)
     {

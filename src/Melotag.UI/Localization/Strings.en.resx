@@ -1420,11 +1420,95 @@
   <data name="MatchReview.SkipAll" xml:space="preserve">
     <value>Skip all remaining</value>
   </data>
+  <data name="Dialog.AlbumMatch" xml:space="preserve">
+    <value>Album Matching</value>
+  </data>
+  <data name="Menu.Tools.AlbumMatch" xml:space="preserve">
+    <value>Match albums</value>
+  </data>
+  <data name="Context.AlbumMatchSelected" xml:space="preserve">
+    <value>Match albums for selection</value>
+  </data>
+  <data name="AlbumMatch.Group" xml:space="preserve">
+    <value>Album group</value>
+  </data>
+  <data name="AlbumMatch.GroupFiles" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
+  <data name="AlbumMatch.Release" xml:space="preserve">
+    <value>Release</value>
+  </data>
+  <data name="AlbumMatch.Searching" xml:space="preserve">
+    <value>Searching…</value>
+  </data>
+  <data name="AlbumMatch.Loading" xml:space="preserve">
+    <value>Loading tracks…</value>
+  </data>
+  <data name="AlbumMatch.SearchProgress" xml:space="preserve">
+    <value>Searching releases {0}/{1}: {2}</value>
+  </data>
+  <data name="AlbumMatch.SearchAll" xml:space="preserve">
+    <value>Search all</value>
+  </data>
+  <data name="AlbumMatch.SearchFailed" xml:space="preserve">
+    <value>Search failed: {0}</value>
+  </data>
+  <data name="AlbumMatch.NoCandidates" xml:space="preserve">
+    <value>No release candidates found</value>
+  </data>
+  <data name="AlbumMatch.NeedRelease" xml:space="preserve">
+    <value>Select a release for at least one album first</value>
+  </data>
+  <data name="AlbumMatch.Mapping" xml:space="preserve">
+    <value>Track mapping</value>
+  </data>
+  <data name="AlbumMatch.Unmapped" xml:space="preserve">
+    <value>Unmapped</value>
+  </data>
+  <data name="AlbumMatch.Track" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="AlbumMatch.Tracks" xml:space="preserve">
+    <value>{0} tracks</value>
+  </data>
+  <data name="AlbumMatch.Similarity" xml:space="preserve">
+    <value>{0}% similar</value>
+  </data>
+  <data name="AlbumMatch.Applied" xml:space="preserve">
+    <value>Applied</value>
+  </data>
+  <data name="AlbumMatch.Applying" xml:space="preserve">
+    <value>Applying {0}/{1}: {2}</value>
+  </data>
+  <data name="AlbumMatch.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="AlbumMatch.Summary" xml:space="preserve">
+    <value>Applied {0} albums · skipped {1} · failed {2}</value>
+  </data>
+  <data name="AlbumMatch.IncludeCover" xml:space="preserve">
+    <value>Download album cover</value>
+  </data>
+  <data name="AlbumMatch.SourceMissing" xml:space="preserve">
+    <value>Album matching requires the MusicBrainz source</value>
+  </data>
+  <data name="AlbumMatch.Unnamed" xml:space="preserve">
+    <value>Untitled album</value>
+  </data>
+  <data name="AlbumMatch.NoDetail" xml:space="preserve">
+    <value>Select a release to preview the track mapping</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>Another task is in progress. Please wait and try again.</value>
   </data>
+  <data name="Status.CoverSpoolFailed" xml:space="preserve">
+    <value>Unable to spool cover data.</value>
+  </data>
   <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
     <value>Fingerprint-first requires the AcoustID source to be enabled.</value>
+  </data>
+  <data name="AlbumMatch.NoRelease" xml:space="preserve">
+    <value>Do not apply</value>
   </data>
   <data name="Source.acoustid" xml:space="preserve">
     <value>AcoustID</value>

@@ -1420,11 +1420,95 @@
   <data name="MatchReview.SkipAll" xml:space="preserve">
     <value>跳过剩余全部</value>
   </data>
+  <data name="Dialog.AlbumMatch" xml:space="preserve">
+    <value>专辑匹配</value>
+  </data>
+  <data name="Menu.Tools.AlbumMatch" xml:space="preserve">
+    <value>专辑匹配</value>
+  </data>
+  <data name="Context.AlbumMatchSelected" xml:space="preserve">
+    <value>专辑匹配所选</value>
+  </data>
+  <data name="AlbumMatch.Group" xml:space="preserve">
+    <value>专辑分组</value>
+  </data>
+  <data name="AlbumMatch.GroupFiles" xml:space="preserve">
+    <value>{0} 个文件</value>
+  </data>
+  <data name="AlbumMatch.Release" xml:space="preserve">
+    <value>发行版</value>
+  </data>
+  <data name="AlbumMatch.Searching" xml:space="preserve">
+    <value>搜索中…</value>
+  </data>
+  <data name="AlbumMatch.Loading" xml:space="preserve">
+    <value>读取曲目表…</value>
+  </data>
+  <data name="AlbumMatch.SearchProgress" xml:space="preserve">
+    <value>搜索发行版 {0}/{1}：{2}</value>
+  </data>
+  <data name="AlbumMatch.SearchAll" xml:space="preserve">
+    <value>搜索全部</value>
+  </data>
+  <data name="AlbumMatch.SearchFailed" xml:space="preserve">
+    <value>搜索失败：{0}</value>
+  </data>
+  <data name="AlbumMatch.NoCandidates" xml:space="preserve">
+    <value>没有找到发行版候选</value>
+  </data>
+  <data name="AlbumMatch.NeedRelease" xml:space="preserve">
+    <value>请先为至少一个专辑选择发行版</value>
+  </data>
+  <data name="AlbumMatch.Mapping" xml:space="preserve">
+    <value>曲目映射</value>
+  </data>
+  <data name="AlbumMatch.Unmapped" xml:space="preserve">
+    <value>不配对</value>
+  </data>
+  <data name="AlbumMatch.Track" xml:space="preserve">
+    <value>曲目</value>
+  </data>
+  <data name="AlbumMatch.Tracks" xml:space="preserve">
+    <value>{0} 曲</value>
+  </data>
+  <data name="AlbumMatch.Similarity" xml:space="preserve">
+    <value>相似度 {0}%</value>
+  </data>
+  <data name="AlbumMatch.Applied" xml:space="preserve">
+    <value>已应用</value>
+  </data>
+  <data name="AlbumMatch.Applying" xml:space="preserve">
+    <value>应用 {0}/{1}：{2}</value>
+  </data>
+  <data name="AlbumMatch.Apply" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="AlbumMatch.Summary" xml:space="preserve">
+    <value>已应用 {0} 个专辑 · 跳过 {1} · 失败 {2}</value>
+  </data>
+  <data name="AlbumMatch.IncludeCover" xml:space="preserve">
+    <value>下载专辑封面</value>
+  </data>
+  <data name="AlbumMatch.SourceMissing" xml:space="preserve">
+    <value>专辑匹配需要 MusicBrainz 源</value>
+  </data>
+  <data name="AlbumMatch.Unnamed" xml:space="preserve">
+    <value>未命名专辑</value>
+  </data>
+  <data name="AlbumMatch.NoDetail" xml:space="preserve">
+    <value>选择发行版后预览曲目映射</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>当前有任务正在进行，请稍候再试</value>
   </data>
+  <data name="Status.CoverSpoolFailed" xml:space="preserve">
+    <value>无法暂存封面数据</value>
+  </data>
   <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
     <value>指纹优先需要先勾选 AcoustID 来源</value>
+  </data>
+  <data name="AlbumMatch.NoRelease" xml:space="preserve">
+    <value>不应用</value>
   </data>
   <data name="Source.acoustid" xml:space="preserve">
     <value>AcoustID</value>

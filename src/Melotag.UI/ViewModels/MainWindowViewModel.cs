@@ -866,6 +866,48 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             _ => false,
         };
 
+    /// <summary>
+    /// 专辑工作流：封面只下载并归一化一次，应用到一组的所有行
+    /// （逐首走 <see cref="ApplyCandidateAsync"/> 会把同一张封面下载 N 次）。
+    /// </summary>
+    public async Task ApplyCoverToRowsAsync(
+        IReadOnlyList<TrackRowViewModel> rows,
+        string sourceId,
+        string coverUrl,
+        OverwriteRule rule,
+        bool spoolToDisk = false,
+        CancellationToken cancellationToken = default)
+    {
+        var targets = rows.Where(row => rule switch
+        {
+            OverwriteRule.Replace => true,
+            OverwriteRule.FillEmptyOnly => !row.HasCover,
+            _ => false,
+        }).ToList();
+        if (targets.Count == 0 || _search.Find(sourceId) is not { } source) return;
+
+        var bytes = await source.DownloadCoverAsync(coverUrl, cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (bytes is null) return;
+
+        var normalized = await Task.Run(() => Settings.Pictures.KeepOriginal
+            ? _covers.ValidateOriginal(bytes, Settings.Pictures.AllowedFormats)
+            : _covers.Normalize(
+                bytes,
+                Settings.Pictures.MaxWidth,
+                Settings.Pictures.MaxHeight,
+                Settings.Pictures.MaxSizeKb,
+                Settings.Pictures.AllowedFormats), cancellationToken);
+        if (normalized is null) return;
+
+        foreach (var row in targets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!row.SetCover(normalized.Data, normalized.MimeType, spoolToDisk))
+                throw new IOException(Localizer.T("Status.CoverSpoolFailed"));
+        }
+    }
+
     /// <summary>候选是否真的携带了本次批量匹配勾选的字段或封面数据。</summary>
     private static bool CarriesRequestedData(TagCandidate candidate, AutoMatchOptions options)
     {

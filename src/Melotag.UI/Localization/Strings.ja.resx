@@ -1420,11 +1420,95 @@
   <data name="MatchReview.SkipAll" xml:space="preserve">
     <value>残りをすべてスキップ</value>
   </data>
+  <data name="Dialog.AlbumMatch" xml:space="preserve">
+    <value>アルバム照合</value>
+  </data>
+  <data name="Menu.Tools.AlbumMatch" xml:space="preserve">
+    <value>アルバムを照合</value>
+  </data>
+  <data name="Context.AlbumMatchSelected" xml:space="preserve">
+    <value>選択範囲をアルバム照合</value>
+  </data>
+  <data name="AlbumMatch.Group" xml:space="preserve">
+    <value>アルバムグループ</value>
+  </data>
+  <data name="AlbumMatch.GroupFiles" xml:space="preserve">
+    <value>{0} 個のファイル</value>
+  </data>
+  <data name="AlbumMatch.Release" xml:space="preserve">
+    <value>リリース</value>
+  </data>
+  <data name="AlbumMatch.Searching" xml:space="preserve">
+    <value>検索中…</value>
+  </data>
+  <data name="AlbumMatch.Loading" xml:space="preserve">
+    <value>曲目表を読み込み中…</value>
+  </data>
+  <data name="AlbumMatch.SearchProgress" xml:space="preserve">
+    <value>リリースを検索 {0}/{1}：{2}</value>
+  </data>
+  <data name="AlbumMatch.SearchAll" xml:space="preserve">
+    <value>すべて検索</value>
+  </data>
+  <data name="AlbumMatch.SearchFailed" xml:space="preserve">
+    <value>検索に失敗：{0}</value>
+  </data>
+  <data name="AlbumMatch.NoCandidates" xml:space="preserve">
+    <value>リリース候補が見つかりません</value>
+  </data>
+  <data name="AlbumMatch.NeedRelease" xml:space="preserve">
+    <value>少なくとも1つのアルバムにリリースを選択してください</value>
+  </data>
+  <data name="AlbumMatch.Mapping" xml:space="preserve">
+    <value>曲目マッピング</value>
+  </data>
+  <data name="AlbumMatch.Unmapped" xml:space="preserve">
+    <value>マップしない</value>
+  </data>
+  <data name="AlbumMatch.Track" xml:space="preserve">
+    <value>曲目</value>
+  </data>
+  <data name="AlbumMatch.Tracks" xml:space="preserve">
+    <value>{0} 曲</value>
+  </data>
+  <data name="AlbumMatch.Similarity" xml:space="preserve">
+    <value>類似度 {0}%</value>
+  </data>
+  <data name="AlbumMatch.Applied" xml:space="preserve">
+    <value>適用済み</value>
+  </data>
+  <data name="AlbumMatch.Applying" xml:space="preserve">
+    <value>適用 {0}/{1}：{2}</value>
+  </data>
+  <data name="AlbumMatch.Apply" xml:space="preserve">
+    <value>適用</value>
+  </data>
+  <data name="AlbumMatch.Summary" xml:space="preserve">
+    <value>{0} 個のアルバムを適用 · スキップ {1} · 失敗 {2}</value>
+  </data>
+  <data name="AlbumMatch.IncludeCover" xml:space="preserve">
+    <value>アルバムカバーをダウンロード</value>
+  </data>
+  <data name="AlbumMatch.SourceMissing" xml:space="preserve">
+    <value>アルバム照合には MusicBrainz が必要です</value>
+  </data>
+  <data name="AlbumMatch.Unnamed" xml:space="preserve">
+    <value>無題のアルバム</value>
+  </data>
+  <data name="AlbumMatch.NoDetail" xml:space="preserve">
+    <value>リリースを選択すると曲目マッピングをプレビューします</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>別の処理が進行中です。完了してからお試しください。</value>
   </data>
+  <data name="Status.CoverSpoolFailed" xml:space="preserve">
+    <value>カバーデータを一時保存できません。</value>
+  </data>
   <data name="AutoMatch.NeedAcoustId" xml:space="preserve">
     <value>指紋を優先するには AcoustID ソースを有効にしてください。</value>
+  </data>
+  <data name="AlbumMatch.NoRelease" xml:space="preserve">
+    <value>適用しない</value>
   </data>
   <data name="Source.acoustid" xml:space="preserve">
     <value>AcoustID</value>
