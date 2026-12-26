@@ -1381,6 +1381,12 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
   </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>ウィンドウを閉じるときにトレイへ最小化</value>
+  </data>
+  <data name="Settings.CloseToTrayHint" xml:space="preserve">
+    <value>非表示にしたあとはトレイアイコンから復帰できます。トレイがない環境では、通常どおり終了します。</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>まとめて保存する前に変更をプレビュー</value>
   </data>
@@ -1404,6 +1410,12 @@
   </data>
   <data name="SavePreview.CoverChanged" xml:space="preserve">
     <value>カバーが変更されました</value>
+  </data>
+  <data name="Tray.Show" xml:space="preserve">
+    <value>メインウィンドウを表示</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>終了</value>
   </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>信頼度のしきい値</value>

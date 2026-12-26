@@ -1381,6 +1381,12 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>; </value>
   </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>Minimize to tray when closing the window</value>
+  </data>
+  <data name="Settings.CloseToTrayHint" xml:space="preserve">
+    <value>Restore the window from the tray icon. Without a system tray, closing the window still exits.</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>Preview changes before saving all</value>
   </data>
@@ -1404,6 +1410,12 @@
   </data>
   <data name="SavePreview.CoverChanged" xml:space="preserve">
     <value>Cover changed</value>
+  </data>
+  <data name="Tray.Show" xml:space="preserve">
+    <value>Show main window</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>Exit</value>
   </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>Confidence threshold</value>

@@ -25,6 +25,8 @@ public partial class MainWindow : Window
     private bool _applyingLayout;
     private bool _forceClose;
     private bool _exitPromptOpen;
+    private bool _closingForExit;
+    private TrayIcon? _trayIcon;
 
     public MainWindow()
     {
@@ -730,19 +732,118 @@ public partial class MainWindow : Window
 
     private async void OnCheckUpdates(object? sender, RoutedEventArgs e) => await _updates.ShowManualAsync(this);
 
-    private void OnExit(object? sender, RoutedEventArgs e) => Close();
+    private void OnExit(object? sender, RoutedEventArgs e)
+    {
+        // 与托盘退出同一路径：标记「想退出」，避免被 OnClosing 当作普通关闭而最小化到托盘。
+        _closingForExit = true;
+        Close();
+    }
 
-    /// <summary>有未保存修改时先确认；保存失败则留在当前窗口。</summary>
+    /// <summary>有未保存修改时先确认；保存失败则留在当前窗口。开启「关闭到托盘」且没有未保存修改时改为隐藏窗口。</summary>
     protected override void OnClosing(WindowClosingEventArgs e)
     {
         if (_forceClose || _exitPromptOpen || Vm is not { HasUnsavedChanges: true } vm)
         {
+            // 只在用户主动关闭窗口时隐藏到托盘；应用退出/系统关机/所有者关闭必须真正关闭。
+            if (!_forceClose && !_exitPromptOpen && !_closingForExit &&
+                e.CloseReason is WindowCloseReason.WindowClosing or WindowCloseReason.Undefined &&
+                Vm?.Settings.Ui.CloseToTray == true && TryHideToTray())
+            {
+                e.Cancel = true;
+                return;
+            }
+
             base.OnClosing(e);
             return;
         }
 
         e.Cancel = true;
         _ = ConfirmExitAsync(vm);
+    }
+
+    /// <summary>隐藏窗口并激活托盘图标；平台没有托盘实现时返回 false，让关闭照常进行（否则窗口再也找不回来）。</summary>
+    private bool TryHideToTray()
+    {
+        if (!EnsureTrayIcon()) return false;
+
+        Hide();
+        _trayIcon!.IsVisible = true;
+        return true;
+    }
+
+    private bool EnsureTrayIcon()
+    {
+        if (_trayIcon is not null) return true;
+        if (Application.Current is not { } app) return false;
+
+        var show = new NativeMenuItem(Localizer.T("Tray.Show"));
+        show.Click += (_, _) => RestoreFromTray();
+
+        var exit = new NativeMenuItem(Localizer.T("Tray.Exit"));
+        exit.Click += (_, _) => ExitFromTray();
+
+        WindowIcon windowIcon;
+        using (var iconStream = Avalonia.Platform.AssetLoader.Open(
+                   new Uri("avares://Melotag.UI/Assets/melotag-tray.png")))
+            windowIcon = new WindowIcon(iconStream);
+
+        var icon = new TrayIcon
+        {
+            Icon = windowIcon,
+            ToolTipText = Localizer.T("App.Name"),
+            Menu = new NativeMenu { show, new NativeMenuItemSeparator(), exit },
+            IsVisible = false,
+        };
+        icon.Clicked += (_, _) => RestoreFromTray();
+
+        var icons = new TrayIcons();
+        try
+        {
+            // 平台没有托盘实现（或初始化抛错）时回滚已注册的图标，让关闭照常进行，避免窗口再也找不回来。
+            TrayIcon.SetIcons(app, icons);
+            icons.Add(icon);
+
+            if (icon.NativeMenuExporter is null)
+            {
+                icons.Remove(icon);
+                icon.Dispose();
+                return false;
+            }
+
+            _trayIcon = icon;
+            return true;
+        }
+        catch (Exception)
+        {
+            try
+            {
+                icons.Remove(icon);
+                icon.Dispose();
+                TrayIcon.SetIcons(app, new TrayIcons());
+            }
+            catch (Exception)
+            {
+                // 清理失败不影响关闭流程。
+            }
+
+            return false;
+        }
+    }
+
+    private void RestoreFromTray()
+    {
+        if (_trayIcon is not null) _trayIcon.IsVisible = false;
+
+        Show();
+        Activate();
+    }
+
+    /// <summary>托盘菜单的退出：先恢复窗口，再走正常关闭流程（有未保存修改时仍然要确认）。</summary>
+    private void ExitFromTray()
+    {
+        RestoreFromTray();
+        _closingForExit = true;
+        Close();
     }
 
     private async Task ConfirmExitAsync(MainWindowViewModel vm)
@@ -754,13 +855,21 @@ public partial class MainWindow : Window
             var dialog = new ExitConfirmDialog(vm.UnsavedCount);
             var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ExitConfirm"), 480, 280);
 
-            if (result is not ExitChoice choice || choice == ExitChoice.Cancel) return;
+            if (result is not ExitChoice choice || choice == ExitChoice.Cancel)
+            {
+                _closingForExit = false;
+                return;
+            }
 
             if (choice == ExitChoice.SaveAndExit)
             {
                 await vm.SaveUnsavedAsync();
                 // 保存失败/被其他操作占用时不要静默丢掉修改。
-                if (vm.HasUnsavedChanges) return;
+                if (vm.HasUnsavedChanges)
+                {
+                    _closingForExit = false;
+                    return;
+                }
             }
 
             _forceClose = true;
@@ -775,6 +884,9 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         Localizer.Instance.LanguageChanged -= LocalizeColumns;
+        _trayIcon?.Dispose();
+        _trayIcon = null;
+
         if (Vm is { } vm)
         {
             vm.SortRefreshRequested -= OnSortRefreshRequested;

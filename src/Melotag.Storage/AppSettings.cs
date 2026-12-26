@@ -100,6 +100,9 @@ public sealed class UiSettings
     public string SortColumn { get; set; } = "";
 
     public bool SortDescending { get; set; }
+
+    /// <summary>关闭窗口时隐藏到托盘而不是退出（仅桌面端）。</summary>
+    public bool CloseToTray { get; set; }
 }
 
 public sealed class AppSettings

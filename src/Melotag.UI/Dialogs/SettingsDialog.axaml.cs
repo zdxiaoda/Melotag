@@ -3,6 +3,7 @@ namespace Melotag.UI.Dialogs;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Melotag.Core.Lyrics;
@@ -128,6 +129,11 @@ public partial class SettingsDialog : ModalView
         UpdateStoreHint.IsVisible = !updatesAvailable;
 
         CompactBox.IsChecked = settings.Ui.UseCompactRows;
+
+        // 托盘只在桌面端存在（Android 是单视图应用，没有系统托盘）。
+        TrayBox.IsChecked = settings.Ui.CloseToTray;
+        var desktop = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
+        TrayRow.IsVisible = desktop;
     }
 
     /// <summary>窄屏（手机）下标签页改放顶部；narrow 类切换由基类完成。</summary>
@@ -222,6 +228,7 @@ public partial class SettingsDialog : ModalView
         _settings.Writing.PreviewBeforeSave = PreviewBox.IsChecked == true;
 
         _settings.Ui.UseCompactRows = CompactBox.IsChecked == true;
+        _settings.Ui.CloseToTray = TrayBox.IsChecked == true;
 
         _settings.Ui.Theme = (ThemeBox.SelectedItem as ThemeOption)?.Code ?? "System";
         if (Application.Current is { } app)

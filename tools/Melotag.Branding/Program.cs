@@ -247,6 +247,10 @@ internal static class Program
         using (var logo = Render(256, variant))
             File.WriteAllBytes(Path.Combine(uiAssets, "melotag-logo.png"), EncodePng(logo));
 
+        // 系统托盘图标：只在窗口隐藏时显示，按 32px 渲染即可（高分屏由系统缩放）。
+        using (var tray = Render(32, variant))
+            File.WriteAllBytes(Path.Combine(uiAssets, "melotag-tray.png"), EncodePng(tray));
+
         int[] icoSizes = [16, 24, 32, 48, 64, 128, 256];
         var frames = new List<(int Size, byte[] Png)>();
         foreach (var size in icoSizes)

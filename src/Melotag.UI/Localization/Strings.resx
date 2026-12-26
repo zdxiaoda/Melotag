@@ -1381,6 +1381,12 @@
   <data name="SourceStatus.GroupSeparator" xml:space="preserve">
     <value>；</value>
   </data>
+  <data name="Settings.CloseToTray" xml:space="preserve">
+    <value>关闭窗口时最小化到托盘</value>
+  </data>
+  <data name="Settings.CloseToTrayHint" xml:space="preserve">
+    <value>隐藏后从托盘图标恢复；系统没有托盘时，关闭窗口仍会退出。</value>
+  </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>全部保存前先预览改动</value>
   </data>
@@ -1404,6 +1410,12 @@
   </data>
   <data name="SavePreview.CoverChanged" xml:space="preserve">
     <value>封面已修改</value>
+  </data>
+  <data name="Tray.Show" xml:space="preserve">
+    <value>显示主窗口</value>
+  </data>
+  <data name="Tray.Exit" xml:space="preserve">
+    <value>退出</value>
   </data>
   <data name="AutoMatch.Threshold" xml:space="preserve">
     <value>置信度阈值</value>
