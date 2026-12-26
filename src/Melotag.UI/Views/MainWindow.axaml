@@ -266,8 +266,17 @@
                               Binding="{Binding ModifiedText}" SortMemberPath="ModifiedUtc" Width="130" />
           <DataGridTextColumn Header="{loc:Tr Key=Column.Created}" Tag="Created" IsVisible="False"
                               Binding="{Binding CreatedText}" SortMemberPath="CreatedUtc" Width="130" />
-          <DataGridTextColumn Header="{loc:Tr Key=Column.Status}" Tag="Status"
-                              Binding="{Binding StatusText}" SortMemberPath="Status" Width="88" />
+          <DataGridTemplateColumn Header="{loc:Tr Key=Column.Status}" Tag="Status" SortMemberPath="Status" Width="88">
+            <DataGridTemplateColumn.CellTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding StatusText}" VerticalAlignment="Center"
+                           Classes.st-modified="{Binding IsStatusModified}"
+                           Classes.st-saved="{Binding IsStatusSaved}"
+                           Classes.st-failed="{Binding IsStatusFailed}"
+                           Classes.st-skipped="{Binding IsStatusSkipped}" />
+              </DataTemplate>
+            </DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
         </DataGrid.Columns>
       </DataGrid>
 

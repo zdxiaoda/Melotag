@@ -148,6 +148,12 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     /// <summary>本地化后的状态文本；逻辑判断一律使用 <see cref="Status"/>。</summary>
     public string StatusText => Localizer.T($"TrackStatus.{Status}");
 
+    /// <summary>状态列配色开关（XAML 的 Classes 绑定只接受布尔，不能绑枚举）。</summary>
+    public bool IsStatusModified => Status == TrackStatus.Modified;
+    public bool IsStatusSaved => Status == TrackStatus.Saved;
+    public bool IsStatusFailed => Status == TrackStatus.Failed;
+    public bool IsStatusSkipped => Status == TrackStatus.Skipped;
+
     /// <summary>编辑面板字段标题；相对上次保存有改动时追加“（已修改）”。</summary>
     public string TitleLabel => FieldLabel("Field.Title", !SameText(Title, _savedTitle));
     public string ArtistLabel => FieldLabel("Field.Artist", !SameText(Artist, _savedArtist));
@@ -227,7 +233,14 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private static string FormatTime(DateTime? utc) =>
         utc is null ? "" : utc.Value.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
 
-    partial void OnStatusChanged(TrackStatus value) => OnPropertyChanged(nameof(StatusText));
+    partial void OnStatusChanged(TrackStatus value)
+    {
+        OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(IsStatusModified));
+        OnPropertyChanged(nameof(IsStatusSaved));
+        OnPropertyChanged(nameof(IsStatusFailed));
+        OnPropertyChanged(nameof(IsStatusSkipped));
+    }
 
     public void RefreshLocalizedText()
     {

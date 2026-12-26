@@ -1,6 +1,7 @@
 namespace Melotag.UI.Dialogs;
 
 using Avalonia;
+using Avalonia.Animation;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Primitives;
@@ -125,6 +126,10 @@ public static class ModalHost
         layer.Children.Add(host);
         Overlays.Add(view);
 
+        // 入场淡入：背景先变暗，卡片随后浮现。
+        FadeIn(backdrop);
+        FadeIn(view);
+
         void ApplySize()
         {
             var area = owner.Bounds.Size;
@@ -233,6 +238,49 @@ public static class ModalHost
             e.Handled = true;
         };
 
+        // 入场淡入：窗口先以透明显示，再 180ms 浮现。
+        window.Opacity = 0;
+        FadeIn(window);
         _ = window.ShowDialog(owner);
+    }
+
+    /// <summary>
+    /// 入场淡入（180ms）。动画被中断或平台异常时兜底设回不透明，
+    /// 绝不让内容停在不可见状态。
+    /// </summary>
+    private static async void FadeIn(Visual target)
+    {
+        target.Opacity = 0;
+        try
+        {
+            var animation = new Animation
+            {
+                Duration = TimeSpan.FromMilliseconds(180),
+                FillMode = FillMode.Forward,
+                Children =
+                {
+                    new KeyFrame
+                    {
+                        Cue = new Cue(0d),
+                        Setters = { new Avalonia.Styling.Setter(Visual.OpacityProperty, 0d) },
+                    },
+                    new KeyFrame
+                    {
+                        Cue = new Cue(1d),
+                        Setters = { new Avalonia.Styling.Setter(Visual.OpacityProperty, 1d) },
+                    },
+                },
+            };
+
+            await animation.RunAsync(target, default);
+        }
+        catch
+        {
+            // 动画中断（控件提前分离等）：直接落到最终状态。
+        }
+        finally
+        {
+            target.Opacity = 1;
+        }
     }
 }

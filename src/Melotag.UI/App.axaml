@@ -1,6 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:favl="using:FluentAvalonia.Styling"
+             xmlns:st="using:Avalonia.Styling"
              x:Class="Melotag.UI.App"
              RequestedThemeVariant="Default">
   <Application.Resources>
@@ -12,6 +13,76 @@
 
       <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
       <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
+
+      <!-- 品牌渐变（LOGO 同款：紫→青），欢迎横幅等品牌化界面元素共用 -->
+      <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#6E5BF5" Offset="0" />
+        <GradientStop Color="#18BED6" Offset="1" />
+      </LinearGradientBrush>
+
+      <!--
+        品牌强调色接管 Fluent 的 SystemAccentColor 全套 7 个色阶：
+        亮色主题取渐变紫端（#6E5BF5），暗色主题取青端（#18BED6），
+        选中/聚焦/悬停/按下等所有控件的强调色随之品牌化（见 docs/branding）。
+      -->
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="SystemAccentColor">#6E5BF5</Color>
+          <Color x:Key="SystemAccentColorLight1">#8779F7</Color>
+          <Color x:Key="SystemAccentColorLight2">#A097F9</Color>
+          <Color x:Key="SystemAccentColorLight3">#B9B4FB</Color>
+          <Color x:Key="SystemAccentColorDark1">#5849D4</Color>
+          <Color x:Key="SystemAccentColorDark2">#4238AB</Color>
+          <Color x:Key="SystemAccentColorDark3">#2D2782</Color>
+
+          <!-- 选中标签页等强调文字色（与品牌强调色一致，亮色为紫、暗色为青） -->
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#6E5BF5" />
+          <!-- 状态列/确认队列的可视化配色（列表「已修改」用品牌紫） -->
+          <SolidColorBrush x:Key="StatusModifiedBrush" Color="#6E5BF5" />
+          <SolidColorBrush x:Key="StatusSavedBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="StatusFailedBrush" Color="#D13438" />
+          <SolidColorBrush x:Key="StatusSkippedBrush" Color="#6B7280" />
+          <SolidColorBrush x:Key="ScoreHighBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="ScoreMidBrush" Color="#C79A2E" />
+          <SolidColorBrush x:Key="ScoreLowBrush" Color="#D13438" />
+        </ResourceDictionary>
+        <!-- 未知/未指定主题变体（如默认/高对比度）时的回退：沿用亮色品牌配色，避免 DynamicResource 取不到 -->
+        <ResourceDictionary x:Key="{x:Static st:ThemeVariant.Default}">
+          <Color x:Key="SystemAccentColor">#6E5BF5</Color>
+          <Color x:Key="SystemAccentColorLight1">#8779F7</Color>
+          <Color x:Key="SystemAccentColorLight2">#A097F9</Color>
+          <Color x:Key="SystemAccentColorLight3">#B9B4FB</Color>
+          <Color x:Key="SystemAccentColorDark1">#5849D4</Color>
+          <Color x:Key="SystemAccentColorDark2">#4238AB</Color>
+          <Color x:Key="SystemAccentColorDark3">#2D2782</Color>
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#6E5BF5" />
+          <SolidColorBrush x:Key="StatusModifiedBrush" Color="#6E5BF5" />
+          <SolidColorBrush x:Key="StatusSavedBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="StatusFailedBrush" Color="#D13438" />
+          <SolidColorBrush x:Key="StatusSkippedBrush" Color="#6B7280" />
+          <SolidColorBrush x:Key="ScoreHighBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="ScoreMidBrush" Color="#C79A2E" />
+          <SolidColorBrush x:Key="ScoreLowBrush" Color="#D13438" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="SystemAccentColor">#18BED6</Color>
+          <Color x:Key="SystemAccentColorLight1">#41CADC</Color>
+          <Color x:Key="SystemAccentColorLight2">#6BD7E2</Color>
+          <Color x:Key="SystemAccentColorLight3">#95F0E8</Color>
+          <Color x:Key="SystemAccentColorDark1">#1399AF</Color>
+          <Color x:Key="SystemAccentColorDark2">#0E7A8B</Color>
+          <Color x:Key="SystemAccentColorDark3">#0A5C69</Color>
+
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#18BED6" />
+          <SolidColorBrush x:Key="StatusModifiedBrush" Color="#A99CF8" />
+          <SolidColorBrush x:Key="StatusSavedBrush" Color="#4CC38A" />
+          <SolidColorBrush x:Key="StatusFailedBrush" Color="#FF8090" />
+          <SolidColorBrush x:Key="StatusSkippedBrush" Color="#9CA3AF" />
+          <SolidColorBrush x:Key="ScoreHighBrush" Color="#4CC38A" />
+          <SolidColorBrush x:Key="ScoreMidBrush" Color="#E3B341" />
+          <SolidColorBrush x:Key="ScoreLowBrush" Color="#FF8090" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
@@ -50,6 +121,31 @@
       <Setter Property="FontSize" Value="11" />
       <Setter Property="Opacity" Value="0.6" />
       <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!-- 状态列配色：已修改=品牌紫、已保存=绿、失败=红、跳过=灰（文本仍走 TrackStatus.* 本地化键） -->
+    <Style Selector="TextBlock.st-modified">
+      <Setter Property="Foreground" Value="{DynamicResource StatusModifiedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.st-saved">
+      <Setter Property="Foreground" Value="{DynamicResource StatusSavedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.st-failed">
+      <Setter Property="Foreground" Value="{DynamicResource StatusFailedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.st-skipped">
+      <Setter Property="Foreground" Value="{DynamicResource StatusSkippedBrush}" />
+    </Style>
+
+    <!-- 匹配置信度色阶：≥85% 绿、50–85% 琥珀、<50% 红 -->
+    <Style Selector="TextBlock.score-high">
+      <Setter Property="Foreground" Value="{DynamicResource ScoreHighBrush}" />
+    </Style>
+    <Style Selector="TextBlock.score-mid">
+      <Setter Property="Foreground" Value="{DynamicResource ScoreMidBrush}" />
+    </Style>
+    <Style Selector="TextBlock.score-low">
+      <Setter Property="Foreground" Value="{DynamicResource ScoreLowBrush}" />
     </Style>
   </Application.Styles>
 </Application>

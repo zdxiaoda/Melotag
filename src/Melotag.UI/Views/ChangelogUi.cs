@@ -34,14 +34,60 @@ internal static class ChangelogUi
         }
 
         var content = new StackPanel { Spacing = 10 };
+        content.Children.Add(BuildBanner(version));
         content.Children.Add(ReleaseNotesView.Build(notes));
         content.Children.Add(BuildOpenReleaseButton(version));
 
         var title = Localizer.F("Update.WhatsNew", version);
         var dialog = new InfoDialog(title, content);
-        await ModalHost.ShowAsync(owner, dialog, title, 560, 460);
+        await ModalHost.ShowAsync(owner, dialog, title, 620, 500);
 
         MarkSeen(viewModel, version);
+    }
+
+    /// <summary>品牌渐变横幅：LOGO 同款紫→青渐变 + 品牌字体，大版本的仪式感。</summary>
+    private static Control BuildBanner(string version)
+    {
+        var app = Application.Current;
+        var gradient = app is not null &&
+                       app.TryFindResource("BrandGradientBrush", app.ActualThemeVariant, out var brush) &&
+                       brush is IBrush background
+            ? background
+            : Brushes.DodgerBlue;
+
+        var brandFont = app is not null &&
+                        app.TryFindResource("BrandFont", app.ActualThemeVariant, out var font) &&
+                        font is FontFamily family
+            ? family
+            : FontFamily.Default;
+
+        return new Border
+        {
+            Background = gradient,
+            CornerRadius = new CornerRadius(10),
+            Padding = new Thickness(18, 14),
+            Child = new StackPanel
+            {
+                Spacing = 2,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = Localizer.T("App.Name"),
+                        FontFamily = brandFont,
+                        FontSize = 22,
+                        Foreground = Brushes.White,
+                    },
+                    new TextBlock
+                    {
+                        Text = $"{version} · {Localizer.T("WhatsNew.Tagline")}",
+                        FontSize = 12,
+                        Foreground = Brushes.White,
+                        Opacity = 0.92,
+                    },
+                },
+            },
+        };
     }
 
     private static Button BuildOpenReleaseButton(string version)

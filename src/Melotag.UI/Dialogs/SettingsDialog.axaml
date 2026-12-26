@@ -46,6 +46,11 @@
     <Style Selector="UserControl.narrow TabControl.sourceTabs">
       <Setter Property="Height" Value="220" />
     </Style>
+    <!-- 当前选中的标签页用品牌强调色，和正文/未选中标签区分开 -->
+    <Style Selector="TabItem:selected">
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"

@@ -1537,6 +1537,9 @@
   <data name="AlbumMatch.NoDetail" xml:space="preserve">
     <value>Select a release to preview the track mapping</value>
   </data>
+  <data name="WhatsNew.Tagline" xml:space="preserve">
+    <value>From tag editor to music library manager</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>Another task is in progress. Please wait and try again.</value>
   </data>

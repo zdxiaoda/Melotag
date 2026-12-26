@@ -1537,6 +1537,9 @@
   <data name="AlbumMatch.NoDetail" xml:space="preserve">
     <value>リリースを選択すると曲目マッピングをプレビューします</value>
   </data>
+  <data name="WhatsNew.Tagline" xml:space="preserve">
+    <value>タグエディタから音楽ライブラリ管理へ</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>別の処理が進行中です。完了してからお試しください。</value>
   </data>

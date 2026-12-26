@@ -1537,6 +1537,9 @@
   <data name="AlbumMatch.NoDetail" xml:space="preserve">
     <value>选择发行版后预览曲目映射</value>
   </data>
+  <data name="WhatsNew.Tagline" xml:space="preserve">
+    <value>从标签编辑器到音乐库管理器</value>
+  </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>当前有任务正在进行，请稍候再试</value>
   </data>
