@@ -1,5 +1,7 @@
 namespace Melotag.Core.Sources;
 
+using System.Buffers;
+
 /// <summary>
 /// 文本源的匹配置信度启发式：在线搜索没有服务端打分时，用查询词与候选字段的
 /// 归一化相似度近似。指纹源（AcoustID）自带真实 score，不经过这里。
@@ -41,20 +43,43 @@ public static class MatchScore
         if (a.Length == 0 || b.Length == 0) return 0;
         if (a == b) return 1;
 
-        return 1.0 - Levenshtein(a, b) / (double)Math.Max(a.Length, b.Length);
+        return 1.0 - Levenshtein(a.AsSpan(), b.AsSpan()) / (double)Math.Max(a.Length, b.Length);
     }
 
     private static string Normalize(string value) =>
         value.Trim().ToLowerInvariant();
 
     /// <summary>经典两行编辑距离；歌词标题长度有限，O(mn) 足够。</summary>
-    private static int Levenshtein(string a, string b)
+    private static int Levenshtein(ReadOnlySpan<char> a, ReadOnlySpan<char> b)
     {
         if (a.Length == 0) return b.Length;
         if (b.Length == 0) return a.Length;
 
-        var previous = new int[b.Length + 1];
-        var current = new int[b.Length + 1];
+        // 常见歌名远小于该阈值，用栈上缓冲避免每个候选都分配两个 int[]；
+        // 超长文本回落到 ArrayPool，避免大栈帧。
+        const int StackThreshold = 256;
+        if (b.Length <= StackThreshold)
+        {
+            Span<int> buffer = stackalloc int[(b.Length + 1) * 2];
+            return LevenshteinCore(a, b, buffer);
+        }
+
+        var rented = ArrayPool<int>.Shared.Rent((b.Length + 1) * 2);
+        try
+        {
+            return LevenshteinCore(a, b, rented);
+        }
+        finally
+        {
+            ArrayPool<int>.Shared.Return(rented);
+        }
+    }
+
+    private static int LevenshteinCore(ReadOnlySpan<char> a, ReadOnlySpan<char> b, Span<int> buffer)
+    {
+        var width = b.Length + 1;
+        var previous = buffer[..width];
+        var current = buffer.Slice(width, width);
         for (var j = 0; j <= b.Length; j++) previous[j] = j;
 
         for (var i = 1; i <= a.Length; i++)
@@ -67,7 +92,9 @@ public static class MatchScore
                     Math.Min(current[j - 1] + 1, previous[j] + 1),
                     previous[j - 1] + cost);
             }
-            (previous, current) = (current, previous);
+            var swap = previous;
+            previous = current;
+            current = swap;
         }
 
         return previous[b.Length];

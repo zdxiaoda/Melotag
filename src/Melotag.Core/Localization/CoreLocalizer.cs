@@ -18,6 +18,14 @@ public static class CoreLocalizer
         return IsTraditionalChinese(culture) ? Chinese.ToTraditional(value) : value;
     }
 
+    public static string F(string key) => T(key);
+
+    public static string F(string key, object arg0) =>
+        string.Format(CultureInfo.CurrentUICulture, T(key), arg0);
+
+    public static string F(string key, object arg0, object arg1) =>
+        string.Format(CultureInfo.CurrentUICulture, T(key), arg0, arg1);
+
     public static string F(string key, params object[] args) => string.Format(CultureInfo.CurrentUICulture, T(key), args);
 
     private static bool IsTraditionalChinese(CultureInfo culture) =>

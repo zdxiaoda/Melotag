@@ -1,5 +1,6 @@
 namespace Melotag.Core.Text;
 
+using System.Collections.Frozen;
 using System.Text;
 using Melotag.Core.Models;
 
@@ -33,8 +34,32 @@ public static class MojibakeRepair
         (Windows1252, Gb18030), (Windows1252, Utf8), (Windows1252, Big5), (Windows1252, ShiftJis),
     ];
 
-    private static readonly Dictionary<int, Encoding> Encodings = [];
-    private static readonly Dictionary<int, string> EncodingNames = [];
+    private static readonly FrozenDictionary<int, Encoding> Encodings = CreateEncodings();
+    private static readonly FrozenDictionary<int, string> EncodingNames = CreateEncodingNames();
+
+    private static FrozenDictionary<int, Encoding> CreateEncodings()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        return new Dictionary<int, Encoding>
+        {
+            [Latin1] = Encoding.GetEncoding(Latin1, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+            [Windows1252] = Encoding.GetEncoding(Windows1252, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+            [Gb18030] = Encoding.GetEncoding(Gb18030, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+            [Big5] = Encoding.GetEncoding(Big5, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+            [ShiftJis] = Encoding.GetEncoding(ShiftJis, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+            [Utf8] = new UTF8Encoding(false, true),
+        }.ToFrozenDictionary();
+    }
+
+    private static FrozenDictionary<int, string> CreateEncodingNames() => new Dictionary<int, string>
+    {
+        [Latin1] = "ISO-8859-1",
+        [Windows1252] = "Windows-1252",
+        [Gb18030] = "GB18030",
+        [Big5] = "Big5",
+        [ShiftJis] = "Shift-JIS",
+        [Utf8] = "UTF-8",
+    }.ToFrozenDictionary();
 
     /// <summary>扫描参与修复的文本字段（数值字段与作词字段不参与）。</summary>
     private static readonly FieldKey[] TextFields =
@@ -42,23 +67,6 @@ public static class MojibakeRepair
         FieldKey.Title, FieldKey.Artist, FieldKey.Album, FieldKey.AlbumArtist,
         FieldKey.Genre, FieldKey.Comment, FieldKey.Composer, FieldKey.Lyrics,
     ];
-
-    static MojibakeRepair()
-    {
-        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-
-        foreach (var page in new[] { Latin1, Windows1252, Gb18030, Big5, ShiftJis })
-            Encodings[page] = Encoding.GetEncoding(page, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-
-        Encodings[Utf8] = new UTF8Encoding(false, true);
-
-        EncodingNames[Latin1] = "ISO-8859-1";
-        EncodingNames[Windows1252] = "Windows-1252";
-        EncodingNames[Gb18030] = "GB18030";
-        EncodingNames[Big5] = "Big5";
-        EncodingNames[ShiftJis] = "Shift-JIS";
-        EncodingNames[Utf8] = "UTF-8";
-    }
 
     /// <summary>列出整组标签里所有能重读出不同结果的字段；没有候选时返回空列表。</summary>
     public static IReadOnlyList<FieldRepair> Scan(TrackTags tags)

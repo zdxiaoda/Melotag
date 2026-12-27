@@ -9,20 +9,36 @@
       <ResourceDictionary.MergedDictionaries>
         <!-- 桌面窗口自绘装饰主题；主窗口与模态子窗口共用（见 Platform/WindowChrome） -->
         <ResourceInclude Source="avares://Melotag.UI/Assets/WindowDecorations.axaml" />
+        <!-- 图标资源全局可用：主窗口、对话框与移动端共用同一套 24×24 描边图标 -->
+        <ResourceInclude Source="avares://Melotag.UI/Assets/Icons.axaml" />
       </ResourceDictionary.MergedDictionaries>
 
       <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
       <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
 
-      <!-- 品牌渐变（LOGO 同款：紫→青），欢迎横幅等品牌化界面元素共用 -->
+      <!-- 品牌多色渐变（LOGO 同款：粉→橙→黄→绿→青→紫），欢迎横幅、标题徽标与强调线共用 -->
       <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Color="#6E5BF5" Offset="0" />
-        <GradientStop Color="#18BED6" Offset="1" />
+        <GradientStop Color="#FF4D8D" Offset="0" />
+        <GradientStop Color="#FF8A3D" Offset="0.2" />
+        <GradientStop Color="#FFD93D" Offset="0.42" />
+        <GradientStop Color="#3DDC97" Offset="0.62" />
+        <GradientStop Color="#2EC5F5" Offset="0.82" />
+        <GradientStop Color="#7B5CFF" Offset="1" />
+      </LinearGradientBrush>
+
+      <!-- 深一档的同色系徽标渐变：28px 图标底板上承载白色图标时保证对比度 ≥ 3:1 -->
+      <LinearGradientBrush x:Key="BrandBadgeGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Color="#B92E62" Offset="0" />
+        <GradientStop Color="#B45216" Offset="0.2" />
+        <GradientStop Color="#806B0A" Offset="0.42" />
+        <GradientStop Color="#117A52" Offset="0.62" />
+        <GradientStop Color="#0F6C86" Offset="0.82" />
+        <GradientStop Color="#4B34B8" Offset="1" />
       </LinearGradientBrush>
 
       <!--
         品牌强调色接管 Fluent 的 SystemAccentColor 全套 7 个色阶：
-        亮色主题取渐变紫端（#6E5BF5），暗色主题取青端（#18BED6），
+        亮色主题取深一档的品牌紫（#6E5BF5，保证白底对比度），暗色主题取青端（#2EC5F5），
         选中/聚焦/悬停/按下等所有控件的强调色随之品牌化（见 docs/branding）。
       -->
       <ResourceDictionary.ThemeDictionaries>
@@ -37,13 +53,15 @@
 
           <!-- 选中标签页等强调文字色（与品牌强调色一致，亮色为紫、暗色为青） -->
           <SolidColorBrush x:Key="AccentTextBrush" Color="#6E5BF5" />
+          <SolidColorBrush x:Key="AccentSurfaceBrush" Color="#266E5BF5" />
+          <SolidColorBrush x:Key="AccentSurfaceHoverBrush" Color="#406E5BF5" />
           <!-- 状态列/确认队列的可视化配色（列表「已修改」用品牌紫） -->
           <SolidColorBrush x:Key="StatusModifiedBrush" Color="#6E5BF5" />
-          <SolidColorBrush x:Key="StatusSavedBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="StatusSavedBrush" Color="#147A3A" />
           <SolidColorBrush x:Key="StatusFailedBrush" Color="#D13438" />
           <SolidColorBrush x:Key="StatusSkippedBrush" Color="#6B7280" />
-          <SolidColorBrush x:Key="ScoreHighBrush" Color="#1B9E4B" />
-          <SolidColorBrush x:Key="ScoreMidBrush" Color="#C79A2E" />
+          <SolidColorBrush x:Key="ScoreHighBrush" Color="#147A3A" />
+          <SolidColorBrush x:Key="ScoreMidBrush" Color="#946B12" />
           <SolidColorBrush x:Key="ScoreLowBrush" Color="#D13438" />
         </ResourceDictionary>
         <!-- 未知/未指定主题变体（如默认/高对比度）时的回退：沿用亮色品牌配色，避免 DynamicResource 取不到 -->
@@ -56,24 +74,28 @@
           <Color x:Key="SystemAccentColorDark2">#4238AB</Color>
           <Color x:Key="SystemAccentColorDark3">#2D2782</Color>
           <SolidColorBrush x:Key="AccentTextBrush" Color="#6E5BF5" />
+          <SolidColorBrush x:Key="AccentSurfaceBrush" Color="#266E5BF5" />
+          <SolidColorBrush x:Key="AccentSurfaceHoverBrush" Color="#406E5BF5" />
           <SolidColorBrush x:Key="StatusModifiedBrush" Color="#6E5BF5" />
-          <SolidColorBrush x:Key="StatusSavedBrush" Color="#1B9E4B" />
+          <SolidColorBrush x:Key="StatusSavedBrush" Color="#147A3A" />
           <SolidColorBrush x:Key="StatusFailedBrush" Color="#D13438" />
           <SolidColorBrush x:Key="StatusSkippedBrush" Color="#6B7280" />
-          <SolidColorBrush x:Key="ScoreHighBrush" Color="#1B9E4B" />
-          <SolidColorBrush x:Key="ScoreMidBrush" Color="#C79A2E" />
+          <SolidColorBrush x:Key="ScoreHighBrush" Color="#147A3A" />
+          <SolidColorBrush x:Key="ScoreMidBrush" Color="#946B12" />
           <SolidColorBrush x:Key="ScoreLowBrush" Color="#D13438" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
-          <Color x:Key="SystemAccentColor">#18BED6</Color>
-          <Color x:Key="SystemAccentColorLight1">#41CADC</Color>
-          <Color x:Key="SystemAccentColorLight2">#6BD7E2</Color>
-          <Color x:Key="SystemAccentColorLight3">#95F0E8</Color>
-          <Color x:Key="SystemAccentColorDark1">#1399AF</Color>
-          <Color x:Key="SystemAccentColorDark2">#0E7A8B</Color>
-          <Color x:Key="SystemAccentColorDark3">#0A5C69</Color>
+          <Color x:Key="SystemAccentColor">#2EC5F5</Color>
+          <Color x:Key="SystemAccentColorLight1">#50D0F8</Color>
+          <Color x:Key="SystemAccentColorLight2">#75DCFA</Color>
+          <Color x:Key="SystemAccentColorLight3">#9BE7FC</Color>
+          <Color x:Key="SystemAccentColorDark1">#239EC5</Color>
+          <Color x:Key="SystemAccentColorDark2">#1B7F9E</Color>
+          <Color x:Key="SystemAccentColorDark3">#145F77</Color>
 
-          <SolidColorBrush x:Key="AccentTextBrush" Color="#18BED6" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#2EC5F5" />
+          <SolidColorBrush x:Key="AccentSurfaceBrush" Color="#332EC5F5" />
+          <SolidColorBrush x:Key="AccentSurfaceHoverBrush" Color="#4D2EC5F5" />
           <SolidColorBrush x:Key="StatusModifiedBrush" Color="#A99CF8" />
           <SolidColorBrush x:Key="StatusSavedBrush" Color="#4CC38A" />
           <SolidColorBrush x:Key="StatusFailedBrush" Color="#FF8090" />
@@ -105,8 +127,175 @@
       <Setter Property="Background" Value="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="12" />
       <Setter Property="Padding" Value="14" />
+    </Style>
+
+    <!-- 对话框标题栏左侧的品牌渐变徽标 -->
+    <Style Selector="Border.dialogIcon">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{StaticResource BrandBadgeGradientBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.dialogIcon Path">
+      <Setter Property="Width" Value="17" />
+      <Setter Property="Height" Value="17" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="White" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 对话框右上角图标关闭按钮 -->
+    <Style Selector="Button.dialogClose">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.dialogClose:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.dialogClose:pressed">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+    </Style>
+    <Style Selector="Button.dialogClose Path">
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- 对话框/工具栏里的图标操作按钮（纯图标 + Tooltip + AutomationProperties.Name） -->
+    <Style Selector="Button.ghostIcon, ToggleButton.ghostIcon">
+      <Setter Property="Width" Value="34" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.ghostIcon:pointerover, ToggleButton.ghostIcon:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon:pressed, ToggleButton.ghostIcon:pressed">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+    </Style>
+    <!-- Fluent 的 ToggleButton 模板会直接给 ContentPresenter 上强调色底，必须覆盖模板层，
+         否则选中态是实心紫底配紫色图标，几乎看不清。 -->
+    <Style Selector="ToggleButton.ghostIcon /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ToggleButton.ghostIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.ghostIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.ghostIcon:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.ghostIcon:checked:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSurfaceHoverBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.ghostIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon Path, ToggleButton.ghostIcon Path">
+      <Setter Property="Width" Value="19" />
+      <Setter Property="Height" Value="19" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon:pointerover Path, ToggleButton.ghostIcon:checked Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.ghostIcon:disabled Path, ToggleButton.ghostIcon:disabled Path">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- 窄屏/触屏把图标按钮放大到 44dp 命中区域，避免误触 -->
+    <Style Selector="UserControl.narrow Button.ghostIcon, UserControl.narrow ToggleButton.ghostIcon">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+    </Style>
+    <Style Selector="UserControl.narrow Button.dialogClose">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+    </Style>
+
+    <!-- 紧凑型图标按钮（列表排序、上下移等） -->
+    <Style Selector="Button.miniIcon">
+      <Setter Property="Width" Value="26" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.miniIcon:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.miniIcon Path">
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+
+    <!-- 分区标题：品牌色小图标 + 标题文字 -->
+    <Style Selector="Path.sectionIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 设置页左侧标签图标 -->
+    <Style Selector="Path.tabIcon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style Selector="TextBlock.section">

@@ -17,12 +17,14 @@ public sealed partial class LyricsHighlightOverlay : Control
     public static readonly StyledProperty<TextBox?> TargetProperty =
         AvaloniaProperty.Register<LyricsHighlightOverlay, TextBox?>(nameof(Target));
 
-    [GeneratedRegex(LrcDocument.TimeTokenPattern, RegexOptions.Compiled)]
+    [GeneratedRegex(LrcDocument.TimeTokenPattern)]
     private static partial Regex TimestampRegex();
 
     private TextBox? _hookedEditor;
     private TextPresenter? _presenter;
     private ScrollViewer? _scroller;
+    private IBrush? _highlightBrush;
+    private Color _highlightColor;
 
     public LyricsHighlightOverlay()
     {
@@ -133,7 +135,8 @@ public sealed partial class LyricsHighlightOverlay : Control
         var text = presenter.Text!;
         var layout = presenter.TextLayout;
         var brush = HighlightBrush();
-        foreach (Match match in TimestampRegex().Matches(text))
+        // 渲染发生在文本/滚动变化时：用 EnumerateMatches 避免每次绘制创建 Match 对象。
+        foreach (var match in TimestampRegex().EnumerateMatches(text))
         {
             foreach (var rect in layout.HitTestTextRange(match.Index, match.Length))
             {
@@ -143,12 +146,16 @@ public sealed partial class LyricsHighlightOverlay : Control
         }
     }
 
-    private static IBrush HighlightBrush()
+    private IBrush HighlightBrush()
     {
         var color = Color.FromArgb(46, 110, 96, 220);
         if (Application.Current?.TryFindResource("SystemAccentColor", out var resource) == true &&
             resource is Color accent)
             color = Color.FromArgb(44, accent.R, accent.G, accent.B);
-        return new SolidColorBrush(color);
+
+        if (_highlightBrush is not null && _highlightColor == color) return _highlightBrush;
+        _highlightColor = color;
+        _highlightBrush = new SolidColorBrush(color);
+        return _highlightBrush;
     }
 }

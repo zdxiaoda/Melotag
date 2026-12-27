@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
              xmlns:loc="using:Melotag.UI.Localization"
              x:Class="Melotag.UI.Dialogs.LyricsDialog">
@@ -18,38 +19,59 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.Lyrics}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconLyrics}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Lyrics}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
       <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
 
-        <!-- 顶部操作卡：在线搜索 + 文件读写 + 常用整理操作 -->
-        <Border Grid.Row="0" Classes="card">
-          <StackPanel Spacing="10">
+        <!-- 顶部操作卡：在线搜索 + 图标化的整理/读写操作，减少文字堆叠 -->
+        <Border Grid.Row="0" Classes="card" Padding="12">
+          <StackPanel Spacing="8">
             <WrapPanel>
               <Button Content="{loc:Tr Key=Lyrics.SearchOnline}" Click="OnSearch" Classes="accent" Margin="0,0,8,6" />
               <ProgressBar x:Name="Progress" IsIndeterminate="True" Width="90" IsVisible="False" Margin="0,0,8,6" />
               <ComboBox x:Name="ResultCombo" Classes="ctl" Width="300" Margin="0,0,8,6" SelectionChanged="OnResultChanged" />
             </WrapPanel>
             <WrapPanel>
-              <Button Content="{loc:Tr Key=Lyrics.NormalizeTimeTags}" Click="OnNormalizeTimeTags" Margin="0,0,8,6" />
-              <ToggleButton x:Name="OptionsToggle" Content="{loc:Tr Key=Lyrics.Options}" Click="OnOptionsToggled" Margin="0,0,8,6" />
-              <Button Content="{loc:Tr Key=Lyrics.ApplyOps}" Click="OnApplyOps" Margin="0,0,16,6" />
-              <Button Content="{loc:Tr Key=Lyrics.ImportLrc}" Click="OnImport" Margin="0,0,8,6" />
-              <Button Content="{loc:Tr Key=Lyrics.SaveLrc}" Click="OnSaveLrc" Margin="0,0,8,6" />
-              <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+              <Button Classes="ghostIcon" Click="OnNormalizeTimeTags"
+                      ToolTip.Tip="{loc:Tr Key=Lyrics.NormalizeTimeTags}" AutomationProperties.Name="{loc:Tr Key=Lyrics.NormalizeTimeTags}">
+                <Path Data="{StaticResource IconClock}" />
+              </Button>
+              <ToggleButton x:Name="OptionsToggle" Classes="ghostIcon" Click="OnOptionsToggled"
+                            ToolTip.Tip="{loc:Tr Key=Lyrics.Options}" AutomationProperties.Name="{loc:Tr Key=Lyrics.Options}">
+                <Path Data="{StaticResource IconSliders}" />
+              </ToggleButton>
+              <Button Classes="ghostIcon" Click="OnApplyOps"
+                      ToolTip.Tip="{loc:Tr Key=Lyrics.ApplyOps}" AutomationProperties.Name="{loc:Tr Key=Lyrics.ApplyOps}">
+                <Path Data="{StaticResource IconCheck}" />
+              </Button>
+              <Border Width="1" Height="18" Margin="4,0" VerticalAlignment="Center"
+                      Background="{DynamicResource ControlStrokeColorDefaultBrush}" />
+              <Button Classes="ghostIcon" Click="OnImport"
+                      ToolTip.Tip="{loc:Tr Key=Lyrics.ImportLrc}" AutomationProperties.Name="{loc:Tr Key=Lyrics.ImportLrc}">
+                <Path Data="{StaticResource IconImport}" />
+              </Button>
+              <Button Classes="ghostIcon" Click="OnSaveLrc"
+                      ToolTip.Tip="{loc:Tr Key=Lyrics.SaveLrc}" AutomationProperties.Name="{loc:Tr Key=Lyrics.SaveLrc}">
+                <Path Data="{StaticResource IconSave}" />
+              </Button>
+              <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="{loc:Tr Key=Lyrics.Encoding}" VerticalAlignment="Center" Classes="fieldLabel" />
                 <ComboBox x:Name="EncodingCombo" Width="110" />
               </StackPanel>
             </WrapPanel>
-            <TextBlock x:Name="Status" Classes="hint" />
+            <TextBlock x:Name="Status" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </Border>
 
@@ -74,8 +96,12 @@
               <StackPanel Orientation="Horizontal" Spacing="6">
                 <TextBlock Text="{loc:Tr Key=Lyrics.GoToLine}" VerticalAlignment="Center" Classes="fieldLabel" />
                 <NumericUpDown x:Name="LineBox" Width="130" Minimum="1" Maximum="999999" Increment="1" Value="1" />
-                <Button Content="{loc:Tr Key=Lyrics.Jump}" Click="OnJumpLine" />
-                <TextBlock x:Name="LineStatus" VerticalAlignment="Center" Classes="hint" />
+                <Button Classes="ghostIcon" Click="OnJumpLine"
+                        ToolTip.Tip="{loc:Tr Key=Lyrics.Jump}" AutomationProperties.Name="{loc:Tr Key=Lyrics.Jump}">
+                  <Path Data="{StaticResource IconJump}" />
+                </Button>
+                <TextBlock x:Name="LineStatus" VerticalAlignment="Center" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
               <CheckBox Grid.Column="2" x:Name="WrapBox" Content="{loc:Tr Key=Lyrics.AutoWrap}" IsChecked="True"
                         IsCheckedChanged="OnWrapChanged" VerticalAlignment="Center" />
@@ -92,7 +118,8 @@
         </Border>
 
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap" />
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.OK}" Click="OnOk" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
         </Grid>

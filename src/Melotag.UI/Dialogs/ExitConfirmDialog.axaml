@@ -14,14 +14,16 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.ExitConfirm}" FontSize="16" FontWeight="SemiBold"
-                     VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconExit}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.ExitConfirm}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -33,10 +35,8 @@
 
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
-          <Button Grid.Column="2" Content="{loc:Tr Key=Exit.SaveAndExit}"
-                  Click="OnSaveAndExit" Classes="accent" />
-          <Button Grid.Column="3" Content="{loc:Tr Key=Exit.ExitWithoutSave}"
-                  Click="OnExitWithoutSave" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=Exit.ExitWithoutSave}" Click="OnExitWithoutSave" />
+          <Button Grid.Column="3" Content="{loc:Tr Key=Exit.SaveAndExit}" Click="OnSaveAndExit" Classes="accent" />
         </Grid>
       </Grid>
     </Grid>

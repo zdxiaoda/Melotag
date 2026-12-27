@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
              x:Class="Melotag.UI.Dialogs.BatchEditDialog">
 
@@ -14,13 +15,16 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.BatchEdit}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconBatchEdit}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.BatchEdit}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -83,7 +87,8 @@
         </Border>
 
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" />
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" x:Name="ApplyButton" Content="{loc:Tr Key=Button.Apply}" Click="OnApply" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
         </Grid>

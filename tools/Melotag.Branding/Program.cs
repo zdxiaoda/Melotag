@@ -9,8 +9,16 @@ using SkiaSharp;
 /// </summary>
 internal static class Program
 {
-    private const double Gx0 = 0x6E, Gy0 = 0x5B, Gz0 = 0xF5; // #6E5BF5
-    private const double Gx1 = 0x18, Gy1 = 0xBE, Gz1 = 0xD6; // #18BED6
+    // 品牌多色渐变：珊瑚粉 → 橙 → 明黄 → 薄荷绿 → 天青 → 紫，与 App.axaml 的 BrandGradientBrush 保持一致。
+    private static readonly (double Offset, double R, double G, double B)[] GradientStops =
+    [
+        (0.00, 0xFF, 0x4D, 0x8D), // #FF4D8D
+        (0.20, 0xFF, 0x8A, 0x3D), // #FF8A3D
+        (0.42, 0xFF, 0xD9, 0x3D), // #FFD93D
+        (0.62, 0x3D, 0xDC, 0x97), // #3DDC97
+        (0.82, 0x2E, 0xC5, 0xF5), // #2EC5F5
+        (1.00, 0x7B, 0x5C, 0xFF), // #7B5CFF
+    ];
 
     private static int Main(string[] args)
     {
@@ -59,21 +67,49 @@ internal static class Program
         if (tile <= 0) return default;
 
         var t = Math.Clamp((x * 0.45 + y * 0.55 - 0.09) / 0.82, 0, 1);
-        var result = new Shape(
-            (Gx0 + (Gx1 - Gx0) * t) / 255,
-            (Gy0 + (Gy1 - Gy0) * t) / 255,
-            (Gz0 + (Gz1 - Gz0) * t) / 255,
-            tile);
+        var (gr, gg, gb) = SampleGradient(t);
+        var result = new Shape(gr / 255, gg / 255, gb / 255, tile);
 
-        var mark = variant == Variant.WaveWithHole
-            ? Waveform(x, y)
-            : Math.Max(
-                Math.Max(
-                    Coverage(RoundRect(x, y, 0.354, 0.575, 0.054, 0.165, 0.054), size),
-                    Coverage(RoundRect(x, y, 0.525, 0.575, 0.054, 0.275, 0.054), size)),
-                Coverage(RoundRect(x, y, 0.696, 0.575, 0.054, 0.208, 0.054), size));
+        if (variant == Variant.WaveWithHole)
+        {
+            var wave = Waveform(x, y);
+            return wave > 0 ? Over(new Shape(1, 1, 1, wave), result) : result;
+        }
 
+        // 白色音符条外的深色描边：多色渐变中的黄/绿/青段很亮，描边保证小尺寸也能辨清音符。
+        var edge = BarsCoverage(x, y, 0.015, size);
+        if (edge > 0)
+            result = Over(new Shape(0x1E / 255.0, 0x14 / 255.0, 0x3F / 255.0, edge), result);
+
+        var mark = BarsCoverage(x, y, 0, size);
         return mark > 0 ? Over(new Shape(1, 1, 1, mark), result) : result;
+    }
+
+    private static double BarsCoverage(double x, double y, double expand, int size) =>
+        Math.Max(
+            Math.Max(
+                Coverage(RoundRect(x, y, 0.354, 0.575, 0.054 + expand, 0.165 + expand, 0.054 + expand), size),
+                Coverage(RoundRect(x, y, 0.525, 0.575, 0.054 + expand, 0.275 + expand, 0.054 + expand), size)),
+            Coverage(RoundRect(x, y, 0.696, 0.575, 0.054 + expand, 0.208 + expand, 0.054 + expand), size));
+
+    private static (double R, double G, double B) SampleGradient(double t)
+    {
+        t = Math.Clamp(t, 0, 1);
+        for (var i = 0; i < GradientStops.Length - 1; i++)
+        {
+            var a = GradientStops[i];
+            var b = GradientStops[i + 1];
+            if (t > b.Offset) continue;
+
+            var k = (t - a.Offset) / (b.Offset - a.Offset);
+            return (
+                a.R + (b.R - a.R) * k,
+                a.G + (b.G - a.G) * k,
+                a.B + (b.B - a.B) * k);
+        }
+
+        var last = GradientStops[^1];
+        return (last.R, last.G, last.B);
     }
 
     private static double Waveform(double x, double y)
@@ -245,7 +281,15 @@ internal static class Program
             File.WriteAllBytes(Path.Combine(docs, "melotag-logo.png"), EncodePng(logo));
 
         using (var logo = Render(256, variant))
-            File.WriteAllBytes(Path.Combine(uiAssets, "melotag-logo.png"), EncodePng(logo));
+        {
+            var png = EncodePng(logo);
+            File.WriteAllBytes(Path.Combine(uiAssets, "melotag-logo.png"), png);
+
+            // Android 启动图标与桌面 LOGO 保持同一版本。
+            var android = Path.Combine(root, "src", "Melotag.Android");
+            if (Directory.Exists(android))
+                File.WriteAllBytes(Path.Combine(android, "Icon.png"), png);
+        }
 
         // 系统托盘图标：只在窗口隐藏时显示，按 32px 渲染即可（高分屏由系统缩放）。
         using (var tray = Render(32, variant))
@@ -286,7 +330,19 @@ internal static class Program
 
         using (var surface = SKSurface.Create(new SKImageInfo(310, 150)))
         {
-            surface.Canvas.Clear(new SKColor(0x6E, 0x5B, 0xF5));
+            using (var paint = new SKPaint
+            {
+                Shader = SKShader.CreateLinearGradient(
+                    new SKPoint(0, 0),
+                    new SKPoint(310, 150),
+                    GradientStops.Select(s => new SKColor((byte)s.R, (byte)s.G, (byte)s.B)).ToArray(),
+                    GradientStops.Select(s => (float)s.Offset).ToArray(),
+                    SKShaderTileMode.Clamp),
+            })
+            {
+                surface.Canvas.DrawRect(new SKRect(0, 0, 310, 150), paint);
+            }
+
             using var logo = Render(150, variant);
             using var image = SKImage.FromBitmap(logo);
             surface.Canvas.DrawImage(image, (310 - 150) / 2f, 0, SKSamplingOptions.Default, null);

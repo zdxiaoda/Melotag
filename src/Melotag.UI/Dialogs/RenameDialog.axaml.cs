@@ -33,6 +33,9 @@ public partial class RenameDialog : ModalView
     private readonly RenameService _rename = new();
     private readonly List<(int Group, ComboBox Box)> _groupBoxes = [];
 
+    /// <summary>应用成功时写入的完成提示，供主窗口关闭对话框后同步到状态栏。</summary>
+    public string? ResultMessage { get; private set; }
+
     public RenameDialog()
     {
         InitializeComponent();
@@ -242,7 +245,8 @@ public partial class RenameDialog : ModalView
             }
         }
 
-        Message.Text = Localizer.F("Rename.Applied", applied, failed);
+        ResultMessage = Localizer.F("Rename.Applied", applied, failed);
+        Message.Text = ResultMessage;
         if (applied > 0) Close(true);
     }
 
@@ -265,7 +269,8 @@ public partial class RenameDialog : ModalView
             applied++;
         }
 
-        Message.Text = Localizer.F("Rename.TagsUpdated", applied);
+        ResultMessage = Localizer.F("Rename.TagsUpdated", applied);
+        Message.Text = ResultMessage;
         if (applied > 0) Close(true);
     }
 

@@ -464,8 +464,16 @@ public partial class MainWindow : Window
     /// <summary>复制为 TSV，列集合跟随当前可见列。</summary>
     private string BuildTsv(IEnumerable<TrackRowViewModel> rows)
     {
-        static string Clean(string? value) =>
-            (value ?? "").Replace('\t', ' ').Replace('\r', ' ').Replace('\n', ' ');
+        static string Clean(string? value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            if (value.AsSpan().IndexOfAny('\t', '\r', '\n') < 0) return value;
+
+            var builder = new StringBuilder(value.Length);
+            foreach (var ch in value)
+                builder.Append(ch is '\t' or '\r' or '\n' ? ' ' : ch);
+            return builder.ToString();
+        }
 
         var ids = TracksGrid.Columns
             .OrderBy(c => c.DisplayIndex)
@@ -553,7 +561,9 @@ public partial class MainWindow : Window
 
         // 传快照：对话框存续期间列表可能被后台导入并发修改。
         var dialog = new RenameDialog(Vm.AllTracks.ToList(), new WindowsSafeNamePolicy(), Vm.HistoryStore);
-        await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.Rename"), 780, 640);
+        var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.Rename"), 780, 640);
+        if (result is true && dialog.ResultMessage is { Length: > 0 } message)
+            Vm.StatusText = message;
         Vm.RefreshSort();
     }
 

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.CoverDialog">
 
@@ -17,19 +18,23 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.Cover}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconCover}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Cover}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
       <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="*,Auto" RowSpacing="10">
         <Border Grid.Row="0" Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
-                CornerRadius="6" Padding="8" MinHeight="180">
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                CornerRadius="12" Padding="8" MinHeight="180">
           <Grid>
             <Image x:Name="Preview" Stretch="Uniform" />
             <TextBlock x:Name="Placeholder" Text="{loc:Tr Key=Cover.NoCover}" Opacity="0.5"
@@ -44,18 +49,31 @@
             <ComboBox x:Name="ResultCombo" Classes="ctl" Width="260" Margin="0,0,8,6" SelectionChanged="OnResultChanged" />
           </WrapPanel>
           <WrapPanel>
-            <Button Content="{loc:Tr Key=Cover.PickLocal}" Click="OnPickLocal" Margin="0,0,8,6" />
-            <Button Content="{loc:Tr Key=Cover.Export}" Click="OnExport" Margin="0,0,8,6" />
-            <Button Content="{loc:Tr Key=Cover.Remove}" Click="OnRemove" Margin="0,0,8,6" />
-            <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,8,6">
-              <TextBlock Text="{loc:Tr Key=Cover.MaxSize}" VerticalAlignment="Center" />
-              <NumericUpDown x:Name="MaxSizeBox" Width="110" Minimum="64" Maximum="10240" Increment="64" />
+            <Button Classes="ghostIcon" Click="OnPickLocal"
+                    ToolTip.Tip="{loc:Tr Key=Cover.PickLocal}" AutomationProperties.Name="{loc:Tr Key=Cover.PickLocal}">
+              <Path Data="{StaticResource IconImport}" />
+            </Button>
+            <Button Classes="ghostIcon" Click="OnExport"
+                    ToolTip.Tip="{loc:Tr Key=Cover.Export}" AutomationProperties.Name="{loc:Tr Key=Cover.Export}">
+              <Path Data="{StaticResource IconExport}" />
+            </Button>
+            <Button Classes="ghostIcon" Click="OnRemove"
+                    ToolTip.Tip="{loc:Tr Key=Cover.Remove}" AutomationProperties.Name="{loc:Tr Key=Cover.Remove}">
+              <Path Data="{StaticResource IconTrash}" />
+            </Button>
+            <Border Width="1" Height="18" Margin="6,0" VerticalAlignment="Center"
+                    Background="{DynamicResource ControlStrokeColorDefaultBrush}" />
+            <StackPanel Orientation="Horizontal" Spacing="6" Margin="4,0,8,0" VerticalAlignment="Center">
+              <TextBlock Text="{loc:Tr Key=Cover.MaxSize}" VerticalAlignment="Center" Classes="fieldLabel" />
+              <NumericUpDown x:Name="MaxSizeBox" Width="136" Minimum="64" Maximum="10240" Increment="64" />
             </StackPanel>
           </WrapPanel>
-          <TextBlock x:Name="Status" Opacity="0.7" TextWrapping="Wrap" />
+          <TextBlock x:Name="Status" Opacity="0.7" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
 
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap" />
+            <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
             <Button Grid.Column="1" Content="{loc:Tr Key=Button.OK}" Click="OnOk" Classes="accent" />
             <Button Grid.Column="2" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
           </Grid>

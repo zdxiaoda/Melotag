@@ -12,16 +12,20 @@ public sealed class LrcLine
 }
 
 /// <summary>LRC 解析与处理：重排/移除/偏移时间标签、去空行、去头部标签、合并译文。</summary>
-public sealed class LrcDocument
+public sealed partial class LrcDocument
 {
     /// <summary>时间戳的匹配模式；歌词编辑器的着色层共用同一份，避免两边各写一份而出现「解析得出但高亮不出」的缝隙。</summary>
     public const string TimeTokenPattern = @"\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]";
 
-    private static readonly Regex TimeToken = new(TimeTokenPattern, RegexOptions.Compiled);
-    private static readonly Regex HeadTag = new(@"^\[[A-Za-z][A-Za-z0-9_-]*:[^\]]*\]$", RegexOptions.Compiled);
+    [GeneratedRegex(TimeTokenPattern)]
+    private static partial Regex TimeToken();
+
+    [GeneratedRegex(@"^\[[A-Za-z][A-Za-z0-9_-]*:[^\]]*\]$")]
+    private static partial Regex HeadTag();
 
     /// <summary>[offset:±毫秒] 头部标签，用于整体平移时间轴。</summary>
-    private static readonly Regex OffsetTag = new(@"^\[\s*offset\s*:\s*([+-]?\d+)\s*\]$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^\[\s*offset\s*:\s*([+-]?\d+)\s*\]$", RegexOptions.IgnoreCase)]
+    private static partial Regex OffsetTag();
 
     public List<LrcLine> Lines { get; } = [];
 
@@ -30,21 +34,31 @@ public sealed class LrcDocument
         var doc = new LrcDocument();
 
         // 行首可能有被当作正文的 BOM（从网络/子串拼接来的歌词常见）
-        var body = text.Length > 0 && text[0] == '\uFEFF' ? text[1..] : text;
+        var body = text.Length > 0 && text[0] == '\uFEFF' ? text.AsSpan(1) : text.AsSpan();
         var offsetMs = 0;
+        var pos = 0;
 
-        foreach (var raw in body.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
+        // 逐行扫描，避免 Replace 两份整串拷贝与 Split 的 string[] 分配。
+        while (true)
         {
+            var end = pos;
+            while (end < body.Length && body[end] is not ('\r' or '\n')) end++;
+
+            var raw = body[pos..end].ToString();
             var line = new LrcLine();
             var consumed = ParseTimeTags(raw, line);
             line.Text = consumed > 0 ? raw[consumed..] : raw;
             doc.Lines.Add(line);
 
-            if (!line.HasTime && OffsetTag.Match(line.Text.Trim()) is { Success: true } offset &&
-                int.TryParse(offset.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
+            if (!line.HasTime && OffsetTag().Match(line.Text.Trim()) is { Success: true } offset &&
+                int.TryParse(offset.Groups[1].ValueSpan, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
             {
                 offsetMs += ms;
             }
+
+            if (end >= body.Length) break;
+            if (body[end] == '\r' && end + 1 < body.Length && body[end + 1] == '\n') end++;
+            pos = end + 1;
         }
 
         // 整体应用 [offset:]，而不是留在正文里由调用方自行处理
@@ -60,7 +74,7 @@ public sealed class LrcDocument
 
         while (true)
         {
-            var m = TimeToken.Match(raw, consumed);
+            var m = TimeToken().Match(raw, consumed);
             if (!m.Success || m.Index != consumed) break;
 
             line.Times.Add(ToTimeSpan(m));
@@ -75,7 +89,7 @@ public sealed class LrcDocument
             if (probe == consumed) continue;   // 紧邻下一个标签，交给下一轮直接匹配
             if (probe >= raw.Length) break;
 
-            var next = TimeToken.Match(raw, probe);
+            var next = TimeToken().Match(raw, probe);
             if (!next.Success || next.Index != probe) break;
 
             consumed = probe;
@@ -86,11 +100,12 @@ public sealed class LrcDocument
 
     private static TimeSpan ToTimeSpan(Match m)
     {
-        var minutes = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
-        var seconds = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
-        var fraction = m.Groups[3].Success ? m.Groups[3].Value : "0";
+        var minutes = int.Parse(m.Groups[1].ValueSpan, CultureInfo.InvariantCulture);
+        var seconds = int.Parse(m.Groups[2].ValueSpan, CultureInfo.InvariantCulture);
+        var fraction = m.Groups[3].Success ? m.Groups[3].ValueSpan : ReadOnlySpan<char>.Empty;
         var ms = fraction.Length switch
         {
+            0 => 0,
             1 => int.Parse(fraction, CultureInfo.InvariantCulture) * 100,
             2 => int.Parse(fraction, CultureInfo.InvariantCulture) * 10,
             _ => int.Parse(fraction[..3], CultureInfo.InvariantCulture),
@@ -145,7 +160,7 @@ public sealed class LrcDocument
     /// 时间精度与 <see cref="ToLrcText"/> 一致：三位小数的毫秒会被截到百分之一秒。
     /// </summary>
     public static string NormalizeTimeTagWidths(string text) =>
-        TimeToken.Replace(text, match => FormatTime(ToTimeSpan(match)));
+        TimeToken().Replace(text, match => FormatTime(ToTimeSpan(match)));
 
     /// <summary>
     /// 整体平移时间轴。若平移会让最早的一行低于 0，则统一按最早时间截断（等价于把最早一行挪到 0），
@@ -178,7 +193,7 @@ public sealed class LrcDocument
     public void RemoveBlankLines() => Lines.RemoveAll(l => string.IsNullOrWhiteSpace(l.Text));
 
     /// <summary>删除 [ti:]、[ar:]、[offset:] 这类头部元信息行，保留正文时间轴。</summary>
-    public void RemoveHeadTags() => Lines.RemoveAll(l => !l.HasTime && HeadTag.IsMatch(l.Text.Trim()));
+    public void RemoveHeadTags() => Lines.RemoveAll(l => !l.HasTime && HeadTag().IsMatch(l.Text.AsSpan().Trim()));
 
     /// <summary>把译文按相同时间戳合并到原文行尾（原文 + 连接符 + 译文）。</summary>
     public void MergeTranslation(LrcDocument translated, string connector)
@@ -193,7 +208,7 @@ public sealed class LrcDocument
             var text = line.Text.Trim();
             if (!line.HasTime)
             {
-                if (HeadTag.IsMatch(text)) continue;
+                if (HeadTag().IsMatch(text)) continue;
                 untimedTexts.Add(text);
                 continue;
             }
@@ -213,7 +228,7 @@ public sealed class LrcDocument
             if (!line.HasTime)
             {
                 // 无时间轴的原文行按行序回退匹配
-                if (string.IsNullOrWhiteSpace(line.Text) || HeadTag.IsMatch(line.Text.Trim())) continue;
+                if (string.IsNullOrWhiteSpace(line.Text) || HeadTag().IsMatch(line.Text.AsSpan().Trim())) continue;
                 if (untimedIndex >= untimedTexts.Count) continue;
 
                 AppendTranslation(line, untimedTexts[untimedIndex++], connector);

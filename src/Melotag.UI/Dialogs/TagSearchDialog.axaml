@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.TagSearchDialog">
 
@@ -22,13 +23,16 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.TagSearch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconOnline}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.TagSearch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -36,7 +40,10 @@
 
         <Border Grid.Row="0" Classes="card">
           <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
-            <TextBlock Classes="section" Text="{loc:Tr Key=Search.Conditions}" />
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Path Classes="sectionIcon" Data="{StaticResource IconSearch}" />
+              <TextBlock Classes="section" Text="{loc:Tr Key=Search.Conditions}" VerticalAlignment="Center" />
+            </StackPanel>
             <Grid Grid.Row="1" ColumnDefinitions="*,*,*,Auto" ColumnSpacing="12">
               <StackPanel Grid.Column="0" Spacing="4">
                 <TextBlock Classes="fieldLabel" Text="{loc:Tr Key=Field.Title}" />
@@ -61,7 +68,8 @@
           <ComboBox Grid.Column="1" x:Name="SourceFilterBox" Classes="ctl" Width="220"
                     SelectionChanged="OnSourceFilterChanged" />
           <TextBlock Grid.Column="2" x:Name="Status" VerticalAlignment="Center"
-                     Opacity="0.7" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                     Opacity="0.7" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <ProgressBar Grid.Column="3" x:Name="Progress" IsIndeterminate="True" Width="110"
                        IsVisible="False" VerticalAlignment="Center" />
         </Grid>

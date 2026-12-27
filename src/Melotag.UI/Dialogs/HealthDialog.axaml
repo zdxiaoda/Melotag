@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
              x:Class="Melotag.UI.Dialogs.HealthDialog">
 
@@ -14,13 +15,16 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.Health}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnClose" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconHealth}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Health}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnClose"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -28,7 +32,10 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12">
           <CheckBox x:Name="CoverSizeCheck" Content="{loc:Tr Key=Health.CheckCoverSize}"
                     IsCheckedChanged="OnOptionChanged" />
-          <Button Content="{loc:Tr Key=Health.Rescan}" Click="OnRescan" />
+          <Button Classes="ghostIcon" Click="OnRescan"
+                  ToolTip.Tip="{loc:Tr Key=Health.Rescan}" AutomationProperties.Name="{loc:Tr Key=Health.Rescan}">
+            <Path Data="{StaticResource IconReload}" />
+          </Button>
         </StackPanel>
 
         <TextBlock Grid.Row="1" x:Name="SummaryText" Classes="hint" />
@@ -50,7 +57,8 @@
         </Border>
 
         <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" />
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" x:Name="FixButton" Click="OnFix" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
         </Grid>

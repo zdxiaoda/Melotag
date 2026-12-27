@@ -32,26 +32,42 @@ public static class AboutContent
     {
         var stack = new StackPanel { Spacing = 10 };
 
-        stack.Children.Add(new Image
+        // 用 Grid 而非水平 StackPanel：右列拿到剩余宽度，窄屏长描述才能正常换行。
+        var header = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+            ColumnSpacing = 14,
+        };
+        var logo = new Image
         {
             Source = Logo.Value,
             Width = 64,
             Height = 64,
-            HorizontalAlignment = HorizontalAlignment.Left,
-        });
-
-        stack.Children.Add(new TextBlock
+        };
+        header.Children.Add(logo);
+        var headerText = new StackPanel
         {
-            Text = $"{AppInfo.DisplayName} {AppInfo.Version}",
-            FontFamily = BrandFont.Value,
-            FontSize = 18,
-        });
-
-        stack.Children.Add(new TextBlock
-        {
-            Text = Localizer.T("App.Description"),
-            TextWrapping = TextWrapping.Wrap,
-        });
+            Spacing = 3,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = $"{AppInfo.DisplayName} {AppInfo.Version}",
+                    FontFamily = BrandFont.Value,
+                    FontSize = 20,
+                },
+                new TextBlock
+                {
+                    Text = Localizer.T("App.Description"),
+                    Opacity = 0.75,
+                    TextWrapping = TextWrapping.Wrap,
+                },
+            },
+        };
+        Grid.SetColumn(headerText, 1);
+        header.Children.Add(headerText);
+        stack.Children.Add(header);
 
         stack.Children.Add(new TextBlock
         {

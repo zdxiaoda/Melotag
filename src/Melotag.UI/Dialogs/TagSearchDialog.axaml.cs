@@ -25,6 +25,7 @@ public partial class TagSearchDialog : ModalView
     private readonly Dictionary<string, string> _sourceNames = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyList<TagCandidate> _allResults = [];
     private bool _updatingFilter;
+    private bool _searched;
     private CancellationTokenSource? _cts;
     private int _searchVersion;
 
@@ -94,7 +95,8 @@ public partial class TagSearchDialog : ModalView
         Status.Text = Localizer.T("Search.Searching");
         ResultsList.ItemsSource = null;
         _allResults = [];
-        EmptyHint.IsVisible = true;
+        _searched = true;
+        EmptyHint.IsVisible = false;
 
         var query = new TagQuery
         {
@@ -122,14 +124,6 @@ public partial class TagSearchDialog : ModalView
             _allResults = results;
             UpdateFilterOptions(results);
             ApplyFilter();
-
-            // 源级错误已按国内/国际分组展示在状态行里；没有错误但无结果时补充 AcoustID 提示。
-            var acoustId = _search.Find("acoustid");
-            if (results.Count == 0
-                && acoustId is { IsConfigured: true, LastError: null }
-                && _row?.Source is not null
-                && _settings.Sources.Tags.Contains("acoustid", StringComparer.OrdinalIgnoreCase))
-                Status.Text = $"{Status.Text} · {Localizer.T("Search.AcoustIdNoMatch")}";
         }
         catch (OperationCanceledException)
         {
@@ -194,7 +188,8 @@ public partial class TagSearchDialog : ModalView
 
         var rows = visible.Select(ToRow).ToList();
         ResultsList.ItemsSource = rows;
-        EmptyHint.IsVisible = rows.Count == 0;
+        // 搜索后无结果由状态行统一说明，列表区不再重复显示“输入关键词开始搜索”。
+        EmptyHint.IsVisible = rows.Count == 0 && !_searched;
         if (rows.Count > 0) ResultsList.SelectedItem = rows[0];
 
         var status = rows.Count == 0

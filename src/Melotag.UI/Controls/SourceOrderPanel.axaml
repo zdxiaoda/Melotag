@@ -12,15 +12,18 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate>
               <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,1">
-                <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center" />
+                <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding Name}" />
                 <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center"
                            TextTrimming="CharacterEllipsis" />
-                <Button Grid.Column="2" Content="↑" Width="26" Height="24" Padding="0"
-                        FontSize="12" HorizontalContentAlignment="Center"
-                        Click="OnMoveUp" ToolTip.Tip="{loc:Tr Key=Button.MoveUp}" AutomationProperties.Name="{loc:Tr Key=Button.MoveUp}" />
-                <Button Grid.Column="3" Content="↓" Width="26" Height="24" Padding="0"
-                        FontSize="12" HorizontalContentAlignment="Center"
-                        Click="OnMoveDown" ToolTip.Tip="{loc:Tr Key=Button.MoveDown}" AutomationProperties.Name="{loc:Tr Key=Button.MoveDown}" />
+                <Button Grid.Column="2" Classes="miniIcon"
+                        Click="OnMoveUp" ToolTip.Tip="{loc:Tr Key=Button.MoveUp}" AutomationProperties.Name="{loc:Tr Key=Button.MoveUp}">
+                  <Path Data="{StaticResource IconChevronUp}" />
+                </Button>
+                <Button Grid.Column="3" Classes="miniIcon"
+                        Click="OnMoveDown" ToolTip.Tip="{loc:Tr Key=Button.MoveDown}" AutomationProperties.Name="{loc:Tr Key=Button.MoveDown}">
+                  <Path Data="{StaticResource IconChevronDown}" />
+                </Button>
               </Grid>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
@@ -28,10 +31,10 @@
       </ScrollViewer>
     </Border>
 
-    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
       <Button Content="{loc:Tr Key=Button.ResetDefault}" FontSize="12" Padding="10,4" Click="OnReset" />
-      <TextBlock Text="{loc:Tr Key=SourceOrder.Hint}"
-                 FontSize="11" Opacity="0.55" VerticalAlignment="Center" />
-    </StackPanel>
+      <TextBlock Grid.Column="1" Text="{loc:Tr Key=SourceOrder.Hint}"
+                 FontSize="11" Opacity="0.55" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </Grid>
   </Grid>
 </UserControl>

@@ -45,7 +45,7 @@ internal static class ChangelogUi
         MarkSeen(viewModel, version);
     }
 
-    /// <summary>品牌渐变横幅：LOGO 同款紫→青渐变 + 品牌字体，大版本的仪式感。</summary>
+    /// <summary>品牌渐变横幅：LOGO 同款多色渐变 + 品牌字体，大版本的仪式感。</summary>
     private static Control BuildBanner(string version)
     {
         var app = Application.Current;
@@ -64,26 +64,32 @@ internal static class ChangelogUi
         return new Border
         {
             Background = gradient,
-            CornerRadius = new CornerRadius(10),
-            Padding = new Thickness(18, 14),
-            Child = new StackPanel
+            CornerRadius = new CornerRadius(12),
+            Child = new Border
             {
-                Spacing = 2,
-                Children =
+                // 多色渐变上有亮黄/薄荷色区域，叠一层半透明暗色保证白色文字在所有色段都清晰。
+                Background = new SolidColorBrush(Color.FromArgb(0x80, 0x14, 0x0C, 0x2E)),
+                CornerRadius = new CornerRadius(12),
+                Padding = new Thickness(18, 14),
+                Child = new StackPanel
                 {
-                    new TextBlock
+                    Spacing = 2,
+                    Children =
                     {
-                        Text = Localizer.T("App.Name"),
-                        FontFamily = brandFont,
-                        FontSize = 22,
-                        Foreground = Brushes.White,
-                    },
-                    new TextBlock
-                    {
-                        Text = $"{version} · {Localizer.T("WhatsNew.Tagline")}",
-                        FontSize = 12,
-                        Foreground = Brushes.White,
-                        Opacity = 0.92,
+                        new TextBlock
+                        {
+                            Text = Localizer.T("App.Name"),
+                            FontFamily = brandFont,
+                            FontSize = 22,
+                            Foreground = Brushes.White,
+                        },
+                        new TextBlock
+                        {
+                            Text = $"{version} · {Localizer.T("WhatsNew.Tagline")}",
+                            FontSize = 12,
+                            Foreground = Brushes.White,
+                            Opacity = 0.92,
+                        },
                     },
                 },
             },

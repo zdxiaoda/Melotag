@@ -34,9 +34,6 @@ public partial class App : Application
         ApplyUiFont();
         Localizer.Instance.LanguageChanged += ApplyUiFont;
 
-        // 窗口圆角开关（默认开启）：必须在创建任何窗口之前注入。
-        Platform.WindowChrome.RoundedCorners = settings.Ui.RoundWindowCorners;
-
         RequestedThemeVariant = settings.Ui.Theme switch
         {
             "Dark" => Avalonia.Styling.ThemeVariant.Dark,

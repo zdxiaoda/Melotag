@@ -1,26 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
              xmlns:loc="using:Melotag.UI.Localization"
              x:Class="Melotag.UI.Dialogs.SettingsDialog">
 
   <UserControl.Styles>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource ControlStrokeColorDefaultBrush}" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="14" />
-    </Style>
-    <Style Selector="TextBlock.section">
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="FontSize" Value="14" />
-    </Style>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Opacity" Value="0.6" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
     <Style Selector="StackPanel.settingRow">
       <Setter Property="Spacing" Value="6" />
     </Style>
@@ -51,6 +36,14 @@
       <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="TabItem:selected Path.tabIcon">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="StackPanel.tabHeader">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="8" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
@@ -61,10 +54,13 @@
       <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.Settings}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnCancel" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconSettings}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Settings}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -72,7 +68,13 @@
         <TabControl Grid.Row="0" x:Name="RootTabs" Padding="0" TabStripPlacement="Left">
 
           <!-- 搜索 -->
-          <TabItem Header="{loc:Tr Key=Settings.Search}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Search}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconSearch}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Search}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
@@ -97,12 +99,22 @@
           </TabItem>
 
           <!-- 在线源 -->
-          <TabItem Header="{loc:Tr Key=Settings.Sources}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Sources}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconOnline}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Sources}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="8">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.SourceOrder}" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconOnline}" />
+                      <TextBlock Grid.Column="1" Classes="section" Text="{loc:Tr Key=Settings.SourceOrder}"
+                                 VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </Grid>
                     <TabControl x:Name="SourceTabs" Classes="sourceTabs" Height="280">
                       <TabItem Header="{loc:Tr Key=Settings.TabTags}">
                         <c:SourceOrderPanel x:Name="TagSources" Capability="Tags" Margin="2,8,2,2" />
@@ -119,7 +131,10 @@
 
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconSliders}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.LastFmKey}" />
                       <TextBox x:Name="LastFmKeyBox" PasswordChar="*" />
@@ -145,7 +160,10 @@
 
                 <Border Classes="card">
                   <StackPanel Spacing="10">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.SourceIntro}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconInfo}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.SourceIntro}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.SourceIntroHint}" />
                     <ItemsControl x:Name="SourceIntroList">
                       <ItemsControl.ItemTemplate>
@@ -166,12 +184,21 @@
           </TabItem>
 
           <!-- 歌词 -->
-          <TabItem Header="{loc:Tr Key=Settings.Lyrics}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Lyrics}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconLyrics}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Lyrics}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsOptions}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsOptions}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <WrapPanel>
                       <CheckBox x:Name="ReformatBox" Content="{loc:Tr Key=Settings.ReformatAfterDownload}" Margin="0,0,20,8" />
                       <CheckBox x:Name="RemoveTagsBox" Content="{loc:Tr Key=Settings.RemoveTimeTags}" Margin="0,0,20,8" />
@@ -185,7 +212,10 @@
 
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsSaving}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconSave}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsSaving}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.DefaultEncoding}" />
                       <ComboBox x:Name="EncodingBox" />
@@ -206,12 +236,21 @@
           </TabItem>
 
           <!-- 封面 -->
-          <TabItem Header="{loc:Tr Key=Settings.Covers}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Covers}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconCover}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Covers}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.PictureLimits}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconCover}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.PictureLimits}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Spacing="4">
                       <CheckBox x:Name="OriginalCoverBox"
                                 Content="{loc:Tr Key=Settings.KeepOriginalCover}"
@@ -238,7 +277,13 @@
           </TabItem>
 
           <!-- 写入 -->
-          <TabItem Header="{loc:Tr Key=Settings.Writing}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Writing}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconSave}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Writing}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
@@ -259,12 +304,21 @@
           </TabItem>
 
           <!-- 界面 -->
-          <TabItem Header="{loc:Tr Key=Settings.Ui}">
+          <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Ui}">
+            <TabItem.Header>
+              <StackPanel Classes="tabHeader">
+                <Path Classes="tabIcon" Data="{StaticResource IconPalette}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Ui}" />
+              </StackPanel>
+            </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
               <StackPanel Margin="4,10,16,4" Spacing="12">
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.UiAppearance}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconPalette}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.UiAppearance}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <StackPanel Classes="settingRow">
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Language}" />
                       <ComboBox x:Name="LanguageBox">
@@ -286,7 +340,6 @@
                       </ComboBox>
                     </StackPanel>
                     <CheckBox x:Name="CompactBox" Content="{loc:Tr Key=Settings.CompactRows}" />
-                    <CheckBox x:Name="RoundBox" Content="{loc:Tr Key=Settings.RoundWindowCorners}" />
                     <StackPanel x:Name="TrayRow" Spacing="4">
                       <CheckBox x:Name="TrayBox" Content="{loc:Tr Key=Settings.CloseToTray}" />
                       <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.CloseToTrayHint}" />
@@ -296,7 +349,10 @@
 
                 <Border Classes="card">
                   <StackPanel Spacing="14">
-                    <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Updates}" />
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <Path Classes="sectionIcon" Data="{StaticResource IconReload}" />
+                      <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Updates}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <CheckBox x:Name="CheckUpdatesBox" Content="{loc:Tr Key=Settings.CheckUpdates}" />
                     <TextBlock x:Name="UpdateStoreHint" Classes="hint"
                                Text="{loc:Tr Key=Settings.StoreUpdatesNote}" IsVisible="False" />
@@ -309,8 +365,9 @@
         </TabControl>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap" />
-          <Button Grid.Column="1" Content="{loc:Tr Key=Button.Save}" Click="OnSave" Classes="accent" />
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
+          <Button Grid.Column="1" Content="{loc:Tr Key=Button.SaveChanges}" Click="OnSave" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
         </Grid>
       </Grid>

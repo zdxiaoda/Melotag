@@ -14,9 +14,8 @@ internal static partial class ReleaseNotesView
 {
     private const double MaxHeight = 260;
 
-    private static readonly Regex InlineToken = new(
-        @"\*\*(?<bold>.+?)\*\*|`(?<code>[^`]+)`|\[(?<text>[^\]]+)\]\((?<url>[^)]+)\)",
-        RegexOptions.Compiled);
+    [GeneratedRegex(@"\*\*(?<bold>.+?)\*\*|`(?<code>[^`]+)`|\[(?<text>[^\]]+)\]\((?<url>[^)]+)\)")]
+    private static partial Regex InlineToken();
 
     public static Control Build(string markdown, bool scrollable = true)
     {
@@ -65,7 +64,7 @@ internal static partial class ReleaseNotesView
         });
 
     private static string PlainText(string text) =>
-        InlineToken.Replace(text, match =>
+        InlineToken().Replace(text, match =>
             match.Groups["bold"].Success ? match.Groups["bold"].Value
             : match.Groups["code"].Success ? match.Groups["code"].Value
             : match.Groups["text"].Value);
@@ -73,7 +72,7 @@ internal static partial class ReleaseNotesView
     private static void AddInline(TextBlock block, string text)
     {
         var index = 0;
-        foreach (Match match in InlineToken.Matches(text))
+        foreach (Match match in InlineToken().Matches(text))
         {
             if (match.Index > index)
                 block.Inlines!.Add(new Run { Text = text[index..match.Index] });

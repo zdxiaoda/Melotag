@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
               xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.AlbumMatchDialog">
 
@@ -14,13 +15,16 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.AlbumMatch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnClose" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconAlbum}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.AlbumMatch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnClose"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
@@ -32,12 +36,14 @@
               <TextBlock Text="{loc:Tr Key=AlbumMatch.Group}" VerticalAlignment="Center" Classes="fieldLabel" />
               <ComboBox x:Name="GroupCombo" MinWidth="260" SelectionChanged="OnGroupChanged" />
             </StackPanel>
-            <TextBlock x:Name="GroupMeta" Classes="hint" />
+            <TextBlock x:Name="GroupMeta" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
             <StackPanel Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{loc:Tr Key=AlbumMatch.Release}" VerticalAlignment="Center" Classes="fieldLabel" />
               <ComboBox x:Name="ReleaseCombo" MinWidth="260" SelectionChanged="OnReleaseChanged" />
             </StackPanel>
-            <TextBlock x:Name="ReleaseMeta" Classes="hint" />
+            <TextBlock x:Name="ReleaseMeta" Classes="hint"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </Border>
 
@@ -54,7 +60,10 @@
 
         <Border Grid.Row="2" Classes="card">
           <Grid RowDefinitions="Auto,*" RowSpacing="8">
-            <TextBlock Grid.Row="0" Classes="section" Text="{loc:Tr Key=AlbumMatch.Mapping}" />
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="7">
+              <Path Classes="sectionIcon" Data="{StaticResource IconAlbum}" />
+              <TextBlock Classes="section" Text="{loc:Tr Key=AlbumMatch.Mapping}" VerticalAlignment="Center" />
+            </StackPanel>
             <ListBox Grid.Row="1" x:Name="MappingList">
               <ListBox.ItemTemplate>
                 <DataTemplate>
@@ -81,7 +90,8 @@
         </Border>
 
         <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap" />
+          <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" x:Name="SearchButton" Content="{loc:Tr Key=AlbumMatch.SearchAll}" Click="OnSearchAll" />
           <Button Grid.Column="2" x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
           <Button Grid.Column="3" x:Name="ApplyButton" Content="{loc:Tr Key=AlbumMatch.Apply}" Click="OnApply" Classes="accent" />

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.HistoryDialog">
 
@@ -7,7 +8,8 @@
     <Style Selector="UserControl.narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
-    <Style Selector="UserControl.narrow Button">
+    <!-- 只收紧文字按钮；图标按钮保持 App.axaml 的 Padding=0，避免在固定尺寸内挤压图标 -->
+    <Style Selector="UserControl.narrow Grid.pad Button:not(.ghostIcon)">
       <Setter Property="Padding" Value="10,4" />
     </Style>
   </UserControl.Styles>
@@ -17,40 +19,54 @@
           BorderThickness="1" CornerRadius="10" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock Text="{loc:Tr Key=Dialog.History}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
-          <Button Grid.Column="1" Content="✕" Click="OnClose" Width="36" Height="30" Padding="0"
-                  Background="Transparent" BorderThickness="0" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><Path Data="{StaticResource IconHistory}" /></Border>
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.History}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnClose"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <Path Data="{StaticResource IconClose}" />
+          </Button>
         </Grid>
       </Border>
 
       <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="10">
         <TextBlock Grid.Row="0" x:Name="Header" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="12" Opacity="0.75" />
 
-        <ListBox Grid.Row="1" x:Name="HistoryList" SelectionMode="Single">
-          <ListBox.ItemTemplate>
-            <DataTemplate>
-              <StackPanel Spacing="2" Margin="0,2">
-                <TextBlock Text="{Binding CreatedText}" FontSize="12" Opacity="0.7" />
-                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                <TextBlock FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis">
-                  <Run Text="{Binding Artist}" />
-                  <Run Text=" · " />
-                  <Run Text="{Binding Album}" />
-                </TextBlock>
-              </StackPanel>
-            </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+        <Border Grid.Row="1" Classes="card" Padding="4">
+          <ListBox x:Name="HistoryList" SelectionMode="Single" Background="Transparent" BorderThickness="0">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,3">
+                  <Border Width="28" Height="28" CornerRadius="8" VerticalAlignment="Center"
+                          Background="{DynamicResource SubtleFillColorSecondaryBrush}">
+                    <Path Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                          Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.75"
+                          StrokeLineCap="Round" StrokeJoin="Round"
+                          Data="{StaticResource IconHistory}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CreatedText}" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock FontSize="12" Opacity="0.7" TextTrimming="CharacterEllipsis">
+                      <Run Text="{Binding Artist}" />
+                      <Run Text=" · " />
+                      <Run Text="{Binding Album}" />
+                    </TextBlock>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-          <TextBlock x:Name="Status" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap" />
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+          <TextBlock x:Name="Status" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
+                   IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.RestoreSelected}" Click="OnRestore" Classes="accent" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.ClearAll}" Click="OnClear" />
-          <Button Grid.Column="3" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
         </Grid>
       </Grid>
     </Grid>

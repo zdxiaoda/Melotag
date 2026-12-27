@@ -751,13 +751,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public void Remove(TrackRowViewModel row)
     {
         var wasSelected = ReferenceEquals(SelectedTrack, row);
+        var index = Tracks.IndexOf(row);
 
         _all.Remove(row);
         Tracks.Remove(row);
         row.Dispose();
         PurgeReviewQueue([row]);
 
-        if (wasSelected) SelectedTrack = null;
+        if (wasSelected)
+        {
+            // 移除选中行后选中原位置的下一行（已是末行则退回上一行），避免详情面板整块变空。
+            SelectedTrack = Tracks.Count == 0
+                ? null
+                : Tracks[Math.Clamp(index, 0, Tracks.Count - 1)];
+        }
 
         UpdateCounts();
         StatusText = Localizer.T("Status.RemovedFromList");
@@ -1645,7 +1652,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         var filter = FilterText?.Trim() ?? "";
 
         var previous = SelectedTrack;
-        var desired = TrackSorter.Sort(_all.Where(row => MatchesFilter(row, filter)), _sortField, SortDescending);
+        var filtered = new List<TrackRowViewModel>(_all.Count);
+        foreach (var row in _all)
+        {
+            if (MatchesFilter(row, filter))
+                filtered.Add(row);
+        }
+
+        var desired = TrackSorter.Sort(filtered, _sortField, SortDescending);
         var desiredSet = new HashSet<TrackRowViewModel>(desired);
 
         // 选中行仍保留在列表中时，Move 不应让移动端把详情页当成“选中项被移除”。
@@ -1683,14 +1697,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     Tracks.Insert(i, row);
             }
 
-            if (previous is not null && Tracks.Contains(previous))
+            if (preserveSelection)
             {
                 if (!ReferenceEquals(SelectedTrack, previous))
                     SelectedTrack = previous;
             }
             else
             {
-                SelectedTrack = Tracks.FirstOrDefault();
+                SelectedTrack = Tracks.Count > 0 ? Tracks[0] : null;
             }
         }
         finally
@@ -1724,7 +1738,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         foreach (var file in Directory.EnumerateFiles(directory, "*", options))
         {
-            if (_tagStore.CanHandle(Path.GetExtension(file).ToLowerInvariant()))
+            // TagLibTagStore 的扩展名集合使用 OrdinalIgnoreCase，无需每个文件额外分配小写副本。
+            if (_tagStore.CanHandle(Path.GetExtension(file)))
                 yield return file;
         }
     }

@@ -78,6 +78,14 @@ public sealed class Localizer : INotifyPropertyChanged
 
     public static string T(string key) => Instance[key];
 
+    public static string F(string key) => Instance[key];
+
+    public static string F(string key, object? arg0) =>
+        string.Format(Instance._culture, Instance[key], arg0);
+
+    public static string F(string key, object? arg0, object? arg1) =>
+        string.Format(Instance._culture, Instance[key], arg0, arg1);
+
     public static string F(string key, params object?[] args)
     {
         var format = Instance[key];

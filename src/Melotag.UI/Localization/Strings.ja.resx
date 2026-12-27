@@ -283,6 +283,18 @@
   <data name="Editor.Title" xml:space="preserve">
     <value>タグ編集</value>
   </data>
+  <data name="Editor.BasicInfo" xml:space="preserve">
+    <value>基本情報</value>
+  </data>
+  <data name="Editor.ReleaseInfo" xml:space="preserve">
+    <value>リリース情報</value>
+  </data>
+  <data name="Editor.Credits" xml:space="preserve">
+    <value>クレジット</value>
+  </data>
+  <data name="Editor.Notes" xml:space="preserve">
+    <value>メモと歌詞</value>
+  </data>
   <data name="Button.OK" xml:space="preserve">
     <value>OK</value>
   </data>
@@ -296,6 +308,9 @@
     <value>閉じる</value>
   </data>
   <data name="Button.Save" xml:space="preserve">
+    <value>変更を保存</value>
+  </data>
+  <data name="Button.SaveChanges" xml:space="preserve">
     <value>変更を保存</value>
   </data>
   <data name="Button.Search" xml:space="preserve">
@@ -537,9 +552,6 @@
   </data>
   <data name="Search.NoResults" xml:space="preserve">
     <value>一致する曲が見つかりません。別のキーワードまたはソースをお試しください。</value>
-  </data>
-  <data name="Search.AcoustIdNoMatch" xml:space="preserve">
-    <value>一致する曲が見つかりません。キーワード検索をお試しください。</value>
   </data>
   <data name="Search.Conditions" xml:space="preserve">
     <value>検索条件</value>
@@ -1386,9 +1398,6 @@
   </data>
   <data name="Settings.CloseToTrayHint" xml:space="preserve">
     <value>非表示にしたあとはトレイアイコンから復帰できます。トレイがない環境では、通常どおり終了します。</value>
-  </data>
-  <data name="Settings.RoundWindowCorners" xml:space="preserve">
-    <value>ウィンドウの角丸</value>
   </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>まとめて保存する前に変更をプレビュー</value>

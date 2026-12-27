@@ -12,7 +12,7 @@ using Avalonia.VisualTree;
 
 /// <summary>
 /// 桌面窗口装饰：Linux 用应用自绘标题栏与圆角窗面（见 Assets/WindowDecorations.axaml）；
-/// Windows / macOS 保留系统标题栏，只把圆角开关映射为平台能力（Windows 11+ 的 DWM 圆角偏好）。
+/// Windows / macOS 保留系统标题栏与系统圆角。
 /// </summary>
 internal static class WindowChrome
 {
@@ -28,23 +28,13 @@ internal static class WindowChrome
     /// <summary>已收到双击按下、等待抬起时切换最大化状态的窗口。</summary>
     private static readonly HashSet<Window> PendingDoubleClick = [];
 
-    /// <summary>窗口圆角开关（默认开启）；启动时由设置注入，设置页保存后即时更新已打开的窗口。</summary>
-    public static bool RoundedCorners { get; set; } = true;
-
     /// <summary>
     /// 让窗口自行绘制标题栏（仅 Linux），返回是否已开启。
     /// themeKey 可指定主窗口的品牌标题栏（MelotagBrandWindowDecorations）。
-    /// Windows / macOS 仍交给系统绘制，但仍在这里应用圆角开关（Windows 11+ DWM 圆角偏好，
-    /// macOS 系统窗口自带圆角）。
+    /// Windows / macOS 仍交给系统绘制。
     /// </summary>
     public static bool Apply(Window window, string themeKey = DefaultThemeKey)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            ApplyWindowsCorners(window);
-            return false;
-        }
-
         if (!OperatingSystem.IsLinux()) return false;
 
         if (Application.Current?.TryFindResource(themeKey, out var resource) != true ||
@@ -56,7 +46,7 @@ internal static class WindowChrome
         window.WindowDecorationsTheme = theme;
 
         // 透明视觉与透明底色在窗口创建时就固定：X11 运行期切透明档位/底色会破坏渲染；
-        // 关闭圆角时只切换 :square-corners 样式，让装饰窗面不透明并铺满整个窗口。
+        // 最大化/全屏状态统一由 ApplyCorners 直接调整窗面与标题栏属性。
         window.TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
         window.TransparencyBackgroundFallback = ResolveBackground();
         window.Background = Brushes.Transparent;
@@ -65,12 +55,10 @@ internal static class WindowChrome
         window.ExtendClientAreaToDecorationsHint = true;
         window.ExtendClientAreaTitleBarHeightHint = TitleBarHeight;
 
-        // 透明与圆角由 Avalonia 的自绘装饰机制处理，不要手动改 TransparencyLevelHint/Background，
-        // 否则运行期切换或某些合成器下会破坏窗面渲染。
-
         // 标题栏画在客户端之上且不留边距，内容必须让出 WindowDecorationMargin；
-        // 关闭圆角时没有阴影留边，只保留标题栏高度与 1px 边框的内边距。
+        // 窗口最大化/全屏时没有阴影留边，只保留标题栏高度与 1px 边框的内边距。
         Observe(window.GetObservable(Window.WindowDecorationMarginProperty), _ => window.Padding = ContentPadding(window));
+        Observe(window.GetObservable(Window.WindowStateProperty), _ => ApplyCorners(window));
         window.Padding = ContentPadding(window);
 
         // 模板尚未应用时拿不到 WindowDrawnDecorations，窗口打开后再补一次样式与内边距。
@@ -122,15 +110,9 @@ internal static class WindowChrome
         return false;
     }
 
-    /// <summary>按当前开关为窗口设置圆角；窗口显示后也可调用它即时切换。</summary>
-    public static void ApplyCorners(Window window)
+    /// <summary>按窗口状态同步圆角、阴影与标题栏留边。</summary>
+    private static void ApplyCorners(Window window)
     {
-        if (OperatingSystem.IsWindows())
-        {
-            ApplyWindowsCorners(window);
-            return;
-        }
-
         if (!OperatingSystem.IsLinux() || !DrawnWindows.TryGetValue(window, out _)) return;
 
         window.Padding = ContentPadding(window);
@@ -139,17 +121,18 @@ internal static class WindowChrome
         var decorations = window.GetLogicalDescendants().OfType<WindowDrawnDecorations>().FirstOrDefault();
         if (decorations?.Content is not { } content) return;
 
+        var rounded = UseRoundedCorners(window);
         var shadow = decorations.ShadowThickness;
         if (content.Underlay is Border surface)
         {
-            surface.Margin = RoundedCorners ? shadow : default;
-            surface.CornerRadius = RoundedCorners ? new CornerRadius(8) : default;
-            surface.BoxShadow = RoundedCorners ? RoundedShadow : default;
+            surface.Margin = rounded ? shadow : default;
+            surface.CornerRadius = rounded ? new CornerRadius(8) : default;
+            surface.BoxShadow = rounded ? RoundedShadow : default;
         }
 
         if (content.Overlay is Panel { Name: TitleBarName } titleBar)
         {
-            titleBar.Margin = RoundedCorners ? shadow : default;
+            titleBar.Margin = rounded ? shadow : default;
 
             // 装饰内容在独立视觉层，挂到窗口上的事件路由收不到标题栏输入，直接挂在标题栏面板上。
             if (!titleBar.Classes.Contains(DragWiredClass))
@@ -169,8 +152,12 @@ internal static class WindowChrome
             ? brush
             : Brushes.White;
 
+    /// <summary>是否按圆角窗面绘制：窗口最大化/全屏时贴合屏幕边缘，不保留圆角与阴影留边。</summary>
+    private static bool UseRoundedCorners(Window window) =>
+        window.WindowState is not (WindowState.Maximized or WindowState.FullScreen);
+
     private static Thickness ContentPadding(Window window) =>
-        RoundedCorners
+        UseRoundedCorners(window)
             ? window.WindowDecorationMargin
             : new Thickness(1, TitleBarHeight + 1, 1, 1);
 
@@ -183,12 +170,4 @@ internal static class WindowChrome
         public void OnError(Exception error) { }
         public void OnNext(T value) => onNext(value);
     }
-
-    private static void ApplyWindowsCorners(Window window) =>
-        // 仅 Windows 11（Build 22000）+ 生效；Windows 10 及更早版本自动忽略。
-        Win32Properties.SetWindowCornerPreference(
-            window,
-            RoundedCorners
-                ? Win32Properties.WindowCornerPreference.Round
-                : Win32Properties.WindowCornerPreference.DoNotRound);
 }

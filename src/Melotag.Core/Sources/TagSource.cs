@@ -36,7 +36,7 @@ public sealed record TagQuery
             ? (string.IsNullOrWhiteSpace(FileName) ? Title : FileName)
             : (string.IsNullOrWhiteSpace(Title) ? FileName : Title);
 
-        var parts = new List<string>();
+        var parts = new List<string>(3);
         if (!string.IsNullOrWhiteSpace(primary)) parts.Add(primary.Trim());
         if (useArtist && !string.IsNullOrWhiteSpace(Artist)) parts.Add(Artist.Trim());
         if (useAlbum && !string.IsNullOrWhiteSpace(Album)) parts.Add(Album.Trim());

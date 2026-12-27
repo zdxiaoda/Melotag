@@ -283,6 +283,18 @@
   <data name="Editor.Title" xml:space="preserve">
     <value>Tag editor</value>
   </data>
+  <data name="Editor.BasicInfo" xml:space="preserve">
+    <value>Basic info</value>
+  </data>
+  <data name="Editor.ReleaseInfo" xml:space="preserve">
+    <value>Release info</value>
+  </data>
+  <data name="Editor.Credits" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="Editor.Notes" xml:space="preserve">
+    <value>Notes &amp; lyrics</value>
+  </data>
   <data name="Button.OK" xml:space="preserve">
     <value>OK</value>
   </data>
@@ -297,6 +309,9 @@
   </data>
   <data name="Button.Save" xml:space="preserve">
     <value>Save tags</value>
+  </data>
+  <data name="Button.SaveChanges" xml:space="preserve">
+    <value>Save changes</value>
   </data>
   <data name="Button.Search" xml:space="preserve">
     <value>Search sources</value>
@@ -537,9 +552,6 @@
   </data>
   <data name="Search.NoResults" xml:space="preserve">
     <value>No matching songs. Try another keyword or source.</value>
-  </data>
-  <data name="Search.AcoustIdNoMatch" xml:space="preserve">
-    <value>No matching song found. Try a keyword search instead.</value>
   </data>
   <data name="Search.Conditions" xml:space="preserve">
     <value>Search criteria</value>
@@ -1386,9 +1398,6 @@
   </data>
   <data name="Settings.CloseToTrayHint" xml:space="preserve">
     <value>Restore the window from the tray icon. Without a system tray, closing the window still exits.</value>
-  </data>
-  <data name="Settings.RoundWindowCorners" xml:space="preserve">
-    <value>Rounded window corners</value>
   </data>
   <data name="Settings.PreviewBeforeSave" xml:space="preserve">
     <value>Preview changes before saving all</value>

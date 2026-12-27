@@ -9,14 +9,6 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource ApplicationPageBackgroundThemeBrush}">
 
-  <Window.Resources>
-    <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://Melotag.UI/Assets/Icons.axaml" />
-      </ResourceDictionary.MergedDictionaries>
-    </ResourceDictionary>
-  </Window.Resources>
-
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveSelectedCommand}" />
     <KeyBinding Gesture="F5" Command="{Binding ReloadCommand}" />
@@ -37,7 +29,7 @@
       <Setter Property="Height" Value="32" />
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -45,6 +37,9 @@
     </Style>
     <Style Selector="Button.icon:pointerover">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.icon:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
     </Style>
     <Style Selector="Button.icon:pressed">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
@@ -55,7 +50,8 @@
     <Style Selector="Path.icon">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />
-      <Setter Property="StrokeThickness" Value="1.7" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -118,7 +114,7 @@
       </MenuItem>
     </Menu>
 
-    <Border Grid.Row="1" Padding="10,7"
+    <Border Grid.Row="1" Padding="10,6"
             BorderThickness="0,0,0,1"
             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
       <Grid ColumnDefinitions="Auto,*,Auto">
@@ -284,78 +280,124 @@
               BorderThickness="1,0,0,0"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <ScrollViewer>
-          <StackPanel Margin="16" Spacing="12"
+          <StackPanel Margin="12" Spacing="10"
                       IsEnabled="{Binding SelectedTrack, Converter={x:Static ObjectConverters.IsNotNull}}">
-            <TextBlock Text="{loc:Tr Key=Editor.Title}" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="{Binding SelectedTrack.Path}" FontSize="11" Opacity="0.6" TextWrapping="Wrap" />
-
-            <Border Height="150" CornerRadius="4" Padding="6"
-                    Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">
-              <Image Source="{Binding SelectedTrack.CoverPreview}" Stretch="Uniform" />
-            </Border>
-
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.TitleLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Title, Mode=TwoWay}" />
-            </StackPanel>
-
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.ArtistLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Artist, Mode=TwoWay}" />
-            </StackPanel>
-
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.AlbumLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Album, Mode=TwoWay}" />
-            </StackPanel>
-
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.AlbumArtistLabel}" />
-              <TextBox Text="{Binding SelectedTrack.AlbumArtist, Mode=TwoWay}" />
-            </StackPanel>
-
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-              <StackPanel Grid.Column="0" Classes="field">
-                <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.YearLabel}" />
-                <TextBox Text="{Binding SelectedTrack.YearText, Mode=TwoWay}" />
-              </StackPanel>
-              <StackPanel Grid.Column="1" Classes="field">
-                <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.TrackLabel}" />
-                <TextBox Text="{Binding SelectedTrack.TrackText, Mode=TwoWay}" />
-              </StackPanel>
-              <StackPanel Grid.Column="2" Classes="field">
-                <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.DiscLabel}" />
-                <TextBox Text="{Binding SelectedTrack.DiscText, Mode=TwoWay}" />
+            <!-- 顶部摘要：封面缩略图 + 文件名与路径 -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+              <Border Width="96" Height="96" CornerRadius="12" ClipToBounds="True"
+                      Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
+                      BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                <Grid>
+                  <Path Width="30" Height="30" Stretch="Uniform" Opacity="0.3"
+                        Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.75"
+                        StrokeLineCap="Round" StrokeJoin="Round"
+                        Data="{StaticResource IconCover}"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Image Source="{Binding SelectedTrack.CoverPreview}" Stretch="UniformToFill" />
+                </Grid>
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <TextBlock Text="{Binding SelectedTrack.FileName}" FontSize="16" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding SelectedTrack.Path}" FontSize="11" Opacity="0.55"
+                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="hint" Text="{loc:Tr Key=Editor.Title}" />
               </StackPanel>
             </Grid>
 
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.GenreLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Genre, Mode=TwoWay}" />
-            </StackPanel>
+            <Border Classes="card" Padding="12">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Classes="sectionIcon" Data="{StaticResource IconTag}" />
+                  <TextBlock Classes="section" Text="{loc:Tr Key=Editor.BasicInfo}" VerticalAlignment="Center" />
+                </StackPanel>
 
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.ComposerLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Composer, Mode=TwoWay}" />
-            </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.TitleLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Title, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.ArtistLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Artist, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.AlbumLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Album, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.AlbumArtistLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.AlbumArtist, Mode=TwoWay}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
 
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricistLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
-            </StackPanel>
+            <Border Classes="card" Padding="12">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Classes="sectionIcon" Data="{StaticResource IconMusic}" />
+                  <TextBlock Classes="section" Text="{loc:Tr Key=Editor.ReleaseInfo}" VerticalAlignment="Center" />
+                </StackPanel>
 
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.CommentLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
-            </StackPanel>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                  <StackPanel Grid.Column="0" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.YearLabel}" />
+                    <TextBox Text="{Binding SelectedTrack.YearText, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.TrackLabel}" />
+                    <TextBox Text="{Binding SelectedTrack.TrackText, Mode=TwoWay}" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.DiscLabel}" />
+                    <TextBox Text="{Binding SelectedTrack.DiscText, Mode=TwoWay}" />
+                  </StackPanel>
+                </Grid>
 
-            <StackPanel Classes="field">
-              <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricsLabel}" />
-              <TextBox Text="{Binding SelectedTrack.Lyrics, Mode=TwoWay}"
-                       AcceptsReturn="True" TextWrapping="Wrap"
-                       FontFamily="{DynamicResource MonoFontFamily}"
-                       Height="150" VerticalContentAlignment="Top" />
-            </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.GenreLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Genre, Mode=TwoWay}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="12">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Classes="sectionIcon" Data="{StaticResource IconPerson}" />
+                  <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Credits}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.ComposerLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Composer, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricistLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <Border Classes="card" Padding="12">
+              <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
+                  <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Notes}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.CommentLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Classes="field">
+                  <TextBlock Classes="fieldLabel" Text="{Binding SelectedTrack.LyricsLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.Lyrics, Mode=TwoWay}"
+                           AcceptsReturn="True" TextWrapping="Wrap"
+                           FontFamily="{DynamicResource MonoFontFamily}"
+                           Height="150" VerticalContentAlignment="Top" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
 
             <TextBlock Text="{Binding SelectedTrack.ErrorText}"
                        Foreground="{DynamicResource SystemFillColorCriticalBrush}"

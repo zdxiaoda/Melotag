@@ -4,14 +4,6 @@
              x:Class="Melotag.UI.Views.MobileShellView"
              Background="{DynamicResource ApplicationPageBackgroundThemeBrush}">
 
-  <UserControl.Resources>
-    <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://Melotag.UI/Assets/Icons.axaml" />
-      </ResourceDictionary.MergedDictionaries>
-    </ResourceDictionary>
-  </UserControl.Resources>
-
   <UserControl.Styles>
     <Style Selector="TextBlock.label">
       <Setter Property="FontSize" Value="12" />
@@ -22,16 +14,23 @@
       <Setter Property="Height" Value="44" />
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="CornerRadius" Value="10" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
+    <Style Selector="Button.icon:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.icon:pressed">
+      <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
+    </Style>
     <Style Selector="Button.icon Path">
       <Setter Property="Width" Value="22" />
       <Setter Property="Height" Value="22" />
-      <Setter Property="StrokeThickness" Value="1.7" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="StrokeThickness" Value="1.75" />
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
@@ -66,8 +65,9 @@
                 ToolTip.Tip="{loc:Tr Key=Mobile.MultiSelect}" AutomationProperties.Name="{loc:Tr Key=Mobile.MultiSelect}">
           <Path Data="{StaticResource IconSelect}" />
         </Button>
-        <Button Grid.Column="6" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
-          <Path Data="{StaticResource IconSettings}" />
+        <Button Grid.Column="6" Classes="icon"
+                ToolTip.Tip="{loc:Tr Key=Toolbar.More}" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
+          <Path Data="{StaticResource IconMore}" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
               <MenuItem Header="{loc:Tr Key=Menu.File.AddFolder}" Click="OnAddFolder" />
@@ -98,12 +98,20 @@
 
     <!-- 过滤 + 排序 -->
     <Grid Grid.Row="1" Margin="12,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
-      <TextBox Grid.Column="0" x:Name="FilterBox" PlaceholderText="{loc:Tr Key=Filter.Placeholder}"
-               VerticalContentAlignment="Center"
-               TextChanged="OnFilterChanged" />
+      <Grid Grid.Column="0">
+        <TextBox x:Name="FilterBox" PlaceholderText="{loc:Tr Key=Filter.Placeholder}"
+                 VerticalContentAlignment="Center" Padding="32,0,8,0"
+                 TextChanged="OnFilterChanged" />
+        <Path Width="16" Height="16" Stretch="Uniform" Margin="11,0,0,0"
+              HorizontalAlignment="Left" VerticalAlignment="Center"
+              IsHitTestVisible="False" Opacity="0.5"
+              Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+              StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round"
+              Data="{StaticResource IconSearch}" />
+      </Grid>
       <Button Grid.Column="1" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Sort.Title}"
               ToolTip.Tip="{loc:Tr Key=Sort.Title}">
-        <TextBlock Text="⇅" FontSize="18" />
+        <Path Data="{StaticResource IconSort}" />
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSortFlyoutOpened">
             <StackPanel Width="220" Spacing="8" Margin="4">
@@ -133,8 +141,9 @@
               <CheckBox Grid.Column="0" VerticalAlignment="Center"
                         IsVisible="{Binding $parent[UserControl].IsMultiSelectMode}"
                         IsChecked="{Binding IsChecked, Mode=TwoWay}" />
-              <Border Grid.Column="1" Width="46" Height="46" CornerRadius="6" ClipToBounds="True"
-                      Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">
+              <Border Grid.Column="1" Width="46" Height="46" CornerRadius="8" ClipToBounds="True"
+                      Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
+                      BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
                 <Image Source="{Binding CoverThumbnail}" Stretch="UniformToFill" />
               </Border>
               <StackPanel Grid.Column="2" Spacing="1" VerticalAlignment="Center">
@@ -152,11 +161,13 @@
                   <Run Text="{Binding FormatText}" />
                 </TextBlock>
               </StackPanel>
-              <Button Grid.Column="3" Content="✕" Command="{Binding RemoveCommand}"
+              <Button Grid.Column="3" Classes="ghostIcon"
+                      Command="{Binding RemoveCommand}"
                       IsVisible="{Binding !$parent[UserControl].IsMultiSelectMode}"
-                      Width="40" Height="40" Padding="0" VerticalAlignment="Center"
-                      Background="Transparent" BorderThickness="0" CornerRadius="8"
-                      ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}" />
+                      Width="44" Height="44" VerticalAlignment="Center"
+                      ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}">
+                <Path Data="{StaticResource IconClose}" />
+              </Button>
             </Grid>
           </DataTemplate>
         </ListBox.ItemTemplate>
@@ -167,14 +178,14 @@
                  Opacity="0.55" TextWrapping="Wrap" TextAlignment="Center"
                  HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" />
 
-      <!-- 多选操作栏：图标按钮 + 已选数量，长按看说明 -->
+      <!-- 多选操作栏：已选数量单独一行，图标按钮可换行，窄屏不挤压 -->
       <Border x:Name="MultiBar" Grid.Row="1" IsVisible="False" Padding="8,4"
               BorderThickness="0,1,0,0"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
-        <Grid ColumnDefinitions="*,Auto">
-          <TextBlock x:Name="SelectionCountText" Grid.Column="0" VerticalAlignment="Center"
+        <StackPanel Spacing="2">
+          <TextBlock x:Name="SelectionCountText" VerticalAlignment="Center"
                      FontSize="12" Opacity="0.8" TextTrimming="CharacterEllipsis" />
-          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2">
+          <WrapPanel>
             <Button Classes="icon" Click="OnSelectAll"
                     ToolTip.Tip="{loc:Tr Key=Mobile.SelectAll}" AutomationProperties.Name="{loc:Tr Key=Mobile.SelectAll}">
               <Path Data="{StaticResource IconSelectAll}" />
@@ -203,8 +214,8 @@
                     ToolTip.Tip="{loc:Tr Key=Context.RemoveSelected}" AutomationProperties.Name="{loc:Tr Key=Context.RemoveSelected}">
               <Path Data="{StaticResource IconRemove}" />
             </Button>
-          </StackPanel>
-        </Grid>
+          </WrapPanel>
+        </StackPanel>
       </Border>
     </Grid>
 
@@ -213,115 +224,168 @@
       <Border Grid.Row="0" Padding="6,2" BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto">
-          <Button Grid.Column="0" Classes="icon" Click="OnBack" AutomationProperties.Name="{loc:Tr Key=Mobile.Back}">
-            <TextBlock Text="←" FontSize="20" />
+          <Button Grid.Column="0" Classes="icon" Click="OnBack"
+                  ToolTip.Tip="{loc:Tr Key=Mobile.Back}" AutomationProperties.Name="{loc:Tr Key=Mobile.Back}">
+            <Path Data="{StaticResource IconBack}" />
           </Button>
           <TextBlock Grid.Column="1" Text="{Binding SelectedTrack.FileName}" FontWeight="SemiBold"
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-          <Button Grid.Column="2" Content="{loc:Tr Key=Button.Save}" Click="OnSaveSelected" Classes="accent" Margin="0,0,6,0" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=Button.Save}" Click="OnSaveSelected"
+                  Classes="accent" Margin="0,0,6,0" />
         </Grid>
       </Border>
 
       <ScrollViewer Grid.Row="1">
-        <StackPanel Margin="12,12,16,12" Spacing="10">
+        <StackPanel Margin="12,12,12,16" Spacing="10">
 
-          <Border Height="140" CornerRadius="6" Padding="6"
-                  Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}">
-            <Image Source="{Binding SelectedTrack.CoverPreview}" Stretch="Uniform" />
-          </Border>
-
-          <!-- 详情操作：图标按钮，长按看说明；窄屏自动换行 -->
-          <WrapPanel>
-            <Button Classes="icon" Click="OnTagSearch" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Mobile.OnlineMatch}" AutomationProperties.Name="{loc:Tr Key=Mobile.OnlineMatch}">
-              <Path Data="{StaticResource IconOnline}" />
-            </Button>
-            <Button Classes="icon" Click="OnPlay" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Menu.Tools.Play}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.Play}">
-              <Path Data="{StaticResource IconPlay}" />
-            </Button>
-            <Button Classes="icon" Click="OnLyrics" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Toolbar.Lyrics}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Lyrics}">
-              <Path Data="{StaticResource IconLyrics}" />
-            </Button>
-            <Button Classes="icon" Click="OnCover" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Toolbar.Cover}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Cover}">
-              <Path Data="{StaticResource IconCover}" />
-            </Button>
-            <Button Classes="icon" Click="OnHistory" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Mobile.History}" AutomationProperties.Name="{loc:Tr Key=Mobile.History}">
-              <Path Data="{StaticResource IconHistory}" />
-            </Button>
-            <Button Classes="icon" Click="OnClearTags" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Mobile.ClearTags}" AutomationProperties.Name="{loc:Tr Key=Mobile.ClearTags}">
-              <Path Data="{StaticResource IconClear}" />
-            </Button>
-            <Button Classes="icon" Click="OnRemoveSelected" Margin="0,0,4,4"
-                    ToolTip.Tip="{loc:Tr Key=Mobile.RemoveFromList}" AutomationProperties.Name="{loc:Tr Key=Mobile.RemoveFromList}">
-              <Path Data="{StaticResource IconRemove}" />
-            </Button>
-          </WrapPanel>
-
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.TitleLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Title, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.ArtistLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Artist, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.AlbumLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Album, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.AlbumArtistLabel}" />
-            <TextBox Text="{Binding SelectedTrack.AlbumArtist, Mode=TwoWay}" />
-          </StackPanel>
-
-          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
-            <StackPanel Grid.Column="0" Spacing="4">
-              <TextBlock Classes="label" Text="{Binding SelectedTrack.YearLabel}" />
-              <TextBox Text="{Binding SelectedTrack.YearText, Mode=TwoWay}" />
-            </StackPanel>
-            <StackPanel Grid.Column="1" Spacing="4">
-              <TextBlock Classes="label" Text="{Binding SelectedTrack.TrackLabel}" />
-              <TextBox Text="{Binding SelectedTrack.TrackText, Mode=TwoWay}" />
-            </StackPanel>
-            <StackPanel Grid.Column="2" Spacing="4">
-              <TextBlock Classes="label" Text="{Binding SelectedTrack.DiscLabel}" />
-              <TextBox Text="{Binding SelectedTrack.DiscText, Mode=TwoWay}" />
+          <!-- 顶部摘要：封面 + 文件名与路径 -->
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Width="104" Height="104" CornerRadius="12" ClipToBounds="True"
+                    Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
+                    BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+              <Grid>
+                <Path Width="30" Height="30" Stretch="Uniform" Opacity="0.3"
+                      Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.75"
+                      StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="{StaticResource IconCover}"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Image Source="{Binding SelectedTrack.CoverPreview}" Stretch="UniformToFill" />
+              </Grid>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+              <TextBlock Text="{Binding SelectedTrack.FileName}" FontWeight="SemiBold" FontSize="15"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding SelectedTrack.Path}" FontSize="11" Opacity="0.55"
+                         TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
             </StackPanel>
           </Grid>
 
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.GenreLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Genre, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.ComposerLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Composer, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.LyricistLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.CommentLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
-          </StackPanel>
-          <StackPanel Spacing="4">
-            <TextBlock Classes="label" Text="{Binding SelectedTrack.LyricsLabel}" />
-            <TextBox Text="{Binding SelectedTrack.Lyrics, Mode=TwoWay}"
-                     AcceptsReturn="True" TextWrapping="Wrap"
-                     FontFamily="{DynamicResource MonoFontFamily}"
-                     Height="160" VerticalContentAlignment="Top" />
-          </StackPanel>
+          <!-- 详情操作：图标按钮，长按看说明；窄屏自动换行 -->
+          <Border Classes="card" Padding="6">
+            <WrapPanel>
+              <Button Classes="icon" Click="OnTagSearch" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Mobile.OnlineMatch}" AutomationProperties.Name="{loc:Tr Key=Mobile.OnlineMatch}">
+                <Path Data="{StaticResource IconOnline}" />
+              </Button>
+              <Button Classes="icon" Click="OnPlay" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Menu.Tools.Play}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.Play}">
+                <Path Data="{StaticResource IconPlay}" />
+              </Button>
+              <Button Classes="icon" Click="OnLyrics" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Toolbar.Lyrics}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Lyrics}">
+                <Path Data="{StaticResource IconLyrics}" />
+              </Button>
+              <Button Classes="icon" Click="OnCover" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Toolbar.Cover}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Cover}">
+                <Path Data="{StaticResource IconCover}" />
+              </Button>
+              <Button Classes="icon" Click="OnHistory" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Mobile.History}" AutomationProperties.Name="{loc:Tr Key=Mobile.History}">
+                <Path Data="{StaticResource IconHistory}" />
+              </Button>
+              <Button Classes="icon" Click="OnClearTags" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Mobile.ClearTags}" AutomationProperties.Name="{loc:Tr Key=Mobile.ClearTags}">
+                <Path Data="{StaticResource IconClear}" />
+              </Button>
+              <Button Classes="icon" Click="OnRemoveSelected" Margin="0,0,2,2"
+                      ToolTip.Tip="{loc:Tr Key=Mobile.RemoveFromList}" AutomationProperties.Name="{loc:Tr Key=Mobile.RemoveFromList}">
+                <Path Data="{StaticResource IconRemove}" />
+              </Button>
+            </WrapPanel>
+          </Border>
+
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="sectionIcon" Data="{StaticResource IconTag}" />
+                <TextBlock Classes="section" Text="{loc:Tr Key=Editor.BasicInfo}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.TitleLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Title, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.ArtistLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Artist, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.AlbumLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Album, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.AlbumArtistLabel}" />
+                <TextBox Text="{Binding SelectedTrack.AlbumArtist, Mode=TwoWay}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="sectionIcon" Data="{StaticResource IconMusic}" />
+                <TextBlock Classes="section" Text="{loc:Tr Key=Editor.ReleaseInfo}" VerticalAlignment="Center" />
+              </StackPanel>
+              <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <StackPanel Grid.Column="0" Spacing="4">
+                  <TextBlock Classes="label" Text="{Binding SelectedTrack.YearLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.YearText, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="4">
+                  <TextBlock Classes="label" Text="{Binding SelectedTrack.TrackLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.TrackText, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Spacing="4">
+                  <TextBlock Classes="label" Text="{Binding SelectedTrack.DiscLabel}" />
+                  <TextBox Text="{Binding SelectedTrack.DiscText, Mode=TwoWay}" />
+                </StackPanel>
+              </Grid>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.GenreLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Genre, Mode=TwoWay}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="sectionIcon" Data="{StaticResource IconPerson}" />
+                <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Credits}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.ComposerLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Composer, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.LyricistLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Lyricist, Mode=TwoWay}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" Padding="12">
+            <StackPanel Spacing="10">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <Path Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
+                <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Notes}" VerticalAlignment="Center" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.CommentLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Comment, Mode=TwoWay}" />
+              </StackPanel>
+              <StackPanel Spacing="4">
+                <TextBlock Classes="label" Text="{Binding SelectedTrack.LyricsLabel}" />
+                <TextBox Text="{Binding SelectedTrack.Lyrics, Mode=TwoWay}"
+                         AcceptsReturn="True" TextWrapping="Wrap"
+                         FontFamily="{DynamicResource MonoFontFamily}"
+                         Height="160" VerticalContentAlignment="Top" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
 
           <TextBlock Text="{Binding SelectedTrack.ErrorText}"
                      Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                      TextWrapping="Wrap" />
-          <TextBlock Text="{Binding SelectedTrack.Path}" FontSize="11" Opacity="0.5" TextWrapping="Wrap" />
         </StackPanel>
       </ScrollViewer>
     </Grid>
