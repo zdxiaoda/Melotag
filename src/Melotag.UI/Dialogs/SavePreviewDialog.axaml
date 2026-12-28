@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
@@ -19,11 +20,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconSave}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconSave}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.SavePreview}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -33,11 +34,11 @@
           <TextBlock x:Name="Summary" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" />
           <Button Grid.Column="1" Classes="ghostIcon" Click="OnSelectAll"
                   ToolTip.Tip="{loc:Tr Key=SavePreview.SelectAll}" AutomationProperties.Name="{loc:Tr Key=SavePreview.SelectAll}">
-            <Path Data="{StaticResource IconSelectAll}" />
+            <icons:IconGlyph Data="{StaticResource IconSelectAll}" />
           </Button>
           <Button Grid.Column="2" Classes="ghostIcon" Click="OnSelectNone"
                   ToolTip.Tip="{loc:Tr Key=SavePreview.SelectNone}" AutomationProperties.Name="{loc:Tr Key=SavePreview.SelectNone}">
-            <Path Data="{StaticResource IconSelectNone}" />
+            <icons:IconGlyph Data="{StaticResource IconSelectNone}" />
           </Button>
         </Grid>
 

@@ -1,4 +1,5 @@
 <Application xmlns="https://github.com/avaloniaui"
+             xmlns:icons="using:Melotag.UI.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:favl="using:FluentAvalonia.Styling"
              xmlns:st="using:Avalonia.Styling"
@@ -133,7 +134,7 @@
       <Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
-    <Style Selector="Border.dialogIcon Path">
+    <Style Selector="Border.dialogIcon icons|IconGlyph">
       <Setter Property="Width" Value="17" />
       <Setter Property="Height" Value="17" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -163,7 +164,7 @@
     <Style Selector="Button.dialogClose:pressed">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
     </Style>
-    <Style Selector="Button.dialogClose Path">
+    <Style Selector="Button.dialogClose icons|IconGlyph">
       <Setter Property="Width" Value="16" />
       <Setter Property="Height" Value="16" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -217,7 +218,7 @@
     <Style Selector="Button.ghostIcon:pressed /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
     </Style>
-    <Style Selector="Button.ghostIcon Path, ToggleButton.ghostIcon Path">
+    <Style Selector="Button.ghostIcon icons|IconGlyph, ToggleButton.ghostIcon icons|IconGlyph">
       <Setter Property="Width" Value="19" />
       <Setter Property="Height" Value="19" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -226,10 +227,10 @@
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     </Style>
-    <Style Selector="Button.ghostIcon:pointerover Path, ToggleButton.ghostIcon:checked Path">
+    <Style Selector="Button.ghostIcon:pointerover icons|IconGlyph, ToggleButton.ghostIcon:checked icons|IconGlyph">
       <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
     </Style>
-    <Style Selector="Button.ghostIcon:disabled Path, ToggleButton.ghostIcon:disabled Path">
+    <Style Selector="Button.ghostIcon:disabled icons|IconGlyph, ToggleButton.ghostIcon:disabled icons|IconGlyph">
       <Setter Property="Opacity" Value="0.4" />
     </Style>
 
@@ -258,7 +259,7 @@
     <Style Selector="Button.miniIcon:pointerover">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorSecondaryBrush}" />
     </Style>
-    <Style Selector="Button.miniIcon Path">
+    <Style Selector="Button.miniIcon icons|IconGlyph">
       <Setter Property="Width" Value="14" />
       <Setter Property="Height" Value="14" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -269,7 +270,7 @@
     </Style>
 
     <!-- 分区标题：品牌色小图标 + 标题文字 -->
-    <Style Selector="Path.sectionIcon">
+    <Style Selector="icons|IconGlyph.sectionIcon">
       <Setter Property="Width" Value="18" />
       <Setter Property="Height" Value="18" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -281,7 +282,7 @@
     </Style>
 
     <!-- 设置页左侧标签图标 -->
-    <Style Selector="Path.tabIcon">
+    <Style Selector="icons|IconGlyph.tabIcon">
       <Setter Property="Width" Value="18" />
       <Setter Property="Height" Value="18" />
       <Setter Property="Stretch" Value="Uniform" />

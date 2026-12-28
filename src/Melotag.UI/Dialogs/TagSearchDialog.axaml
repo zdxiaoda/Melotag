@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
@@ -20,11 +21,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconOnline}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconOnline}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.TagSearch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -34,7 +35,7 @@
         <Border Grid.Row="0" Classes="card">
           <Grid RowDefinitions="Auto,Auto" RowSpacing="10">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="sectionIcon" Data="{StaticResource IconSearch}" />
+              <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconSearch}" />
               <TextBlock Classes="section" Text="{loc:Tr Key=Search.Conditions}" VerticalAlignment="Center" />
             </StackPanel>
             <Grid Grid.Row="1" x:Name="ConditionsGrid" ColumnDefinitions="*,*,*,Auto" ColumnSpacing="12">

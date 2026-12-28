@@ -9,6 +9,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Melotag.UI.Platform;
 
 /// <summary>
 /// 模态内容的基类：内容是 UserControl，桌面由 ModalHost 包成窗口，
@@ -83,14 +84,6 @@ public static class ModalHost
     {
         var completion = new TaskCompletionSource<object?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        void OnClose(object? result)
-        {
-            view.CloseRequested -= OnClose;
-            completion.TrySetResult(result);
-        }
-
-        view.CloseRequested += OnClose;
-
         if (IsSingleView || owner is not Window window)
             ShowOverlay(owner, view, width, height, completion);
         else
@@ -101,6 +94,7 @@ public static class ModalHost
 
     /// <summary>
     /// Android 等单视图平台：居中显示为卡片，尺寸取"请求尺寸"与"屏幕减去边距"的较小值。
+    /// 入场为遮罩淡入 + 卡片上移淡入，关闭时先做反向退场动画再移除浮层。
     /// </summary>
     private static void ShowOverlay(TopLevel? owner, ModalView view, double requestedWidth,
         double requestedHeight, TaskCompletionSource<object?> completion)
@@ -114,6 +108,9 @@ public static class ModalHost
         view.ShowHeader = true;
         view.HorizontalAlignment = HorizontalAlignment.Center;
         view.VerticalAlignment = VerticalAlignment.Center;
+
+        var viewTransform = new TranslateTransform();
+        view.RenderTransform = viewTransform;
 
         var backdrop = new Border
         {
@@ -132,9 +129,13 @@ public static class ModalHost
         layer.Children.Add(host);
         Overlays.Add(view);
 
-        // 入场淡入：背景先变暗，卡片随后浮现。
-        FadeIn(backdrop);
-        FadeIn(view);
+        backdrop.Opacity = 0;
+        view.Opacity = 0;
+        viewTransform.Y = 16;
+
+        var entranceCts = new CancellationTokenSource();
+        var entranceTask = AnimateInAsync(backdrop, view, viewTransform, entranceCts.Token);
+        var closing = false;
 
         void ApplySize()
         {
@@ -162,17 +163,68 @@ public static class ModalHost
         owner.SizeChanged += OnOwnerSizeChanged;
         owner.InsetsManager?.SafeAreaChanged += OnInsetsChanged;
 
-        _ = completion.Task.ContinueWith(_ => Dispatcher.UIThread.Post(() =>
+        void Cleanup()
         {
             owner.SizeChanged -= OnOwnerSizeChanged;
             owner.InsetsManager?.SafeAreaChanged -= OnInsetsChanged;
+            view.CloseRequested -= OnCloseRequested;
             Overlays.Remove(view);
             layer.Children.Remove(host);
             host.Children.Clear();
-        }), TaskScheduler.Default);
+        }
+
+        async void OnCloseRequested(object? result)
+        {
+            if (closing) return;
+            closing = true;
+            view.CloseRequested -= OnCloseRequested;
+
+            entranceCts.Cancel();
+            try { await entranceTask; } catch { }
+
+            try
+            {
+                await Task.WhenAll(
+                    AppMotion.FadeAsync(backdrop, backdrop.Opacity, 0, 160, AppMotion.Accelerate),
+                    AppMotion.FadeAsync(view, view.Opacity, 0, 160, AppMotion.Accelerate),
+                    AppMotion.TranslateYAsync(viewTransform, viewTransform.Y, 12, 160, AppMotion.Accelerate));
+            }
+            catch
+            {
+                // 退场动画失败不应阻塞对话框关闭。
+            }
+
+            Cleanup();
+            entranceCts.Dispose();
+            completion.TrySetResult(result);
+        }
+
+        view.CloseRequested += OnCloseRequested;
 
         void OnOwnerSizeChanged(object? sender, SizeChangedEventArgs e) => ApplySize();
         void OnInsetsChanged(object? sender, EventArgs e) => ApplySize();
+    }
+
+    private static async Task AnimateInAsync(Visual backdrop, Visual view, TranslateTransform viewTransform,
+        CancellationToken token)
+    {
+        try
+        {
+            await Task.WhenAll(
+                AppMotion.FadeAsync(backdrop, 0, 1, 200, AppMotion.Standard, token),
+                AppMotion.FadeAsync(view, 0, 1, 240, AppMotion.Decelerate, token),
+                AppMotion.TranslateYAsync(viewTransform, 16, 0, 260, AppMotion.Decelerate, token));
+        }
+        catch (OperationCanceledException)
+        {
+            // 入场途中被关闭：从当前位置直接反向退场。
+        }
+        catch
+        {
+            backdrop.Opacity = 1;
+            view.Opacity = 1;
+            viewTransform.Y = 0;
+        }
     }
 
     /// <summary>
@@ -244,14 +296,14 @@ public static class ModalHost
             e.Handled = true;
         };
 
-        // 入场淡入：窗口先以透明显示，再 180ms 浮现。
+        // 入场淡入：窗口先以透明显示，再按系统曲线浮现。
         window.Opacity = 0;
         FadeIn(window);
         _ = window.ShowDialog(owner);
     }
 
     /// <summary>
-    /// 入场淡入（180ms）。动画被中断或平台异常时兜底设回不透明，
+    /// 入场淡入（约 220ms，Android fast-out-slow-in 曲线）。动画被中断或平台异常时兜底设回不透明，
     /// 绝不让内容停在不可见状态。
     /// </summary>
     private static async void FadeIn(Visual target)
@@ -259,33 +311,11 @@ public static class ModalHost
         target.Opacity = 0;
         try
         {
-            var animation = new Animation
-            {
-                Duration = TimeSpan.FromMilliseconds(180),
-                FillMode = FillMode.Forward,
-                Children =
-                {
-                    new KeyFrame
-                    {
-                        Cue = new Cue(0d),
-                        Setters = { new Avalonia.Styling.Setter(Visual.OpacityProperty, 0d) },
-                    },
-                    new KeyFrame
-                    {
-                        Cue = new Cue(1d),
-                        Setters = { new Avalonia.Styling.Setter(Visual.OpacityProperty, 1d) },
-                    },
-                },
-            };
-
-            await animation.RunAsync(target, default);
+            await AppMotion.FadeAsync(target, 0, 1, 220, AppMotion.Standard);
         }
         catch
         {
             // 动画中断（控件提前分离等）：直接落到最终状态。
-        }
-        finally
-        {
             target.Opacity = 1;
         }
     }

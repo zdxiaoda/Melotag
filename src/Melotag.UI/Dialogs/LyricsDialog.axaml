@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
@@ -26,11 +27,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconLyrics}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconLyrics}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Lyrics}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -48,25 +49,25 @@
             <WrapPanel>
               <Button Classes="ghostIcon" Click="OnNormalizeTimeTags"
                       ToolTip.Tip="{loc:Tr Key=Lyrics.NormalizeTimeTags}" AutomationProperties.Name="{loc:Tr Key=Lyrics.NormalizeTimeTags}">
-                <Path Data="{StaticResource IconClock}" />
+                <icons:IconGlyph Data="{StaticResource IconClock}" />
               </Button>
               <ToggleButton x:Name="OptionsToggle" Classes="ghostIcon" Click="OnOptionsToggled"
                             ToolTip.Tip="{loc:Tr Key=Lyrics.Options}" AutomationProperties.Name="{loc:Tr Key=Lyrics.Options}">
-                <Path Data="{StaticResource IconSliders}" />
+                <icons:IconGlyph Data="{StaticResource IconSliders}" />
               </ToggleButton>
               <Button Classes="ghostIcon" Click="OnApplyOps"
                       ToolTip.Tip="{loc:Tr Key=Lyrics.ApplyOps}" AutomationProperties.Name="{loc:Tr Key=Lyrics.ApplyOps}">
-                <Path Data="{StaticResource IconCheck}" />
+                <icons:IconGlyph Data="{StaticResource IconCheck}" />
               </Button>
               <Border Width="1" Height="18" Margin="4,0" VerticalAlignment="Center"
                       Background="{DynamicResource ControlStrokeColorDefaultBrush}" />
               <Button Classes="ghostIcon" Click="OnImport"
                       ToolTip.Tip="{loc:Tr Key=Lyrics.ImportLrc}" AutomationProperties.Name="{loc:Tr Key=Lyrics.ImportLrc}">
-                <Path Data="{StaticResource IconImport}" />
+                <icons:IconGlyph Data="{StaticResource IconImport}" />
               </Button>
               <Button Classes="ghostIcon" Click="OnSaveLrc"
                       ToolTip.Tip="{loc:Tr Key=Lyrics.SaveLrc}" AutomationProperties.Name="{loc:Tr Key=Lyrics.SaveLrc}">
-                <Path Data="{StaticResource IconSave}" />
+                <icons:IconGlyph Data="{StaticResource IconSave}" />
               </Button>
               <StackPanel Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center">
                 <TextBlock Text="{loc:Tr Key=Lyrics.Encoding}" VerticalAlignment="Center" Classes="fieldLabel" />
@@ -101,7 +102,7 @@
                 <NumericUpDown x:Name="LineBox" Width="130" Minimum="1" Maximum="999999" Increment="1" Value="1" />
                 <Button Classes="ghostIcon" Click="OnJumpLine"
                         ToolTip.Tip="{loc:Tr Key=Lyrics.Jump}" AutomationProperties.Name="{loc:Tr Key=Lyrics.Jump}">
-                  <Path Data="{StaticResource IconJump}" />
+                  <icons:IconGlyph Data="{StaticResource IconJump}" />
                 </Button>
                 <TextBlock x:Name="LineStatus" VerticalAlignment="Center" Classes="hint"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />

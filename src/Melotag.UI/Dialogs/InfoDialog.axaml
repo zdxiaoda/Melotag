@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Melotag.UI.Localization"
               x:Class="Melotag.UI.Dialogs.InfoDialog">
@@ -18,11 +19,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconInfo}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconInfo}" /></Border>
           <TextBlock x:Name="TitleText" Grid.Column="1" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnClose"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>

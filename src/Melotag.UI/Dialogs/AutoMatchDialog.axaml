@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
@@ -20,11 +21,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconAutoMatch}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconAutoMatch}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.AutoMatch}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -35,7 +36,7 @@
         <Border Grid.Row="1" Classes="card">
           <StackPanel Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="sectionIcon" Data="{StaticResource IconTag}" />
+              <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconTag}" />
               <TextBlock Classes="section" Text="{loc:Tr Key=AutoMatch.Fields}" VerticalAlignment="Center" />
             </StackPanel>
             <WrapPanel>
@@ -74,7 +75,7 @@
         <Border Grid.Row="2" Classes="card">
           <Grid RowDefinitions="Auto,*" RowSpacing="8">
             <StackPanel Orientation="Horizontal" Spacing="7">
-              <Path Classes="sectionIcon" Data="{StaticResource IconOnline}" />
+              <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconOnline}" />
               <TextBlock Classes="section" Text="{loc:Tr Key=AutoMatch.Sources}" VerticalAlignment="Center" />
             </StackPanel>
             <c:SourceOrderPanel Grid.Row="1" x:Name="TagSources" Capability="Tags" />

@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
@@ -23,11 +24,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconHistory}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconHistory}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.History}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnClose"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -42,7 +43,7 @@
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,3">
                   <Border Width="28" Height="28" CornerRadius="8" VerticalAlignment="Center"
                           Background="{DynamicResource SubtleFillColorSecondaryBrush}">
-                    <Path Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                    <icons:IconGlyph Width="15" Height="15" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
                           Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.75"
                           StrokeLineCap="Round" StrokeJoin="Round"
                           Data="{StaticResource IconHistory}" />

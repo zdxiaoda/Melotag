@@ -1,4 +1,6 @@
 using Android.App;
+using Android.OS;
+using Android.Provider;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
@@ -14,6 +16,17 @@ public class MelotagAndroidApplication : AvaloniaAndroidApplication<Melotag.UI.A
     {
         // 数据目录必须在 App 读取 settings.json / 打开 history.db 之前确定。
         PlatformServices.Host = new AndroidPlatformHost(this);
+
+        // 跟随系统「动画时长」设置（设为关闭时应用内动效直接落到终态）。
+        try
+        {
+            PlatformServices.AnimationScale = Settings.Global.GetFloat(
+                ContentResolver!, Settings.Global.AnimatorDurationScale, 1f);
+        }
+        catch
+        {
+            PlatformServices.AnimationScale = 1;
+        }
 
         // 指纹：MediaCodec 平台解码 + AcoustID.NET 纯托管指纹计算，无二进制依赖。
         PlatformServices.Fingerprinter = new Audio.AndroidFingerprinter(this);

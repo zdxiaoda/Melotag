@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
@@ -41,7 +42,7 @@
       <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
       <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TabItem:selected Path.tabIcon">
+    <Style Selector="TabItem:selected icons|IconGlyph.tabIcon">
       <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
     </Style>
     <Style Selector="StackPanel.tabHeader">
@@ -60,11 +61,11 @@
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
-          <Border Classes="dialogIcon"><Path Data="{StaticResource IconSettings}" /></Border>
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconSettings}" /></Border>
           <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.Settings}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
-            <Path Data="{StaticResource IconClose}" />
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
           </Button>
         </Grid>
       </Border>
@@ -76,7 +77,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Search}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconSearch}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconSearch}" />
                 <TextBlock x:Name="SearchTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Search}" />
               </StackPanel>
             </TabItem.Header>
@@ -107,7 +108,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Sources}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconOnline}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconOnline}" />
                 <TextBlock x:Name="SourcesTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Sources}" />
               </StackPanel>
             </TabItem.Header>
@@ -116,7 +117,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="8">
                     <Grid ColumnDefinitions="Auto,*" ColumnSpacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconOnline}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconOnline}" />
                       <TextBlock Grid.Column="1" Classes="section" Text="{loc:Tr Key=Settings.SourceOrder}"
                                  VerticalAlignment="Center" TextWrapping="Wrap" />
                     </Grid>
@@ -137,7 +138,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconSliders}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconSliders}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Connection}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
@@ -166,7 +167,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="10">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconInfo}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconInfo}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.SourceIntro}" VerticalAlignment="Center" />
                     </StackPanel>
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.SourceIntroHint}" />
@@ -192,7 +193,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Lyrics}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconLyrics}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconLyrics}" />
                 <TextBlock x:Name="LyricsTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Lyrics}" />
               </StackPanel>
             </TabItem.Header>
@@ -201,7 +202,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsOptions}" VerticalAlignment="Center" />
                     </StackPanel>
                     <WrapPanel>
@@ -218,7 +219,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconSave}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconSave}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.LyricsSaving}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
@@ -244,7 +245,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Covers}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconCover}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconCover}" />
                 <TextBlock x:Name="CoversTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Covers}" />
               </StackPanel>
             </TabItem.Header>
@@ -253,7 +254,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconCover}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconCover}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.PictureLimits}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Spacing="4">
@@ -285,7 +286,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Writing}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconSave}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconSave}" />
                 <TextBlock x:Name="WritingTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Writing}" />
               </StackPanel>
             </TabItem.Header>
@@ -312,7 +313,7 @@
           <TabItem AutomationProperties.Name="{loc:Tr Key=Settings.Ui}">
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
-                <Path Classes="tabIcon" Data="{StaticResource IconPalette}" />
+                <icons:IconGlyph Classes="tabIcon" Data="{StaticResource IconPalette}" />
                 <TextBlock x:Name="UiTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Ui}" />
               </StackPanel>
             </TabItem.Header>
@@ -321,7 +322,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconPalette}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconPalette}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.UiAppearance}" VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Classes="settingRow">
@@ -355,7 +356,7 @@
                 <Border Classes="card">
                   <StackPanel Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="7">
-                      <Path Classes="sectionIcon" Data="{StaticResource IconReload}" />
+                      <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconReload}" />
                       <TextBlock Classes="section" Text="{loc:Tr Key=Settings.Updates}" VerticalAlignment="Center" />
                     </StackPanel>
                     <CheckBox x:Name="CheckUpdatesBox" Content="{loc:Tr Key=Settings.CheckUpdates}" />

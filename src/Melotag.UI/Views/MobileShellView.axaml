@@ -1,4 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Melotag.UI.Localization"
              x:Class="Melotag.UI.Views.MobileShellView"
@@ -26,7 +27,7 @@
     <Style Selector="Button.icon:pressed">
       <Setter Property="Background" Value="{DynamicResource SubtleFillColorTertiaryBrush}" />
     </Style>
-    <Style Selector="Button.icon Path">
+    <Style Selector="Button.icon icons|IconGlyph">
       <Setter Property="Width" Value="22" />
       <Setter Property="Height" Value="22" />
       <Setter Property="Stretch" Value="Uniform" />
@@ -51,23 +52,23 @@
 
         <Button Grid.Column="2" Classes="icon" Click="OnAddFiles"
                 ToolTip.Tip="{loc:Tr Key=Toolbar.AddFile}" AutomationProperties.Name="{loc:Tr Key=Toolbar.AddFile}">
-          <Path Data="{StaticResource IconAddFile}" />
+          <icons:IconGlyph Data="{StaticResource IconAddFile}" />
         </Button>
         <Button Grid.Column="3" Classes="icon" Click="OnAddFolder"
                 ToolTip.Tip="{loc:Tr Key=Toolbar.AddFolder}" AutomationProperties.Name="{loc:Tr Key=Toolbar.AddFolder}">
-          <Path Data="{StaticResource IconAddFolder}" />
+          <icons:IconGlyph Data="{StaticResource IconAddFolder}" />
         </Button>
         <Button Grid.Column="4" Classes="icon" Command="{Binding SaveSelectedCommand}"
                 ToolTip.Tip="{loc:Tr Key=Toolbar.SaveCurrent}" AutomationProperties.Name="{loc:Tr Key=Toolbar.SaveCurrent}">
-          <Path Data="{StaticResource IconSave}" />
+          <icons:IconGlyph Data="{StaticResource IconSave}" />
         </Button>
         <Button Grid.Column="5" Classes="icon" Click="OnToggleMultiSelect"
                 ToolTip.Tip="{loc:Tr Key=Mobile.MultiSelect}" AutomationProperties.Name="{loc:Tr Key=Mobile.MultiSelect}">
-          <Path Data="{StaticResource IconSelect}" />
+          <icons:IconGlyph Data="{StaticResource IconSelect}" />
         </Button>
         <Button Grid.Column="6" Classes="icon"
                 ToolTip.Tip="{loc:Tr Key=Toolbar.More}" AutomationProperties.Name="{loc:Tr Key=Toolbar.More}">
-          <Path Data="{StaticResource IconMore}" />
+          <icons:IconGlyph Data="{StaticResource IconMore}" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
               <!-- 顶栏与多选工具条已有图标入口的操作不在这里重复：添加文件/文件夹、保存当前、多选、
@@ -98,7 +99,7 @@
         <TextBox x:Name="FilterBox" PlaceholderText="{loc:Tr Key=Filter.Placeholder}"
                  VerticalContentAlignment="Center" Padding="32,0,8,0"
                  TextChanged="OnFilterChanged" />
-        <Path Width="16" Height="16" Stretch="Uniform" Margin="11,0,0,0"
+        <icons:IconGlyph Width="16" Height="16" Stretch="Uniform" Margin="11,0,0,0"
               HorizontalAlignment="Left" VerticalAlignment="Center"
               IsHitTestVisible="False" Opacity="0.5"
               Stroke="{DynamicResource TextFillColorPrimaryBrush}"
@@ -107,7 +108,7 @@
       </Grid>
       <Button Grid.Column="1" Classes="icon" AutomationProperties.Name="{loc:Tr Key=Sort.Title}"
               ToolTip.Tip="{loc:Tr Key=Sort.Title}">
-        <Path Data="{StaticResource IconSort}" />
+        <icons:IconGlyph Data="{StaticResource IconSort}" />
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight" Opened="OnSortFlyoutOpened">
             <StackPanel Width="220" Spacing="8" Margin="4">
@@ -162,7 +163,7 @@
                       IsVisible="{Binding !$parent[UserControl].IsMultiSelectMode}"
                       Width="44" Height="44" VerticalAlignment="Center"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}">
-                <Path Data="{StaticResource IconClose}" />
+                <icons:IconGlyph Data="{StaticResource IconClose}" />
               </Button>
             </Grid>
           </DataTemplate>
@@ -184,31 +185,31 @@
           <WrapPanel>
             <Button Classes="icon" Click="OnSelectAll"
                     ToolTip.Tip="{loc:Tr Key=Mobile.SelectAll}" AutomationProperties.Name="{loc:Tr Key=Mobile.SelectAll}">
-              <Path Data="{StaticResource IconSelectAll}" />
+              <icons:IconGlyph Data="{StaticResource IconSelectAll}" />
             </Button>
             <Button Classes="icon" Click="OnSaveChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.SaveSelected}" AutomationProperties.Name="{loc:Tr Key=Context.SaveSelected}">
-              <Path Data="{StaticResource IconSave}" />
+              <icons:IconGlyph Data="{StaticResource IconSave}" />
             </Button>
             <Button Classes="icon" Click="OnAutoMatchChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.AutoMatchSelected}" AutomationProperties.Name="{loc:Tr Key=Context.AutoMatchSelected}">
-              <Path Data="{StaticResource IconAutoMatch}" />
+              <icons:IconGlyph Data="{StaticResource IconAutoMatch}" />
             </Button>
             <Button Classes="icon" Click="OnAlbumMatchChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.AlbumMatchSelected}" AutomationProperties.Name="{loc:Tr Key=Context.AlbumMatchSelected}">
-              <Path Data="{StaticResource IconAlbum}" />
+              <icons:IconGlyph Data="{StaticResource IconAlbum}" />
             </Button>
             <Button Classes="icon" Click="OnBatchEditChecked"
                     ToolTip.Tip="{loc:Tr Key=Menu.Tools.BatchEdit}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.BatchEdit}">
-              <Path Data="{StaticResource IconBatchEdit}" />
+              <icons:IconGlyph Data="{StaticResource IconBatchEdit}" />
             </Button>
             <Button Classes="icon" Click="OnHealthChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.HealthSelected}" AutomationProperties.Name="{loc:Tr Key=Context.HealthSelected}">
-              <Path Data="{StaticResource IconHealth}" />
+              <icons:IconGlyph Data="{StaticResource IconHealth}" />
             </Button>
             <Button Classes="icon" Click="OnRemoveChecked"
                     ToolTip.Tip="{loc:Tr Key=Context.RemoveSelected}" AutomationProperties.Name="{loc:Tr Key=Context.RemoveSelected}">
-              <Path Data="{StaticResource IconRemove}" />
+              <icons:IconGlyph Data="{StaticResource IconRemove}" />
             </Button>
           </WrapPanel>
         </StackPanel>
@@ -222,7 +223,7 @@
         <Grid ColumnDefinitions="Auto,*,Auto">
           <Button Grid.Column="0" Classes="icon" Click="OnBack"
                   ToolTip.Tip="{loc:Tr Key=Mobile.Back}" AutomationProperties.Name="{loc:Tr Key=Mobile.Back}">
-            <Path Data="{StaticResource IconBack}" />
+            <icons:IconGlyph Data="{StaticResource IconBack}" />
           </Button>
           <TextBlock Grid.Column="1" Text="{Binding SelectedTrack.FileName}" FontWeight="SemiBold"
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -240,7 +241,7 @@
                     Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
                     BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
               <Grid>
-                <Path Width="30" Height="30" Stretch="Uniform" Opacity="0.3"
+                <icons:IconGlyph Width="30" Height="30" Stretch="Uniform" Opacity="0.3"
                       Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.75"
                       StrokeLineCap="Round" StrokeJoin="Round"
                       Data="{StaticResource IconCover}"
@@ -261,31 +262,31 @@
             <WrapPanel>
               <Button Classes="icon" Click="OnTagSearch" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Mobile.OnlineMatch}" AutomationProperties.Name="{loc:Tr Key=Mobile.OnlineMatch}">
-                <Path Data="{StaticResource IconOnline}" />
+                <icons:IconGlyph Data="{StaticResource IconOnline}" />
               </Button>
               <Button Classes="icon" Click="OnPlay" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Menu.Tools.Play}" AutomationProperties.Name="{loc:Tr Key=Menu.Tools.Play}">
-                <Path Data="{StaticResource IconPlay}" />
+                <icons:IconGlyph Data="{StaticResource IconPlay}" />
               </Button>
               <Button Classes="icon" Click="OnLyrics" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Lyrics}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Lyrics}">
-                <Path Data="{StaticResource IconLyrics}" />
+                <icons:IconGlyph Data="{StaticResource IconLyrics}" />
               </Button>
               <Button Classes="icon" Click="OnCover" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Cover}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Cover}">
-                <Path Data="{StaticResource IconCover}" />
+                <icons:IconGlyph Data="{StaticResource IconCover}" />
               </Button>
               <Button Classes="icon" Click="OnHistory" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Mobile.History}" AutomationProperties.Name="{loc:Tr Key=Mobile.History}">
-                <Path Data="{StaticResource IconHistory}" />
+                <icons:IconGlyph Data="{StaticResource IconHistory}" />
               </Button>
               <Button Classes="icon" Click="OnClearTags" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Mobile.ClearTags}" AutomationProperties.Name="{loc:Tr Key=Mobile.ClearTags}">
-                <Path Data="{StaticResource IconClear}" />
+                <icons:IconGlyph Data="{StaticResource IconClear}" />
               </Button>
               <Button Classes="icon" Click="OnRemoveSelected" Margin="0,0,2,2"
                       ToolTip.Tip="{loc:Tr Key=Mobile.RemoveFromList}" AutomationProperties.Name="{loc:Tr Key=Mobile.RemoveFromList}">
-                <Path Data="{StaticResource IconRemove}" />
+                <icons:IconGlyph Data="{StaticResource IconRemove}" />
               </Button>
             </WrapPanel>
           </Border>
@@ -293,7 +294,7 @@
           <Border Classes="card" Padding="12">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="sectionIcon" Data="{StaticResource IconTag}" />
+                <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconTag}" />
                 <TextBlock Classes="section" Text="{loc:Tr Key=Editor.BasicInfo}" VerticalAlignment="Center" />
               </StackPanel>
               <StackPanel Spacing="4">
@@ -318,7 +319,7 @@
           <Border Classes="card" Padding="12">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="sectionIcon" Data="{StaticResource IconMusic}" />
+                <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconMusic}" />
                 <TextBlock Classes="section" Text="{loc:Tr Key=Editor.ReleaseInfo}" VerticalAlignment="Center" />
               </StackPanel>
               <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
@@ -345,7 +346,7 @@
           <Border Classes="card" Padding="12">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="sectionIcon" Data="{StaticResource IconPerson}" />
+                <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconPerson}" />
                 <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Credits}" VerticalAlignment="Center" />
               </StackPanel>
               <StackPanel Spacing="4">
@@ -362,7 +363,7 @@
           <Border Classes="card" Padding="12">
             <StackPanel Spacing="10">
               <StackPanel Orientation="Horizontal" Spacing="7">
-                <Path Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
+                <icons:IconGlyph Classes="sectionIcon" Data="{StaticResource IconLyrics}" />
                 <TextBlock Classes="section" Text="{loc:Tr Key=Editor.Notes}" VerticalAlignment="Center" />
               </StackPanel>
               <StackPanel Spacing="4">

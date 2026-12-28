@@ -26,4 +26,7 @@ public static class PlatformServices
 
     /// <summary>Microsoft Store / MSIX 打包版本由商店负责更新，禁用应用内更新检查。</summary>
     public static bool UpdatesDisabledByStore { get; set; }
+
+    /// <summary>系统动画时长缩放（Android 读取系统设置，0 表示关闭动画）；桌面默认 1。</summary>
+    public static double AnimationScale { get; set; } = 1;
 }
