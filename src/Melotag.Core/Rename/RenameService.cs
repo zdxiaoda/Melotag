@@ -94,11 +94,15 @@ public sealed class RenameService
         var newBase = Path.GetFileNameWithoutExtension(preview.TargetName);
         var renamed = new List<string>();
         var failed = new List<string>();
+        var cacheChanges = new List<(string OldName, string NewName)>();
+        var directoryKey = source.DirectoryKey;
+        var completed = false;
 
         try
         {
             var siblings = source.GetSiblings();
             var renamedFile = source.Rename(preview.TargetName);
+            cacheChanges.Add((source.FileName, preview.TargetName));
 
             foreach (var sibling in siblings)
             {
@@ -127,6 +131,7 @@ public sealed class RenameService
                 {
                     sibling.Rename(target);
                     renamed.Add(target);
+                    cacheChanges.Add((name, target));
                 }
                 catch (IOException)
                 {
@@ -139,12 +144,25 @@ public sealed class RenameService
                 }
             }
 
+            completed = true;
             return new RenameResult(source, renamedFile, renamed) { FailedSiblings = failed };
         }
         finally
         {
-            // 主文件或兄弟文件可能已经动过磁盘，无论成败都让目录名缓存失效
-            Invalidate();
+            // 成功时只增量更新缓存（批量改名不再 O(N²) 重扫目录）；失败时保守失效。
+            if (completed && directoryKey is not null &&
+                _nameCache.TryGetValue(directoryKey, out var cached))
+            {
+                foreach (var (oldName, newName) in cacheChanges)
+                {
+                    cached.Remove(oldName);
+                    cached.Add(newName);
+                }
+            }
+            else
+            {
+                Invalidate();
+            }
         }
     }
 

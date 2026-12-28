@@ -44,16 +44,16 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
         catch (JsonException)
         {
-            // 配置内容损坏：隔离后按默认值启动
+            // 只有内容损坏才隔离；暂时性 IO/权限错误不能把有效配置改名丢掉。
             return RecoverFromBrokenFile();
         }
         catch (IOException)
         {
-            return RecoverFromBrokenFile();
+            return CreateDefault();
         }
         catch (UnauthorizedAccessException)
         {
-            return RecoverFromBrokenFile();
+            return CreateDefault();
         }
     }
 
@@ -61,13 +61,29 @@ public sealed class JsonSettingsStore : ISettingsStore
     {
         lock (_saveLock)
         {
-            var dir = Path.GetDirectoryName(SettingsPath);
-            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            try
+            {
+                var dir = Path.GetDirectoryName(SettingsPath);
+                if (!string.IsNullOrEmpty(dir))
+                {
+                    Directory.CreateDirectory(dir);
+                    StoragePermissions.EnsureDirectory(dir);
+                }
 
-            // 临时文件名带进程号：多进程（桌面 + 自启实例）共用同一 settings.json 时不会撞同一个 tmp。
-            var tmp = SettingsPath + "." + Environment.ProcessId + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Options));
-            File.Move(tmp, SettingsPath, overwrite: true);
+                // 临时文件名带进程号 + GUID：多进程/多实例共用同一 settings.json 时不会撞同一个 tmp。
+                var tmp = SettingsPath + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N") + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(settings, Options));
+                StoragePermissions.EnsureFile(tmp);
+                File.Move(tmp, SettingsPath, overwrite: true);
+                StoragePermissions.EnsureFile(SettingsPath);
+            }
+            catch (IOException)
+            {
+                // 磁盘满/只读时不能因为保存设置而让 UI 事件崩溃。
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
         }
     }
 
@@ -86,6 +102,27 @@ public sealed class JsonSettingsStore : ISettingsStore
     }
 
     /// <summary>把损坏的 settings.json 改名/复制成 settings.json.bad-&lt;时间戳&gt;，便于事后排查。</summary>
+    private void PruneBrokenFiles()
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(SettingsPath);
+            if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return;
+            var name = Path.GetFileName(SettingsPath);
+            var files = Directory.GetFiles(dir, name + ".bad-*")
+                .OrderByDescending(File.GetLastWriteTimeUtc)
+                .Skip(5)
+                .ToList();
+            foreach (var file in files)
+            {
+                try { File.Delete(file); } catch { }
+            }
+        }
+        catch
+        {
+        }
+    }
+
     private void QuarantineBrokenFile()
     {
         try
@@ -100,12 +137,15 @@ public sealed class JsonSettingsStore : ISettingsStore
             try
             {
                 File.Move(SettingsPath, badPath);
+                StoragePermissions.EnsureFile(badPath);
+                PruneBrokenFiles();
                 return;
             }
             catch (IOException)
             {
                 // 文件被占用时退化为复制（下次启动还能再试一次改名）
                 File.Copy(SettingsPath, badPath);
+                StoragePermissions.EnsureFile(badPath);
             }
         }
         catch (IOException)
@@ -115,6 +155,33 @@ public sealed class JsonSettingsStore : ISettingsStore
         catch (UnauthorizedAccessException)
         {
             // 隔离失败不影响启动
+        }
+    }
+}
+
+internal static class StoragePermissions
+{
+    public static void EnsureDirectory(string? dir)
+    {
+        if (string.IsNullOrEmpty(dir) || OperatingSystem.IsWindows()) return;
+        try
+        {
+            File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        catch
+        {
+        }
+    }
+
+    public static void EnsureFile(string? path)
+    {
+        if (string.IsNullOrEmpty(path) || OperatingSystem.IsWindows()) return;
+        try
+        {
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+        catch
+        {
         }
     }
 }

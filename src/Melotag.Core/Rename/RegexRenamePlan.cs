@@ -35,8 +35,11 @@ public sealed class RegexRenamePlan
         return new RegexRenamePlan(regex, new Dictionary<int, FieldKey>(groupMap));
     }
 
-    /// <summary>返回仅包含被映射字段的标签集合；不匹配（含匹配超时）返回 null。</summary>
-    public TrackTags? Map(string input)
+    /// <summary>
+    /// 返回实际匹配到的字段值（仅包含非空捕获组）；不匹配（含匹配超时）返回 null。
+    /// 反写标签时必须只覆盖这里返回的字段，不能把未映射字段一并清空。
+    /// </summary>
+    public IReadOnlyDictionary<FieldKey, string>? MapFields(string input)
     {
         Match match;
         try
@@ -51,14 +54,28 @@ public sealed class RegexRenamePlan
 
         if (!match.Success) return null;
 
-        var result = new TrackTags();
+        var result = new Dictionary<FieldKey, string>();
         foreach (var (group, field) in GroupMap)
         {
             // Create 已经保证 group 在范围内
             if (!match.Groups[group].Success) continue;
             var value = match.Groups[group].Value.Trim();
             if (value.Length == 0) continue;
+            result[field] = value;
+        }
 
+        return result;
+    }
+
+    /// <summary>返回仅包含被映射字段的标签集合；不匹配（含匹配超时）返回 null。</summary>
+    public TrackTags? Map(string input)
+    {
+        var fields = MapFields(input);
+        if (fields is null) return null;
+
+        var result = new TrackTags();
+        foreach (var (field, value) in fields)
+        {
             switch (field)
             {
                 case FieldKey.Title: result.Title = value; break;

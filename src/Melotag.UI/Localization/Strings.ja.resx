@@ -86,16 +86,16 @@
     <value>簡繁変換</value>
   </data>
   <data name="Menu.Tools.TagsToTraditional" xml:space="preserve">
-    <value>タグ：簡体字 → 繁体字</value>
+    <value>簡体字 → 繁体字</value>
   </data>
   <data name="Menu.Tools.TagsToSimplified" xml:space="preserve">
-    <value>タグ：繁体字→簡体字</value>
+    <value>繁体字 → 簡体字</value>
   </data>
   <data name="Menu.Tools.NamesToTraditional" xml:space="preserve">
-    <value>ファイル名：簡体字→繁体字</value>
+    <value>簡体字 → 繁体字</value>
   </data>
   <data name="Menu.Tools.NamesToSimplified" xml:space="preserve">
-    <value>ファイル名：繁体字→簡体字</value>
+    <value>繁体字 → 簡体字</value>
   </data>
   <data name="Menu.Tools.Settings" xml:space="preserve">
     <value>設定…</value>
@@ -449,7 +449,7 @@
     <value>自動マッチ完了：適用 {0}、要確認 {1}、失敗 {2}。保存するとファイルに書き込まれます</value>
   </data>
   <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
-    <value>候補なし {0}</value>
+    <value>候補なし（{0} 件）</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>抽出できるカバーがありません</value>
@@ -509,7 +509,7 @@
     <value>ファイルに書き込み権限が必要です。「フォルダーを追加」で再読み込みしてください。</value>
   </data>
   <data name="Status.UnsupportedFormat" xml:space="preserve">
-    <value>未対応の形式</value>
+    <value>未対応の形式です。対応している音声ファイルを選択してください</value>
   </data>
   <data name="Count.Files" xml:space="preserve">
     <value>{0} 件のファイル</value>
@@ -536,7 +536,7 @@
     <value>スキップ</value>
   </data>
   <data name="Merge.FillEmptyOnly" xml:space="preserve">
-    <value>空のフィールドのみ入力</value>
+    <value>空のフィールドのみ埋める</value>
   </data>
   <data name="Merge.Replace" xml:space="preserve">
     <value>すべて上書き</value>
@@ -581,7 +581,7 @@
     <value>歌詞が見つかりません</value>
   </data>
   <data name="Search.LyricsCount" xml:space="preserve">
-    <value>{0} 件</value>
+    <value>{0} 件の歌詞候補</value>
   </data>
   <data name="Search.CoverSearching" xml:space="preserve">
     <value>カバーを検索中…</value>
@@ -668,7 +668,7 @@
     <value>カバーを削除</value>
   </data>
   <data name="Cover.MaxSize" xml:space="preserve">
-    <value>サイズ上限（KB）</value>
+    <value>容量上限（KB）</value>
   </data>
   <data name="Cover.CannotShow" xml:space="preserve">
     <value>この画像を表示できません。別の画像を選んでください：{0}</value>
@@ -743,7 +743,7 @@
     <value>変更なし</value>
   </data>
   <data name="Rename.NoMatch" xml:space="preserve">
-    <value>ファイル名が一致しません</value>
+    <value>ファイル名が一致しません。正規表現を確認してください</value>
   </data>
   <data name="Rename.Parsed" xml:space="preserve">
     <value>解析成功</value>
@@ -800,7 +800,7 @@
     <value>ソースごとの結果数</value>
   </data>
   <data name="Settings.AutoMatchThreads" xml:space="preserve">
-    <value>自動マッチの同時数</value>
+    <value>自動マッチの並列数</value>
   </data>
   <data name="Settings.Sources" xml:space="preserve">
     <value>オンラインソース</value>
@@ -821,7 +821,7 @@
     <value>ソースの説明</value>
   </data>
   <data name="Settings.SourceIntroHint" xml:space="preserve">
-    <value>各ソースの機能、認証、制限。検索順は上のリストで変更できます。</value>
+    <value>各ソースの機能・認証・制限を確認できます。検索順は上のリストで変更できます。</value>
   </data>
   <data name="Source.Intro.netease" xml:space="preserve">
     <value>中国語の曲を検索。タグ、カバー、歌詞に対応。</value>
@@ -890,25 +890,25 @@
     <value>保存先ディレクトリ</value>
   </data>
   <data name="Settings.SaveDirectoryWatermark" xml:space="preserve">
-    <value>空欄＝音声と同じフォルダー</value>
+    <value>空欄の場合は音声ファイルと同じフォルダーに保存</value>
   </data>
   <data name="Settings.LrcFileNameFormat" xml:space="preserve">
-    <value>ファイル名の形式</value>
+    <value>歌詞ファイル名の形式</value>
   </data>
   <data name="Settings.Covers" xml:space="preserve">
     <value>カバー</value>
   </data>
   <data name="Settings.MaxSizeKb" xml:space="preserve">
-    <value>サイズ上限（KB）</value>
+    <value>容量上限（KB）</value>
   </data>
   <data name="Settings.MaxWidth" xml:space="preserve">
-    <value>最大幅</value>
+    <value>最大幅（px）</value>
   </data>
   <data name="Settings.MaxHeight" xml:space="preserve">
-    <value>最大高</value>
+    <value>最大高さ（px）</value>
   </data>
   <data name="Settings.CoverFormats" xml:space="preserve">
-    <value>jpg と png に対応。その他の形式は自動変換されます。</value>
+    <value>JPG と PNG に対応。その他の形式は自動変換されます。</value>
   </data>
   <data name="Settings.Writing" xml:space="preserve">
     <value>書き込み</value>
@@ -947,7 +947,7 @@
     <value>起動時にアップデートを確認</value>
   </data>
   <data name="Language.Auto" xml:space="preserve">
-    <value>システムに従う</value>
+    <value>システムに合わせる</value>
   </data>
   <data name="Language.Chinese" xml:space="preserve">
     <value>中国語</value>
@@ -1049,7 +1049,7 @@
     <value>v{0} の更新内容</value>
   </data>
   <data name="Mobile.EmptyHint" xml:space="preserve">
-    <value>右上の + から音楽ファイルを追加してください。</value>
+    <value>右上の + から音楽ファイルを追加してください。保存すると元のファイルに書き込まれます。</value>
   </data>
   <data name="Mobile.Back" xml:space="preserve">
     <value>戻る</value>
@@ -1061,7 +1061,7 @@
     <value>履歴</value>
   </data>
   <data name="Mobile.ClearTags" xml:space="preserve">
-    <value>タグをクリア</value>
+    <value>タグをクリア（書き込みなし）</value>
   </data>
   <data name="Mobile.RemoveFromList" xml:space="preserve">
     <value>リストから削除</value>
@@ -1124,7 +1124,7 @@
     <value>アップデート</value>
   </data>
   <data name="About.Features" xml:space="preserve">
-    <value>タイトル、アーティスト、アルバム、アルバムアーティスト、年、トラック、ディスク、ジャンル、作曲、コメント、歌詞、カバーの読み書きに対応。</value>
+    <value>タイトル、アーティスト、アルバム、アルバムアーティスト、年、トラック、ディスク、ジャンル、作曲、作詞、コメント、歌詞、カバーの読み書きに対応。</value>
   </data>
   <data name="About.Formats" xml:space="preserve">
     <value>MP3、FLAC、M4A、OGG/Opus、WAV、APE、WMA、DSF などの一般的な音声形式に対応。</value>
@@ -1304,10 +1304,10 @@
     <value>{0} 件のファイルを一括編集しました（保存時に書き込み）</value>
   </data>
   <data name="Status.Renumbered" xml:space="preserve">
-    <value>{0} 件のファイルのトラック番号を振り直しました</value>
+    <value>{0} 件のファイルのトラック番号を振り直しました。保存するとファイルに書き込まれます</value>
   </data>
   <data name="Status.FieldsUpdated" xml:space="preserve">
-    <value>{0} 個のフィールドを更新しました</value>
+    <value>{0} 個のフィールドを更新しました。保存するとファイルに書き込まれます</value>
   </data>
   <data name="Status.FetchingCovers" xml:space="preserve">
     <value>カバーを検索中 {0}/{1}：{2}</value>
@@ -1481,7 +1481,7 @@
     <value>アルバムグループ</value>
   </data>
   <data name="AlbumMatch.GroupFiles" xml:space="preserve">
-    <value>{0} 個のファイル</value>
+    <value>{0} 件のファイル</value>
   </data>
   <data name="AlbumMatch.Release" xml:space="preserve">
     <value>リリース</value>
@@ -1532,7 +1532,7 @@
     <value>適用</value>
   </data>
   <data name="AlbumMatch.Summary" xml:space="preserve">
-    <value>{0} 個のアルバムを適用 · スキップ {1} · 失敗 {2}</value>
+    <value>{0} 件のアルバムを適用 · スキップ {1} · 失敗 {2}</value>
   </data>
   <data name="AlbumMatch.IncludeCover" xml:space="preserve">
     <value>アルバムカバーをダウンロード</value>
@@ -1547,7 +1547,7 @@
     <value>リリースを選択すると曲目マッピングをプレビューします</value>
   </data>
   <data name="WhatsNew.Tagline" xml:space="preserve">
-    <value>タグエディタから音楽ライブラリ管理へ</value>
+    <value>タグエディター</value>
   </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>別の処理が進行中です。完了してからお試しください。</value>
@@ -1566,5 +1566,26 @@
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>整理オプション</value>
+  </data>
+  <data name="Button.Continue" xml:space="preserve">
+    <value>続ける</value>
+  </data>
+  <data name="Dialog.ReloadConfirm" xml:space="preserve">
+    <value>再読み込みの確認</value>
+  </data>
+  <data name="Reload.ConfirmMessage" xml:space="preserve">
+    <value>再読み込みすると未保存の変更が破棄されます。続けますか？</value>
+  </data>
+  <data name="Dialog.ClearTagsConfirm" xml:space="preserve">
+    <value>タグのクリア確認</value>
+  </data>
+  <data name="ClearTags.ConfirmMessage" xml:space="preserve">
+    <value>{0} 件のファイルのタグとカバーをクリアしますか？（保存するまでファイルには書き込まれません）</value>
+  </data>
+  <data name="Status.MojibakeScanning" xml:space="preserve">
+    <value>文字化けをスキャン中…</value>
+  </data>
+  <data name="History.RestoreFailed" xml:space="preserve">
+    <value>復元に失敗しました</value>
   </data>
 </root>

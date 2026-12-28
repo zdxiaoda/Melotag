@@ -13,19 +13,20 @@ public sealed class ChineseConversionService
 
     /// <summary>
     /// OpenCC 的转换器是第三方实现，没有公开的线程安全保证（内部词典/缓冲可能被复用）；
-    /// 批量任务会并发调用转换，这里用实例级锁把转换调用串行化，代价远小于偶发的数据错乱。
+    /// 转换器是静态共享的，锁也必须是静态的，否则 Localizer/CoreLocalizer/ViewModel
+    /// 各自实例化后会并发进入同一个转换器。
     /// </summary>
-    private readonly object _gate = new();
+    private static readonly Lock Gate = new();
 
     public string ToTraditional(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        lock (_gate) return ToTraditionalConverter.Value(text);
+        lock (Gate) return ToTraditionalConverter.Value(text);
     }
 
     public string ToSimplified(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        lock (_gate) return ToSimplifiedConverter.Value(text);
+        lock (Gate) return ToSimplifiedConverter.Value(text);
     }
 }

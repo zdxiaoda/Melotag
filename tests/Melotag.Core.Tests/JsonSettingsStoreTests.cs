@@ -30,13 +30,13 @@ public class JsonSettingsStoreTests : IDisposable
         var store = new JsonSettingsStore(Path.Combine(_dir, "settings.json"));
         var settings = store.Load();
         settings.Sources.Tags = ["itunes", "netease"];
-        settings.Search.UseOnlyFileName = true;
+        settings.Search.ItemsPerSource = 17;
 
         store.Save(settings);
         var reloaded = new JsonSettingsStore(store.SettingsPath).Load();
 
         Assert.Equal(new[] { "itunes", "netease" }, reloaded.Sources.Tags.ToArray());
-        Assert.True(reloaded.Search.UseOnlyFileName);
+        Assert.Equal(17, reloaded.Search.ItemsPerSource);
     }
 
     /// <summary>

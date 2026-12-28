@@ -26,7 +26,6 @@ public partial class SettingsDialog : ModalView
     ];
 
     private readonly AppSettings _settings;
-    private readonly Action? _onSaved;
 
     public SettingsDialog()
     {
@@ -36,10 +35,9 @@ public partial class SettingsDialog : ModalView
         HookSettingsNarrowMode();
     }
 
-    public SettingsDialog(AppSettings settings, IReadOnlyList<ITagSource>? sources = null, Action? onSaved = null)
+    public SettingsDialog(AppSettings settings, IReadOnlyList<ITagSource>? sources = null)
     {
         _settings = settings;
-        _onSaved = onSaved;
 
         InitializeComponent();
         LimitHeightToGoldenRatio = true;
@@ -183,7 +181,7 @@ public partial class SettingsDialog : ModalView
             .GroupBy(region => region!.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase)
             .Select(group => new CountryOption(
                 group.Key,
-                $"{group.Key} — {group.First()!.EnglishName}"))
+                $"{group.Key} — {(string.IsNullOrWhiteSpace(group.First()!.DisplayName) ? group.First()!.EnglishName : group.First()!.DisplayName)}"))
             .OrderBy(option => option.Code, StringComparer.Ordinal)
             .ToList();
 
@@ -265,7 +263,6 @@ public partial class SettingsDialog : ModalView
         Localizer.Instance.SetLanguage(language);
         _settings.Ui.CheckForUpdatesOnStartup = CheckUpdatesBox.IsChecked == true;
 
-        _onSaved?.Invoke();
         Close(true);
     }
 

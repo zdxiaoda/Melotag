@@ -28,9 +28,10 @@ public static class CoreLocalizer
 
     public static string F(string key, params object[] args) => string.Format(CultureInfo.CurrentUICulture, T(key), args);
 
-    private static bool IsTraditionalChinese(CultureInfo culture) =>
+    internal static bool IsTraditionalChinese(CultureInfo culture) =>
         culture.Name.StartsWith("zh-hant", StringComparison.OrdinalIgnoreCase) ||
         culture.Name.StartsWith("zh-tw", StringComparison.OrdinalIgnoreCase) ||
         culture.Name.StartsWith("zh-hk", StringComparison.OrdinalIgnoreCase) ||
-        culture.Name.StartsWith("zh-mo", StringComparison.OrdinalIgnoreCase);
+        culture.Name.StartsWith("zh-mo", StringComparison.OrdinalIgnoreCase) ||
+        culture.Name.StartsWith("zh-cht", StringComparison.OrdinalIgnoreCase);
 }

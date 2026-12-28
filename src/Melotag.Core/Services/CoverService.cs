@@ -36,6 +36,7 @@ public sealed class CoverService
 
             var info = codec.Info;
             if (info.Width <= 0 || info.Height <= 0) return null;
+            if ((long)info.Width * info.Height > MaxDecodePixels) return null;
             if (!ValidateDecodable(codec, info)) return null;
 
             return new CoverResult(data, MimeFor(family), info.Width, info.Height);
@@ -44,6 +45,41 @@ public sealed class CoverService
         {
             return null;
         }
+    }
+
+    /// <summary>只读编码头获取像素尺寸，不解码像素（体检/界面展示用）。</summary>
+    public (int Width, int Height)? GetPixelSize(byte[] data)
+    {
+        if (data.Length == 0) return null;
+        try
+        {
+            using var stream = new MemoryStream(data, writable: false);
+            using var codec = SKCodec.Create(stream);
+            var info = codec?.Info ?? default;
+            return codec is not null && info.Width > 0 && info.Height > 0
+                ? (info.Width, info.Height)
+                : null;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 按用户设置准备封面：保留原图时先校验原样可用；若格式不允许、或超大图需要缩放/转换，
+    /// 回退到 <see cref="Normalize"/>（例如 BMP/GIF/WebP 自动转换为 JPG/PNG）。
+    /// </summary>
+    public CoverResult? Prepare(byte[] data, bool keepOriginal, int maxWidth, int maxHeight,
+        int maxSizeKb, IReadOnlyCollection<string> allowedFormats)
+    {
+        if (keepOriginal)
+        {
+            var original = ValidateOriginal(data, allowedFormats);
+            if (original is not null) return original;
+        }
+
+        return Normalize(data, maxWidth, maxHeight, maxSizeKb, allowedFormats);
     }
 
     /// <summary>
@@ -57,6 +93,7 @@ public sealed class CoverService
         var width = supported.Width > 0 && supported.Width < sourceInfo.Width ? supported.Width : sourceInfo.Width;
         var height = supported.Height > 0 && supported.Height < sourceInfo.Height ? supported.Height : sourceInfo.Height;
         if (width <= 0 || height <= 0) return false;
+        if ((long)width * height > MaxDecodePixels) return false;
 
         var info = new SKImageInfo(width, height, SKColorType.Bgra8888, SKAlphaType.Premul);
         using var bitmap = new SKBitmap(info);
@@ -120,7 +157,7 @@ public sealed class CoverService
             if (info.Width <= 0 || info.Height <= 0) return null;
 
             var family = FamilyOf(codec.EncodedFormat);
-            if (!allowed.Contains(family)) return null;
+            if (family is not ("jpg" or "png" or "bmp" or "gif" or "webp")) return null;
 
             var maxW = Math.Max(64, maxWidth);
             var maxH = Math.Max(64, maxHeight);
@@ -160,14 +197,15 @@ public sealed class CoverService
                     bitmap = resized;
                 }
 
-                var usePng = family == "png" && allowed.Contains("png");
+                // 输入格式不在允许列表时自动转码到用户允许的输出格式。
+                var usePng = family == "png" ? allowed.Contains("png") : !allowed.Contains("jpg") && allowed.Contains("png");
                 var budget = Math.Max(16, maxSizeKb) * 1024;
 
                 for (var attempt = 0; attempt < 4; attempt++)
                 {
                     var bytes = Encode(bitmap, usePng, 85 - attempt * 15);
                     if (bytes.Length == 0) return null;
-                    if (bytes.Length <= budget || attempt == 3)
+                    if (bytes.Length <= budget)
                         return new CoverResult(bytes, usePng ? "image/png" : "image/jpeg", bitmap.Width, bitmap.Height);
 
                     if (bitmap.Width > 64 && bitmap.Height > 64)

@@ -157,7 +157,7 @@ public partial class TagSearchDialog : ModalView
             Title = TitleBox.Text,
             Artist = ArtistBox.Text,
             Album = AlbumBox.Text,
-            FileName = _row?.FileName,
+            FileName = _row?.FileNameWithoutExtension,
             Duration = _row?.Info?.Duration,
             // 携带文件句柄让 AcoustID 指纹源参与单曲识别。
             File = _row?.Source,

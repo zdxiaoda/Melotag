@@ -71,7 +71,17 @@ public sealed class PhysicalFileHandle : IFileHandle
         {
             var temp = Path.Combine(directory, $"melotag-{Guid.NewGuid():N}{Extension}");
             File.Move(DisplayPath, temp);
-            File.Move(temp, target);
+            try
+            {
+                File.Move(temp, target);
+            }
+            catch
+            {
+                // 第二步失败（例如大小写敏感文件系统上目标名已存在）时回滚，避免原文件遗留在临时名。
+                try { File.Move(temp, DisplayPath); }
+                catch { /* 回滚失败也优先把原始异常抛给调用方 */ }
+                throw;
+            }
             return new PhysicalFileHandle(target);
         }
 

@@ -449,7 +449,7 @@
     <value>自动匹配完成：已应用 {0}，待确认 {1}，失败 {2}（保存后写入文件）</value>
   </data>
   <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
-    <value>无候选 {0}</value>
+    <value>无候选：{0} 个文件</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>没有可提取的封面</value>
@@ -542,7 +542,7 @@
     <value>全部覆盖</value>
   </data>
   <data name="Merge.KeepExisting" xml:space="preserve">
-    <value>保留现有标签</value>
+    <value>保留现有字段</value>
   </data>
   <data name="Search.Searching" xml:space="preserve">
     <value>正在搜索…</value>
@@ -767,7 +767,7 @@
     <value>已完成 {0} 个，{1} 个失败或跳过</value>
   </data>
   <data name="Rename.TagsUpdated" xml:space="preserve">
-    <value>已更新 {0} 个文件的标签</value>
+    <value>已更新 {0} 个文件的标签，保存后写入文件</value>
   </data>
   <data name="PatternError.Empty" xml:space="preserve">
     <value>模板不能为空</value>
@@ -833,7 +833,7 @@
     <value>中文曲库搜索，提供标签、封面与 KRC 歌词。</value>
   </data>
   <data name="Source.Intro.kuwo" xml:space="preserve">
-    <value>中文曲库搜索与封面</value>
+    <value>中文曲库搜索与封面。</value>
   </data>
   <data name="Source.Intro.musicbrainz" xml:space="preserve">
     <value>开放音乐元数据；请求频率约为每秒 1 次。</value>
@@ -1076,7 +1076,7 @@
     <value>使用的在线来源</value>
   </data>
   <data name="AutoMatch.Rule" xml:space="preserve">
-    <value>覆盖方式</value>
+    <value>合并方式</value>
   </data>
   <data name="AutoMatch.NeedField" xml:space="preserve">
     <value>请至少勾选一个字段</value>
@@ -1124,7 +1124,7 @@
     <value>更新</value>
   </data>
   <data name="About.Features" xml:space="preserve">
-    <value>读取和写入标题、艺术家、专辑、专辑艺术家、年份、音轨、碟号、流派、作曲、注释、歌词与封面。</value>
+    <value>读取和写入标题、艺术家、专辑、专辑艺术家、年份、音轨、碟号、流派、作曲、作词、注释、歌词与封面。</value>
   </data>
   <data name="About.Formats" xml:space="preserve">
     <value>支持 MP3、FLAC、M4A、OGG/Opus、WAV、APE、WMA、DSF 等常见音频格式。</value>
@@ -1304,10 +1304,10 @@
     <value>已批量修改 {0} 个文件（保存后写入）</value>
   </data>
   <data name="Status.Renumbered" xml:space="preserve">
-    <value>已重排 {0} 个文件的音轨号</value>
+    <value>已重排 {0} 个文件的音轨号，保存后写入文件</value>
   </data>
   <data name="Status.FieldsUpdated" xml:space="preserve">
-    <value>已更新 {0} 个字段</value>
+    <value>已更新 {0} 个字段，保存后写入文件</value>
   </data>
   <data name="Status.FetchingCovers" xml:space="preserve">
     <value>正在搜索封面 {0}/{1}：{2}</value>
@@ -1566,5 +1566,26 @@
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>整理选项</value>
+  </data>
+  <data name="Button.Continue" xml:space="preserve">
+    <value>继续</value>
+  </data>
+  <data name="Dialog.ReloadConfirm" xml:space="preserve">
+    <value>重新读取确认</value>
+  </data>
+  <data name="Reload.ConfirmMessage" xml:space="preserve">
+    <value>重新读取会丢弃尚未保存的修改，是否继续？</value>
+  </data>
+  <data name="Dialog.ClearTagsConfirm" xml:space="preserve">
+    <value>清空标签确认</value>
+  </data>
+  <data name="ClearTags.ConfirmMessage" xml:space="preserve">
+    <value>将清空 {0} 个文件的标签和封面（不会立即写入文件），是否继续？</value>
+  </data>
+  <data name="Status.MojibakeScanning" xml:space="preserve">
+    <value>正在扫描乱码…</value>
+  </data>
+  <data name="History.RestoreFailed" xml:space="preserve">
+    <value>恢复失败</value>
   </data>
 </root>

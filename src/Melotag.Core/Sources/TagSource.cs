@@ -1,7 +1,11 @@
 namespace Melotag.Core.Sources;
 
+using System.Buffers;
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
 using Melotag.Core.Abstractions;
 using Melotag.Core.Models;
 
@@ -157,6 +161,8 @@ public static class Http
         var handler = new SocketsHttpHandler
         {
             AutomaticDecompression = System.Net.DecompressionMethods.All,
+            // 手动处理重定向并逐跳校验协议/私网地址，避免远程封面 URL 变成 SSRF。
+            AllowAutoRedirect = false,
             // 小于单源搜索超时，避免连接黑洞总是被判成超时而不是「无法连接」。
             ConnectTimeout = TimeSpan.FromSeconds(8),
         };
@@ -195,8 +201,10 @@ public static class Http
             // Uri.Equals 忽略 UserInfo：仅修改代理账号密码时也必须重建客户端。
             if (string.Equals(_proxy?.AbsoluteUri, normalized?.AbsoluteUri, StringComparison.Ordinal))
                 return true;
+            var previous = Client;
             Client = Create(normalized);
             _proxy = normalized;
+            previous.Dispose();
         }
 
         return true;
@@ -219,26 +227,25 @@ public static class Http
 
     public static string UserAgent { get; set; } = ProductInfo.UserAgent;
 
+    private const int MaxTextBytes = 8 * 1024 * 1024;
+    private const int MaxRedirects = 3;
+
     public static async Task<string> GetStringAsync(string url, CancellationToken ct, string? referer = null, string? accept = null)
     {
+        if (!TryValidateRemoteUri(url, out _))
+            throw new HttpRequestException("URL is not allowed.");
+
         for (var attempt = 0; ; attempt++)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
-            if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
-            if (accept is not null) request.Headers.TryAddWithoutValidation("Accept", accept);
-            var client = Client;
-            using var response = await client.SendAsync(request, ct);
-
+            using var response = await SendGetFollowingRedirectsAsync(url, referer, accept, ct);
             if ((int)response.StatusCode is 429 or 503 && attempt < 2)
             {
-                var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1.5 * (attempt + 1));
-                await Task.Delay(delay, ct);
+                await Task.Delay(RetryDelay(response, attempt), ct);
                 continue;
             }
 
             response.EnsureSuccessStatusCode();
-            return await response.Content.ReadAsStringAsync(ct);
+            return await ReadStringLimitedAsync(response, MaxTextBytes, ct);
         }
     }
 
@@ -252,6 +259,9 @@ public static class Http
     public static async Task<(int Status, string Body)> PostFormWithStatusAsync(
         string url, IEnumerable<KeyValuePair<string, string>> form, CancellationToken ct)
     {
+        if (!TryValidateRemoteUri(url, out _))
+            return (0, "");
+
         byte[] body;
         using (var formContent = new FormUrlEncodedContent(form))
             body = await formContent.ReadAsByteArrayAsync(ct);
@@ -272,46 +282,183 @@ public static class Http
             request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
             request.Headers.TryAddWithoutValidation("Accept", "application/json");
             var client = Client;
-            using var response = await client.SendAsync(request, ct);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
 
             if ((int)response.StatusCode is 429 or 503 && attempt < 2)
             {
-                var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1.5 * (attempt + 1));
-                await Task.Delay(delay, ct);
+                await Task.Delay(RetryDelay(response, attempt), ct);
                 continue;
             }
 
-            return ((int)response.StatusCode, await response.Content.ReadAsStringAsync(ct));
+            return ((int)response.StatusCode, await ReadStringLimitedAsync(response, MaxTextBytes, ct));
         }
+    }
+
+    private static TimeSpan RetryDelay(HttpResponseMessage response, int attempt)
+    {
+        var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1.5 * (attempt + 1));
+        if (delay < TimeSpan.Zero) delay = TimeSpan.Zero;
+        return delay > TimeSpan.FromSeconds(5) ? TimeSpan.FromSeconds(5) : delay;
+    }
+
+    private static async Task<HttpResponseMessage> SendGetFollowingRedirectsAsync(
+        string url, string? referer, string? accept, CancellationToken ct)
+    {
+        var current = url;
+        for (var hop = 0; hop <= MaxRedirects; hop++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, current);
+            request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+            if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
+            if (accept is not null) request.Headers.TryAddWithoutValidation("Accept", accept);
+
+            var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if ((int)response.StatusCode is not (301 or 302 or 303 or 307 or 308))
+                return response;
+
+            var location = response.Headers.Location;
+            response.Dispose();
+            if (location is null) throw new HttpRequestException("Redirect without Location.");
+            var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
+            if (hop == MaxRedirects || !IsAllowedRemoteUri(next))
+                throw new HttpRequestException("Redirect target is not allowed.");
+            current = next.AbsoluteUri;
+        }
+
+        throw new HttpRequestException("Too many redirects.");
+    }
+
+    private static async Task<string> ReadStringLimitedAsync(HttpResponseMessage response, int maxBytes, CancellationToken ct)
+    {
+        if (response.Content.Headers.ContentLength is > MaxTextBytes)
+            throw new IOException("Response body is too large.");
+
+        await using var input = await response.Content.ReadAsStreamAsync(ct);
+        using var output = new MemoryStream();
+        var buffer = ArrayPool<byte>.Shared.Rent(81920);
+        try
+        {
+            int read;
+            while ((read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), ct)) > 0)
+            {
+                if (output.Length + read > maxBytes)
+                    throw new IOException("Response body is too large.");
+                output.Write(buffer, 0, read);
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
+
+        var bytes = output.ToArray();
+        if (bytes.Length == 0) return "";
+
+        var charset = response.Content.Headers.ContentType?.CharSet?.Trim('"');
+        Encoding encoding = Encoding.UTF8;
+        if (!string.IsNullOrWhiteSpace(charset))
+        {
+            try { encoding = Encoding.GetEncoding(charset); }
+            catch (ArgumentException) { }
+        }
+
+        return encoding.GetString(bytes).TrimStart('\uFEFF');
+    }
+
+    private static bool TryValidateRemoteUri(string url, out Uri uri)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var parsed) || !IsAllowedRemoteUri(parsed))
+        {
+            uri = null!;
+            return false;
+        }
+
+        uri = parsed;
+        return true;
+    }
+
+    private static bool IsAllowedRemoteUri(Uri uri)
+    {
+        if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps) return false;
+        if (string.IsNullOrWhiteSpace(uri.Host)) return false;
+
+        var host = uri.Host.Trim('[', ']');
+        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
+            host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        if (!IPAddress.TryParse(host, out var address)) return true;
+        if (IPAddress.IsLoopback(address)) return false;
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var b = address.GetAddressBytes();
+            if (b[0] == 0 || b[0] == 10 || b[0] == 127 ||
+                (b[0] == 169 && b[1] == 254) ||
+                (b[0] == 172 && b[1] is >= 16 and <= 31) ||
+                (b[0] == 192 && b[1] == 168) ||
+                (b[0] == 100 && b[1] is >= 64 and <= 127))
+                return false;
+        }
+        else if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private const int MaxImageBytes = 32 * 1024 * 1024;
 
     public static async Task<byte[]?> TryGetBytesAsync(string url, CancellationToken ct, string? referer = null)
     {
+        if (!TryValidateRemoteUri(url, out _)) return null;
+
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
-            if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
-            var client = Client;
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (!response.IsSuccessStatusCode) return null;
-            if (response.Content.Headers.ContentLength > MaxImageBytes) return null;
-
-            await using var input = await response.Content.ReadAsStreamAsync(ct);
-            using var output = new MemoryStream();
-            var buffer = new byte[81920];
-            var total = 0;
-            int read;
-            while ((read = await input.ReadAsync(buffer, ct)) > 0)
+            var current = url;
+            for (var hop = 0; hop <= MaxRedirects; hop++)
             {
-                total += read;
-                if (total > MaxImageBytes) return null;
-                output.Write(buffer, 0, read);
+                using var request = new HttpRequestMessage(HttpMethod.Get, current);
+                request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
+                if (referer is not null) request.Headers.TryAddWithoutValidation("Referer", referer);
+                var client = Client;
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+                if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308)
+                {
+                    var location = response.Headers.Location;
+                    if (location is null || hop == MaxRedirects) return null;
+                    var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
+                    if (!IsAllowedRemoteUri(next)) return null;
+                    current = next.AbsoluteUri;
+                    continue;
+                }
+
+                if (!response.IsSuccessStatusCode) return null;
+                if (response.Content.Headers.ContentLength > MaxImageBytes) return null;
+
+                await using var input = await response.Content.ReadAsStreamAsync(ct);
+                using var output = new MemoryStream();
+                var buffer = ArrayPool<byte>.Shared.Rent(81920);
+                try
+                {
+                    var total = 0;
+                    int read;
+                    while ((read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), ct)) > 0)
+                    {
+                        total += read;
+                        if (total > MaxImageBytes) return null;
+                        output.Write(buffer, 0, read);
+                    }
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(buffer);
+                }
+
+                return output.Length == 0 ? null : output.ToArray();
             }
 
-            return output.Length == 0 ? null : output.ToArray();
+            return null;
         }
         catch (Exception) when (!ct.IsCancellationRequested)
         {

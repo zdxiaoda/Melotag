@@ -1,8 +1,10 @@
 namespace Melotag.UI.Dialogs;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Melotag.Core.Health;
+using Melotag.Core.Models;
 using Melotag.UI.Localization;
 using Melotag.UI.ViewModels;
 
@@ -13,6 +15,7 @@ public partial class HealthDialog : ModalView
     private readonly IReadOnlyList<TrackRowViewModel> _rows;
     private IReadOnlyList<HealthRowResult> _results = [];
     private IReadOnlyList<KindItem> _kinds = [];
+    private CancellationTokenSource? _scanCts;
 
     public HealthDialog()
     {
@@ -40,21 +43,42 @@ public partial class HealthDialog : ModalView
 
     private async Task ScanAsync()
     {
+        _scanCts?.Cancel();
+        _scanCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _scanCts = cts;
+
         Message.Text = Localizer.T("Health.Scanning");
         FixButton.IsEnabled = false;
 
         try
         {
-            // 修复可能把行移出列表，扫描前先剔除已经不存在的行。
-            var rows = _rows.Where(row => _vm.AllTracks.Contains(row)).ToList();
-            _results = await _vm.ScanHealthAsync(rows, CoverSizeCheck.IsChecked == true);
+            // 修复可能把行移出列表，扫描前先剔除已经不存在的行；用 HashSet 避免每行 O(N) 查找。
+            var existing = _vm.AllTracks.ToHashSet();
+            var rows = _rows.Where(existing.Contains).ToList();
+            var results = await _vm.ScanHealthAsync(rows, CoverSizeCheck.IsChecked == true, cts.Token);
+            if (cts.IsCancellationRequested || !ReferenceEquals(_scanCts, cts)) return;
+            _results = results;
             Rebuild();
             Message.Text = "";
         }
+        catch (OperationCanceledException)
+        {
+            // 被更新的扫描取代。
+        }
         catch (Exception ex)
         {
-            Message.Text = ex.Message;
+            if (!cts.IsCancellationRequested && ReferenceEquals(_scanCts, cts))
+                Message.Text = ex.Message;
         }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _scanCts?.Cancel();
+        _scanCts?.Dispose();
+        _scanCts = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void Rebuild()
@@ -153,7 +177,7 @@ public partial class HealthDialog : ModalView
                 break;
 
             case HealthIssueKind.TrackNumberGap:
-                _vm.RenumberTracks(rows);
+                _vm.RenumberTracks(TrackGapGroups(rows));
                 break;
 
             case HealthIssueKind.SuspectedDuplicate:
@@ -180,22 +204,51 @@ public partial class HealthDialog : ModalView
             .Select(result => result.Row)
             .ToList();
 
-    /// <summary>重复项每组保留第一首，其余移出列表（不动磁盘文件）。</summary>
+    /// <summary>修复音轨跳号必须重排整个专辑/碟号分组，只重排跳号后的行会制造重复编号。</summary>
+    private List<TrackRowViewModel> TrackGapGroups(IReadOnlyList<TrackRowViewModel> gapRows)
+    {
+        var keys = gapRows
+            .Where(r => !string.IsNullOrWhiteSpace(r.Album))
+            .Select(r => TagGroupKeys.AlbumDisc(TagsOf(r)))
+            .ToHashSet(StringComparer.Ordinal);
+
+        return _results
+            .Select(result => result.Row)
+            .Where(r => !string.IsNullOrWhiteSpace(r.Album) && keys.Contains(TagGroupKeys.AlbumDisc(TagsOf(r))))
+            .ToList();
+    }
+
+    private static TrackTags TagsOf(TrackRowViewModel row) => new()
+    {
+        Album = row.Album,
+        AlbumArtist = row.AlbumArtist,
+        Disc = row.DiscNumber,
+    };
+
+    /// <summary>
+    /// 重复项按标题+艺术家分组后，用时长的 ≤2 秒条件贪心保留第一首、移除其余；
+    /// 同标题的现场版/录音室版不会互相误删（不动磁盘文件）。
+    /// </summary>
     private List<TrackRowViewModel> DuplicatesToRemove()
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
         var remove = new List<TrackRowViewModel>();
+        var candidates = _results
+            .Where(result => result.Issues.Any(issue => issue.Kind == HealthIssueKind.SuspectedDuplicate))
+            .Select(result => result.Row);
 
-        foreach (var result in _results)
+        foreach (var group in candidates.GroupBy(row => TagGroupKeys.TitleArtist(row.ToTags(includePictures: false))))
         {
-            if (!result.Issues.Any(issue => issue.Kind == HealthIssueKind.SuspectedDuplicate)) continue;
-
-            var key = (result.Row.Title?.Trim().ToLowerInvariant() ?? "") +
-                      "\u0001" +
-                      (result.Row.Artist?.Trim().ToLowerInvariant() ?? "");
-
-            if (seen.Add(key)) continue;
-            remove.Add(result.Row);
+            var kept = new List<TrackRowViewModel>();
+            foreach (var row in group)
+            {
+                var duration = row.Info?.Duration;
+                var duplicate = kept.Any(other =>
+                    duration is { } a && other.Info?.Duration is { } b &&
+                    a > TimeSpan.Zero && b > TimeSpan.Zero &&
+                    Math.Abs((a - b).TotalSeconds) <= 2);
+                if (duplicate) remove.Add(row);
+                else kept.Add(row);
+            }
         }
 
         return remove;

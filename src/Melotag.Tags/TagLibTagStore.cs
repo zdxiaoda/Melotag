@@ -75,11 +75,19 @@ public sealed class TagLibTagStore : ITagStore
         return result;
     }
 
+    private const int MaxPictureBytes = 32 * 1024 * 1024;
+    private const int MaxPictureCount = 20;
+
     private static void CopyPictures(IEnumerable<TL.IPicture> pictures, List<TagPicture> target)
     {
+        long totalBytes = 0;
         foreach (var picture in pictures)
         {
+            if (target.Count >= MaxPictureCount) break;
             if (picture.Data is null || picture.Data.Count == 0) continue;
+            if (picture.Data.Count > MaxPictureBytes) continue;
+            totalBytes += picture.Data.Count;
+            if (totalBytes > MaxPictureBytes * 2) break;
             var mime = string.IsNullOrWhiteSpace(picture.MimeType)
                 ? GuessMime(picture.Data.Data)
                 : picture.MimeType;
@@ -234,8 +242,12 @@ public sealed class TagLibTagStore : ITagStore
     /// </summary>
     private static void WriteLyricist(TL.File file, string extension, string? value)
     {
-        var next = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         var primary = PrimaryLyricistContainer(extension);
+        // 真实不支持作词的容器（AIFF/MP4/WMA 等）必须直接跳过：
+        // 它们的 File.Tag 可能是 ID3v2.2/其他容器，不能通过 Apply(file.Tag) 误写 TEXT 帧。
+        if (primary is null) return;
+
+        var next = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         var seen = new List<TL.Tag>();
 
         void Apply(TL.Tag? tag)

@@ -65,7 +65,18 @@ public static class TrackDialogs
     {
         if (RejectWhenBusy(vm)) return;
 
-        var items = vm.ScanMojibake(rows);
+        IReadOnlyList<MojibakeItemViewModel> items;
+        try
+        {
+            vm.StatusText = Localizer.T("Status.MojibakeScanning");
+            items = await vm.ScanMojibakeAsync(rows);
+        }
+        catch (Exception ex)
+        {
+            vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+            return;
+        }
+
         if (items.Count == 0)
         {
             vm.StatusText = Localizer.T("Status.NoMojibake");

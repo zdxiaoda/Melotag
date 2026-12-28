@@ -1,13 +1,16 @@
 namespace Melotag.UI.ViewModels;
 
+using Melotag.Storage;
+
 /// <summary>
 /// 待写入封面的磁盘暂存。批量路径每次只把当前歌曲的封面读回内存，
 /// 避免几千行同时持有原图字节。文件在替换、保存、清除、行释放或进程退出时删除。
 /// </summary>
 internal static class CoverSpool
 {
+    // 放在应用私有数据目录，而不是多用户共享的 /tmp，避免本地用户读取/替换暂存封面。
     private static readonly string DirectoryPath =
-        Path.Combine(Path.GetTempPath(), "melotag-cover-spool");
+        Path.Combine(AppPaths.DataDirectory, "cover-spool");
 
     private static readonly object Sync = new();
     private static readonly HashSet<string> Active = new(StringComparer.Ordinal);
@@ -62,8 +65,11 @@ internal static class CoverSpool
         try
         {
             Directory.CreateDirectory(DirectoryPath);
+            TryRestrictDirectory();
             path = Path.Combine(DirectoryPath, $"{Guid.NewGuid():N}.cover");
-            File.WriteAllBytes(path, data);
+            using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                stream.Write(data);
+            TryRestrictFile(path);
 
             lock (Sync)
                 Active.Add(path);
@@ -77,6 +83,20 @@ internal static class CoverSpool
                 TryDelete(path);
             return null;
         }
+    }
+
+    private static void TryRestrictDirectory()
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try { File.SetUnixFileMode(DirectoryPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); }
+        catch { }
+    }
+
+    private static void TryRestrictFile(string path)
+    {
+        if (OperatingSystem.IsWindows()) return;
+        try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite); }
+        catch { }
     }
 
     public static void TryDelete(string? path)

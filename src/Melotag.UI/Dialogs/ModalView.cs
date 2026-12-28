@@ -313,7 +313,19 @@ public static class ModalHost
                 FadeInEasing = new CubicEaseOut(),
             };
             window.Opacity = 0;
-            window.Opened += (_, _) => _ = fade.Start(null, window, CancellationToken.None);
+            window.Opened += async (_, _) =>
+            {
+                try
+                {
+                    await fade.Start(null, window, CancellationToken.None);
+                    window.Opacity = 1;
+                }
+                catch
+                {
+                    // 动画失败时兜底恢复可见，绝不让窗口停留在透明不可见状态。
+                    window.Opacity = 1;
+                }
+            };
         }
 
         _ = window.ShowDialog(owner);

@@ -19,7 +19,8 @@ public partial class HistoryDialog : ModalView
 
     private readonly IHistoryStore? _store;
     private readonly string? _path;
-    private readonly Action<HistoryEntry>? _restore;
+    private readonly Func<HistoryEntry, Task<bool>>? _restore;
+    private bool _restoring;
 
     public HistoryDialog()
     {
@@ -27,7 +28,7 @@ public partial class HistoryDialog : ModalView
         HookNarrowMode();
     }
 
-    public HistoryDialog(IHistoryStore store, string path, Action<HistoryEntry> restore)
+    public HistoryDialog(IHistoryStore store, string path, Func<HistoryEntry, Task<bool>> restore)
     {
         _store = store;
         _path = path;
@@ -37,14 +38,15 @@ public partial class HistoryDialog : ModalView
         HookNarrowMode();
 
         Header.Text = path;
-        Reload();
+        Loaded += (_, _) => _ = ReloadAsync();
     }
 
-    private void Reload()
+    private async Task ReloadAsync()
     {
         if (_store is null || _path is null) return;
 
-        var entries = _store.GetHistory(_path);
+        var path = _path;
+        var entries = await Task.Run(() => _store.GetHistory(path));
         var rows = entries.Select(e => new HistoryRow(e)).ToList();
         HistoryList.ItemsSource = rows;
         if (rows.Count > 0) HistoryList.SelectedItem = rows[0];
@@ -53,23 +55,35 @@ public partial class HistoryDialog : ModalView
             : Localizer.F("History.Count", rows.Count);
     }
 
-    private void OnRestore(object? sender, RoutedEventArgs e)
+    private async void OnRestore(object? sender, RoutedEventArgs e)
     {
+        if (_restoring) return;
         if (HistoryList.SelectedItem is not HistoryRow row)
         {
             Status.Text = Localizer.T("History.SelectRecord");
             return;
         }
 
-        _restore?.Invoke(row.Entry);
-        Status.Text = Localizer.T("History.Restored");
+        if (_restore is null) return;
+        _restoring = true;
+        if (sender is Button button) button.IsEnabled = false;
+        try
+        {
+            var ok = await _restore(row.Entry);
+            Status.Text = Localizer.T(ok ? "History.Restored" : "History.RestoreFailed");
+        }
+        finally
+        {
+            _restoring = false;
+            if (sender is Button restoreButton) restoreButton.IsEnabled = true;
+        }
     }
 
-    private void OnClear(object? sender, RoutedEventArgs e)
+    private async void OnClear(object? sender, RoutedEventArgs e)
     {
         if (_store is null) return;
-        _store.ClearAll();
-        Reload();
+        await Task.Run(_store.ClearAll);
+        await ReloadAsync();
         Status.Text = Localizer.T("History.Cleared");
     }
 

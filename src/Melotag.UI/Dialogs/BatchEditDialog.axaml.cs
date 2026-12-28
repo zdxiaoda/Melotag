@@ -1,7 +1,9 @@
 namespace Melotag.UI.Dialogs;
 
+using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using Melotag.Core.Edit;
 using Melotag.Core.Models;
 using Melotag.UI.Localization;
@@ -11,18 +13,21 @@ using Melotag.UI.ViewModels;
 public partial class BatchEditDialog : ModalView
 {
     private readonly IReadOnlyList<TrackRowViewModel> _rows = [];
+    private readonly DispatcherTimer _refreshTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private bool _refreshing;
 
     public BatchEditDialog()
     {
         InitializeComponent();
         HookNarrowMode();
+        _refreshTimer.Tick += (_, _) => { _refreshTimer.Stop(); Refresh(); };
     }
 
     public BatchEditDialog(IReadOnlyList<TrackRowViewModel> rows)
     {
         InitializeComponent();
         HookNarrowMode();
+        _refreshTimer.Tick += (_, _) => { _refreshTimer.Stop(); Refresh(); };
 
         _rows = rows;
         ScopeText.Text = Localizer.F("BatchEdit.Scope", rows.Count);
@@ -50,11 +55,23 @@ public partial class BatchEditDialog : ModalView
 
     private BatchEditKind Kind => (BatchEditKind)Math.Clamp(KindCombo.SelectedIndex, 0, 2);
 
-    private void OnFieldChanged(object? sender, SelectionChangedEventArgs e) => Refresh();
+    private void OnFieldChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        _refreshTimer.Stop();
+        Refresh();
+    }
 
-    private void OnKindChanged(object? sender, SelectionChangedEventArgs e) => Refresh();
+    private void OnKindChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        _refreshTimer.Stop();
+        Refresh();
+    }
 
-    private void OnTextChanged(object? sender, TextChangedEventArgs e) => Refresh();
+    private void OnTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        _refreshTimer.Stop();
+        _refreshTimer.Start();
+    }
 
     private void OnMatchCaseChanged(object? sender, RoutedEventArgs e) => Refresh();
 
@@ -87,20 +104,31 @@ public partial class BatchEditDialog : ModalView
                 return;
             }
 
-            var changes = new List<string>();
-            foreach (var row in _rows)
+            var preview = new List<string>(Math.Min(_rows.Count, 200));
+            var changeCount = 0;
+            try
             {
-                var current = row.GetFieldText(Field);
-                var next = BatchEdit.Apply(current, operation);
-                if (string.Equals(current, next, StringComparison.Ordinal)) continue;
+                foreach (var row in _rows)
+                {
+                    var current = row.GetFieldText(Field);
+                    var next = BatchEdit.Apply(current, operation);
+                    if (string.Equals(current, next, StringComparison.Ordinal)) continue;
 
-                changes.Add($"{row.FileName}：{current ?? "—"} → {next ?? "—"}");
+                    changeCount++;
+                    if (preview.Count < 200)
+                        preview.Add($"{row.FileName}: {current ?? "—"} → {next ?? "—"}");
+                }
+            }
+            catch (ArgumentException)
+            {
+                Message.Text = Localizer.T("BatchEdit.InvalidNumber");
+                return;
             }
 
-            PreviewHeader.Text = Localizer.F("BatchEdit.PreviewCount", changes.Count, _rows.Count);
-            PreviewList.ItemsSource = changes.Take(200).ToList();
+            PreviewHeader.Text = Localizer.F("BatchEdit.PreviewCount", changeCount, _rows.Count);
+            PreviewList.ItemsSource = preview;
 
-            if (changes.Count == 0)
+            if (changeCount == 0)
             {
                 Message.Text = Localizer.T("BatchEdit.NoChange");
                 return;
@@ -126,7 +154,7 @@ public partial class BatchEditDialog : ModalView
                 var value = ValueBox.Text ?? "";
                 if (BatchEdit.IsNumeric(Field) &&
                     value.Trim().Length > 0 &&
-                    !uint.TryParse(value.Trim(), out _))
+                    !uint.TryParse(value.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out _))
                 {
                     error = Localizer.T("BatchEdit.InvalidNumber");
                     return false;

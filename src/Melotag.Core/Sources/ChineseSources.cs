@@ -72,15 +72,26 @@ public sealed class NeteaseSource : TagSourceBase
 
         if ((capability & SourceCapability.Lyrics) != 0)
         {
-            // 保持候选原顺序：命中歌词的补上歌词，没有歌词的也照常返回。
-            for (var i = 0; i < list.Count && i < 5; i++)
+            // 保持候选原顺序：有界并发补歌词，避免 5 个候选串行挤占单源超时预算。
+            var lyricCount = Math.Min(list.Count, 5);
+            var gate = new SemaphoreSlim(2);
+            try
             {
-                var id = list[i].ReleaseId;
-                if (string.IsNullOrWhiteSpace(id)) continue;
-
-                var lyrics = await LoadLyricsAsync(id, ct);
-                if (!string.IsNullOrWhiteSpace(lyrics))
-                    list[i] = list[i] with { LyricsText = lyrics };
+                var lyrics = await Task.WhenAll(Enumerable.Range(0, lyricCount).Select(async i =>
+                {
+                    var id = list[i].ReleaseId;
+                    if (string.IsNullOrWhiteSpace(id)) return (i, (string?)null);
+                    await gate.WaitAsync(ct).ConfigureAwait(false);
+                    try { return (i, await LoadLyricsAsync(id, ct).ConfigureAwait(false)); }
+                    finally { gate.Release(); }
+                }));
+                foreach (var (i, text) in lyrics)
+                    if (!string.IsNullOrWhiteSpace(text))
+                        list[i] = list[i] with { LyricsText = text };
+            }
+            catch (Exception)
+            {
+                // 补充歌词被主超时/取消打断时保留已成功拿到的搜索标签。
             }
         }
 
@@ -109,9 +120,9 @@ public sealed class NeteaseSource : TagSourceBase
                     map[id] = cover;
             }
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception)
         {
-            // 封面缺失不影响标签结果
+            // 封面/歌词补全失败或主超时取消都不应丢弃已经成功的标签结果。
         }
 
         return map;
@@ -128,7 +139,7 @@ public sealed class NeteaseSource : TagSourceBase
                 return null;
             return JsonRead.String(lrc, "lyric");
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception)
         {
             return null;
         }
@@ -175,13 +186,21 @@ public sealed class QQMusicSource : TagSourceBase
 
         if ((capability & SourceCapability.Lyrics) != 0)
         {
-            // 保持候选原顺序：命中歌词的补上歌词，没有歌词的也照常返回。
-            for (var i = 0; i < list.Count && i < 5; i++)
+            var lyricCount = Math.Min(list.Count, 5);
+            var gate = new SemaphoreSlim(2);
+            try
             {
-                var lyrics = await LoadLyricsAsync(list[i].ReleaseId, ct);
-                if (!string.IsNullOrWhiteSpace(lyrics))
-                    list[i] = list[i] with { LyricsText = lyrics };
+                var lyrics = await Task.WhenAll(Enumerable.Range(0, lyricCount).Select(async i =>
+                {
+                    await gate.WaitAsync(ct).ConfigureAwait(false);
+                    try { return (i, await LoadLyricsAsync(list[i].ReleaseId, ct).ConfigureAwait(false)); }
+                    finally { gate.Release(); }
+                }));
+                foreach (var (i, text) in lyrics)
+                    if (!string.IsNullOrWhiteSpace(text))
+                        list[i] = list[i] with { LyricsText = text };
             }
+            catch (Exception) { }
         }
 
         return list;
@@ -200,7 +219,7 @@ public sealed class QQMusicSource : TagSourceBase
             var text = JsonRead.AsString(lyric);
             return string.IsNullOrWhiteSpace(text) ? null : WebUtility.HtmlDecode(text);
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception)
         {
             return null;
         }
@@ -249,13 +268,21 @@ public sealed class KugouSource : TagSourceBase
 
         if ((capability & SourceCapability.Lyrics) != 0)
         {
-            // 保持候选原顺序：命中歌词的补上歌词，没有歌词的也照常返回。
-            for (var i = 0; i < list.Count && i < 3; i++)
+            var lyricCount = Math.Min(list.Count, 3);
+            var gate = new SemaphoreSlim(2);
+            try
             {
-                var lyrics = await LoadLyricsAsync(list[i], ct);
-                if (!string.IsNullOrWhiteSpace(lyrics))
-                    list[i] = list[i] with { LyricsText = lyrics };
+                var lyrics = await Task.WhenAll(Enumerable.Range(0, lyricCount).Select(async i =>
+                {
+                    await gate.WaitAsync(ct).ConfigureAwait(false);
+                    try { return (i, await LoadLyricsAsync(list[i], ct).ConfigureAwait(false)); }
+                    finally { gate.Release(); }
+                }));
+                foreach (var (i, text) in lyrics)
+                    if (!string.IsNullOrWhiteSpace(text))
+                        list[i] = list[i] with { LyricsText = text };
             }
+            catch (Exception) { }
         }
 
         return list;
@@ -304,7 +331,7 @@ public sealed class KugouSource : TagSourceBase
             if (string.IsNullOrWhiteSpace(base64)) return null;
             return Encoding.UTF8.GetString(Convert.FromBase64String(base64));
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch (Exception)
         {
             return null;
         }
@@ -339,7 +366,7 @@ public sealed class KuwoSource : TagSourceBase
         foreach (var item in listElement.EnumerateArray())
         {
             var pic = JsonRead.String(item, "web_albumpic_short");
-            var cover = string.IsNullOrWhiteSpace(pic) ? null : $"https://img1.kuwo.cn/star/albumcover/{pic}";
+            var cover = string.IsNullOrWhiteSpace(pic) ? null : $"https://img1.kuwo.cn/star/albumcover/{Uri.EscapeDataString(pic.Trim().TrimStart('/'))}";
             var duration = JsonRead.String(item, "DURATION") is { } durationText
                 && int.TryParse(durationText, out var seconds) && seconds >= 0
                 ? TimeSpan.FromSeconds(seconds)

@@ -38,15 +38,31 @@ public static class TextFile
         var other => throw new ArgumentException(CoreLocalizer.F("Error.UnknownEncoding", other), nameof(name)),
     };
 
+    private const int MaxTextFileBytes = 4 * 1024 * 1024;
+
     public static string ReadAllText(Stream stream, out string encodingName)
     {
         using var ms = new MemoryStream();
-        stream.CopyTo(ms);
+        var buffer = new byte[81920];
+        var total = 0;
+        int read;
+        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            total += read;
+            if (total > MaxTextFileBytes)
+                throw new InvalidDataException(CoreLocalizer.T("Error.TextFileTooLarge"));
+            ms.Write(buffer, 0, read);
+        }
         return Decode(ms.ToArray(), out encodingName);
     }
 
-    public static string ReadAllText(string path, out string encodingName) =>
-        Decode(File.ReadAllBytes(path), out encodingName);
+    public static string ReadAllText(string path, out string encodingName)
+    {
+        var info = new FileInfo(path);
+        if (info.Exists && info.Length > MaxTextFileBytes)
+            throw new InvalidDataException(CoreLocalizer.T("Error.TextFileTooLarge"));
+        return Decode(File.ReadAllBytes(path), out encodingName);
+    }
 
     public static string Decode(byte[] bytes, out string encodingName)
     {

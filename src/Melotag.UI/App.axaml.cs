@@ -6,6 +6,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
+using Melotag.Core.Abstractions;
 using Melotag.Storage;
 using Melotag.Tags;
 using Melotag.UI.Localization;
@@ -42,8 +43,18 @@ public partial class App : Application
         };
 
         var tagStore = new TagLibTagStore();
-        var historyStore = new SqliteHistoryStore();
-        historyStore.Initialize();
+        IHistoryStore historyStore;
+        try
+        {
+            var sqliteHistory = new SqliteHistoryStore();
+            sqliteHistory.Initialize();
+            historyStore = sqliteHistory;
+        }
+        catch
+        {
+            // 历史记录是辅助功能，数据库不可用时降级为空历史，不能阻断启动。
+            historyStore = new NullHistoryStore();
+        }
 
         Core.Sources.Http.TryConfigureProxy(settings.Sources.ProxyUrl);
 

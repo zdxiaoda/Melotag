@@ -113,8 +113,8 @@ public class LrcDocumentTests
     {
         var doc = LrcDocument.Parse("[offset:+500]\n[00:01.00]a\n[00:02.00]b");
 
-        Assert.Equal(TimeSpan.FromMilliseconds(1500), doc.Lines[1].Times[0]);
-        Assert.Equal(TimeSpan.FromMilliseconds(2500), doc.Lines[2].Times[0]);
+        Assert.Equal(TimeSpan.FromMilliseconds(1500), doc.Lines[0].Times[0]);
+        Assert.Equal(TimeSpan.FromMilliseconds(2500), doc.Lines[1].Times[0]);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public class LrcDocumentTests
     {
         var doc = LrcDocument.Parse("[offset:-500]\n[00:01.00]a");
 
-        Assert.Equal(TimeSpan.FromMilliseconds(500), doc.Lines[1].Times[0]);
+        Assert.Equal(TimeSpan.FromMilliseconds(500), doc.Lines[0].Times[0]);
     }
 
     /// <summary>
@@ -134,9 +134,9 @@ public class LrcDocumentTests
     {
         var doc = LrcDocument.Parse("[offset:-15000]\n[00:10.00]a\n[00:20.00]b\n[00:30.00]c");
 
-        Assert.Equal(TimeSpan.Zero, doc.Lines[1].Times[0]);
-        Assert.Equal(TimeSpan.FromSeconds(10), doc.Lines[2].Times[0]);
-        Assert.Equal(TimeSpan.FromSeconds(20), doc.Lines[3].Times[0]);
+        Assert.Equal(TimeSpan.Zero, doc.Lines[0].Times[0]);
+        Assert.Equal(TimeSpan.FromSeconds(10), doc.Lines[1].Times[0]);
+        Assert.Equal(TimeSpan.FromSeconds(20), doc.Lines[2].Times[0]);
     }
 
     [Fact]

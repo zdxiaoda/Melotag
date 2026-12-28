@@ -1,5 +1,6 @@
 namespace Melotag.UI.ViewModels;
 
+using System.IO;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -39,6 +40,8 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private bool _previewRequested;
     private int _previewGeneration;
     private bool _disposed;
+    private bool _suppressModified;
+    private TrackStatus _baselineStatus = TrackStatus.Loaded;
 
     private string? _savedTitle;
     private string? _savedArtist;
@@ -95,6 +98,8 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string? lyricist;
     [ObservableProperty] private string? lyrics;
 
+    public string FileNameWithoutExtension => System.IO.Path.GetFileNameWithoutExtension(FileName);
+
     /// <summary>移动端多选模式的勾选状态；桌面端由 DataGrid 原生选中项负责，不使用它。</summary>
     [ObservableProperty] private bool isChecked;
 
@@ -111,6 +116,11 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     public IReadOnlyList<TagPicture> Pictures => _pictures;
     public bool PicturesDirty { get; private set; }
     public bool HasCover { get; private set; }
+
+    /// <summary>上次写入失败、仍待重试保存；这类 Failed 行要计入未保存并允许再次保存。</summary>
+    public bool SaveFailed { get; private set; }
+
+    public bool IsDisposed => _disposed;
 
     /// <summary>
     /// 移动端列表用的 46px 缩略图。首次被绑定读取时才从文件解码，桌面端没有绑定不会触发。
@@ -250,6 +260,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
 
     public void ApplyFrom(TrackItem item)
     {
+        _suppressModified = true;
         if (item.Source is not null)
         {
             Source = item.Source;
@@ -300,16 +311,24 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         DurationText = item.Info?.DurationText ?? "";
         FormatText = item.Info?.Format ?? "";
         SizeText = item.Info?.SizeText ?? "";
-        Status = item.Status;
-        ErrorText = item.Error;
-
         // 待写入的封面在保存后已落盘（或本次重新读取要丢弃改动），不再保留字节/暂存文件。
         ClearSpooledCover();
         _pictures.Clear();
         PicturesDirty = false;
         HasCover = item.HasCover || item.Tags.Pictures.Count > 0;
+        SaveFailed = false;
+        _baselineStatus = item.Status;
+        Status = item.Status;
+        ErrorText = item.Error;
+        _suppressModified = false;
         InvalidateCovers();
         NotifyFieldLabels();
+    }
+
+    public void MarkSaveFailed()
+    {
+        SaveFailed = true;
+        Status = TrackStatus.Failed;
     }
 
     /// <summary>
@@ -319,6 +338,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     /// </summary>
     public void ApplyTags(TrackTags tags, OverwriteRule lyricsRule = OverwriteRule.KeepExisting)
     {
+        _suppressModified = true;
         Title = tags.Title;
         Artist = tags.Artist;
         Album = tags.Album;
@@ -332,7 +352,14 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         Lyricist = tags.Lyricist;
         if (lyricsRule == OverwriteRule.Replace || tags.Lyrics is not null)
             Lyrics = tags.Lyrics;
-        Status = TrackStatus.Modified;
+        _suppressModified = false;
+
+        if (DirtyFields().Count > 0 || PicturesDirty)
+        {
+            SaveFailed = false;
+            Status = TrackStatus.Modified;
+        }
+        NotifyFieldLabels();
     }
 
     /// <summary>读取字段当前文本（数值字段返回对应的 *Text）。</summary>
@@ -386,6 +413,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     /// </summary>
     public bool SetCover(byte[] data, string mimeType, bool spoolToDisk = false)
     {
+        if (_disposed) return false;
         string? spooledPath = null;
         if (spoolToDisk)
         {
@@ -403,19 +431,23 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         CoverSpool.TryDelete(previousSpool);
         PicturesDirty = true;
         HasCover = true;
+        SaveFailed = false;
         InvalidateCovers();
-        Status = TrackStatus.Modified;
+        MarkModified();
         return true;
     }
 
     public void ClearCover()
     {
+        if (_disposed) return;
+        var hadCover = HasCover || _pictures.Count > 0 || _spooledCoverPath is not null;
         ClearSpooledCover();
         _pictures.Clear();
+        if (!hadCover && !PicturesDirty) return;
         PicturesDirty = true;
         HasCover = false;
         InvalidateCovers();
-        Status = TrackStatus.Modified;
+        MarkModified();
     }
 
     /// <summary>按需读取当前封面：有未保存改动时用改动，否则回读文件。返回临时列表，不常驻内存。</summary>
@@ -490,6 +522,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         Key = newHandle.Key;
         Path = newHandle.DisplayPath;
         FileName = newHandle.FileName;
+        OnPropertyChanged(nameof(FileNameWithoutExtension));
 
         // 缩略图仍有效，只是缓存键（文件标识）变了。
         if (!string.Equals(previousKey, Key, StringComparison.Ordinal) &&
@@ -559,7 +592,8 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private async Task LoadThumbnailAsync()
     {
         var generation = ++_thumbnailGeneration;
-        var bitmap = await DecodeCoverAsync(ThumbnailWidth, ThumbnailHeight);
+        var bitmap = await DecodeCoverAsync(ThumbnailWidth, ThumbnailHeight,
+            () => generation == _thumbnailGeneration && !_disposed);
 
         if (generation != _thumbnailGeneration)
         {
@@ -594,7 +628,11 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     private async Task LoadPreviewAsync()
     {
         var generation = ++_previewGeneration;
-        var bitmap = await DecodeCoverAsync(0, 0);
+        // 快速切换选中时只解码停留的那一行，且按详情面板实际显示尺寸解码（96/104 DIP 的高分屏留余量）。
+        try { await Task.Delay(60); } catch { }
+        if (generation != _previewGeneration || _disposed) return;
+        var bitmap = await DecodeCoverAsync(320, 320,
+            () => generation == _previewGeneration && !_disposed);
 
         if (generation != _previewGeneration)
         {
@@ -621,8 +659,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         DisposeLater(previous);
     }
 
-    /// <summary>缩略图传具体尺寸；详情大图传 0，按原图尺寸解码。</summary>
-    private async Task<Bitmap?> DecodeCoverAsync(int maxWidth, int maxHeight)
+    private async Task<Bitmap?> DecodeCoverAsync(int maxWidth, int maxHeight, Func<bool> isCurrent)
     {
         if (PicturesDirty)
         {
@@ -632,12 +669,12 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
             {
                 return await DecodeThrottledAsync(() => TryReadSpooledCover(spooledPath, spooledMime) is { } picture
                     ? Decode(picture.Data, maxWidth, maxHeight)
-                    : null);
+                    : null, isCurrent);
             }
 
             if (_pictures.Count == 0) return null;
             var data = _pictures[0].Data;
-            return await DecodeThrottledAsync(() => Decode(data, maxWidth, maxHeight));
+            return await DecodeThrottledAsync(() => Decode(data, maxWidth, maxHeight), isCurrent);
         }
 
         if (!HasCover || _pictureLoader is null || Source is null) return null;
@@ -650,7 +687,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
             {
                 var picture = loader(handle).FirstOrDefault();
                 return picture is null ? null : Decode(picture.Data, maxWidth, maxHeight);
-            });
+            }, isCurrent);
         }
         catch
         {
@@ -659,13 +696,14 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>解码放到后台线程，并用全局信号量限制并发，避免快速滚动时同时解出大量位图。</summary>
-    private static Task<Bitmap?> DecodeThrottledAsync(Func<Bitmap?> decode) =>
+    private static Task<Bitmap?> DecodeThrottledAsync(Func<Bitmap?> decode, Func<bool> isCurrent) =>
         Task.Run(async () =>
         {
             await DecodeGate.WaitAsync().ConfigureAwait(false);
             try
             {
-                return decode();
+                // 排队期间选中项已变化时直接丢掉，避免过期任务占解码槽。
+                return isCurrent() ? decode() : null;
             }
             finally
             {
@@ -674,9 +712,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         });
 
     private static Bitmap? Decode(byte[] data, int maxWidth, int maxHeight) =>
-        maxWidth <= 0 || maxHeight <= 0
-            ? CoverPreviewDecoder.DecodeOriginal(data)
-            : CoverPreviewDecoder.Decode(data, maxWidth, maxHeight);
+        CoverPreviewDecoder.Decode(data, maxWidth, maxHeight);
 
     /// <summary>保存前取待写入封面；暂存文件读不出来时退化为“不替换封面”，避免删掉文件里的原封面。</summary>
     private List<TagPicture> ReadPicturesForSave()
@@ -812,7 +848,10 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
 
     private void MarkModified()
     {
-        if (Status is TrackStatus.Pending or TrackStatus.Loaded or TrackStatus.Saved)
-            Status = TrackStatus.Modified;
+        if (_suppressModified) return;
+        if (Status is TrackStatus.Failed or TrackStatus.Skipped) return;
+
+        var changed = PicturesDirty || DirtyFields().Count > 0;
+        Status = changed ? TrackStatus.Modified : _baselineStatus;
     }
 }

@@ -249,7 +249,7 @@ public sealed class MusicBrainzSource : TagSourceBase
                        group.ValueKind == JsonValueKind.Object
                     ? JsonFields.String(group, "primary-type")
                     : null;
-                (track, disc) = ReadTrack(chosen);
+                (track, disc) = ReadTrack(chosen, id, title);
             }
 
             var detail = string.Join(" · ", new[]
@@ -334,11 +334,12 @@ public sealed class MusicBrainzSource : TagSourceBase
             ? year
             : null;
 
-    private static (uint? Track, uint? Disc) ReadTrack(JsonElement release)
+    private static (uint? Track, uint? Disc) ReadTrack(JsonElement release, string? recordingId, string? recordingTitle)
     {
         if (!release.TryGetProperty("media", out var media) || media.ValueKind != JsonValueKind.Array)
             return (null, null);
 
+        uint? firstDisc = null;
         foreach (var medium in media.EnumerateArray())
         {
             if (medium.ValueKind != JsonValueKind.Object) continue;
@@ -348,22 +349,51 @@ public sealed class MusicBrainzSource : TagSourceBase
                          position.TryGetUInt32(out var discNumber) && discNumber > 0
                 ? discNumber
                 : null;
+            firstDisc ??= disc;
 
-            if (!medium.TryGetProperty("track", out var tracks) || tracks.ValueKind != JsonValueKind.Array)
-                return (null, disc);
+            if (!TryGetTrackArray(medium, out var tracks)) continue;
 
             foreach (var track in tracks.EnumerateArray())
             {
-                if (track.ValueKind == JsonValueKind.Object &&
-                    JsonFields.String(track, "number") is { } number &&
+                if (track.ValueKind != JsonValueKind.Object) continue;
+
+                if (!TrackMatchesRecording(track, recordingId, recordingTitle)) continue;
+                if (JsonFields.String(track, "number") is { } number &&
                     uint.TryParse(number, out var trackNumber) && trackNumber > 0)
                     return (trackNumber, disc);
             }
-
-            return (null, disc);
         }
 
-        return (null, null);
+        // 找不到对应曲目时不要退回第一首，否则会把别的曲目编号写进标签。
+        return (null, firstDisc);
+    }
+
+    private static bool TryGetTrackArray(JsonElement medium, out JsonElement tracks)
+    {
+        if (medium.TryGetProperty("track", out tracks) && tracks.ValueKind == JsonValueKind.Array)
+            return true;
+        if (medium.TryGetProperty("tracks", out tracks) && tracks.ValueKind == JsonValueKind.Array)
+            return true;
+        tracks = default;
+        return false;
+    }
+
+    private static bool TrackMatchesRecording(JsonElement track, string? recordingId, string? recordingTitle)
+    {
+        if (!string.IsNullOrWhiteSpace(recordingId) &&
+            track.TryGetProperty("recording", out var recording) &&
+            recording.ValueKind == JsonValueKind.Object &&
+            string.Equals(JsonFields.String(recording, "id"), recordingId, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (!string.IsNullOrWhiteSpace(recordingTitle) &&
+            track.TryGetProperty("recording", out recording) &&
+            recording.ValueKind == JsonValueKind.Object &&
+            string.Equals(JsonFields.String(recording, "title"), recordingTitle, StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return !string.IsNullOrWhiteSpace(recordingTitle) &&
+               string.Equals(JsonFields.String(track, "title"), recordingTitle, StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task ThrottleAsync(CancellationToken ct)
@@ -495,7 +525,7 @@ public sealed class LastFmSource : TagSourceBase
             var message = JsonFields.String(doc.RootElement, "message");
             LastError = string.IsNullOrWhiteSpace(message)
                 ? CoreLocalizer.T("Lastfm.ServiceError")
-                : $"Last.fm：{message}";
+                : CoreLocalizer.F("Lastfm.ServiceErrorWithMessage", message);
             return [];
         }
 

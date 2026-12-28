@@ -22,15 +22,24 @@ using Melotag.UI.ViewModels;
 public partial class MainWindow : Window
 {
     private readonly UpdateUi _updates = new();
+    private readonly DispatcherTimer _filterTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private string _pendingFilter = "";
     private bool _applyingLayout;
     private bool _forceClose;
     private bool _exitPromptOpen;
     private bool _closingForExit;
     private TrayIcon? _trayIcon;
+    private NativeMenuItem? _trayShowItem;
+    private NativeMenuItem? _trayExitItem;
 
     public MainWindow()
     {
         InitializeComponent();
+        _filterTimer.Tick += (_, _) =>
+        {
+            _filterTimer.Stop();
+            if (Vm is { } vm) vm.FilterText = _pendingFilter;
+        };
 
         WindowChrome.Apply(this, "MelotagBrandWindowDecorations");
 
@@ -43,6 +52,7 @@ public partial class MainWindow : Window
 
         LocalizeColumns();
         Localizer.Instance.LanguageChanged += LocalizeColumns;
+        Localizer.Instance.LanguageChanged += LocalizeTray;
 
         foreach (var column in TracksGrid.Columns)
             column.HeaderPointerPressed += (_, e) => OnColumnHeaderPointerPressed(e);
@@ -519,23 +529,37 @@ public partial class MainWindow : Window
 
     private async void OnAddFiles(object? sender, RoutedEventArgs e)
     {
-        if (Vm is null) return;
-
-        var files = await Platform.PlatformServices.FilePicker.PickFilesAsync(this);
-        if (files.Count > 0) await Vm.AddFilesAsync(files);
+        if (Vm is not { } vm) return;
+        try
+        {
+            var files = await Platform.PlatformServices.FilePicker.PickFilesAsync(this);
+            if (files.Count > 0) await vm.AddFilesAsync(files);
+        }
+        catch (Exception ex)
+        {
+            vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+        }
     }
 
     private async void OnAddFolder(object? sender, RoutedEventArgs e)
     {
-        if (Vm is null) return;
-
-        var files = await Platform.PlatformServices.FilePicker.PickFolderAsync(this, Vm.CanHandle);
-        if (files.Count > 0) await Vm.AddFilesAsync(files);
+        if (Vm is not { } vm) return;
+        try
+        {
+            var files = await Platform.PlatformServices.FilePicker.PickFolderAsync(this, vm.CanHandle);
+            if (files.Count > 0) await vm.AddFilesAsync(files);
+        }
+        catch (Exception ex)
+        {
+            vm.StatusText = Localizer.F("Status.FolderScanFailed", ex.Message);
+        }
     }
 
     private void OnFilterChanged(object? sender, TextChangedEventArgs e)
     {
-        if (Vm is not null) Vm.FilterText = FilterBox.Text ?? "";
+        _pendingFilter = FilterBox.Text ?? "";
+        _filterTimer.Stop();
+        _filterTimer.Start();
     }
 
     private void OnFocusFilter(object? sender, RoutedEventArgs e) => FilterBox.Focus();
@@ -547,8 +571,46 @@ public partial class MainWindow : Window
 
     private async void OnClearTags(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.ClearTagsAsync();
+        if (Vm is not { } vm) return;
+        if (vm.AllTracks.Count == 0) return;
+
+        var dialog = new ConfirmDialog(
+            Localizer.T("Dialog.ClearTagsConfirm"),
+            Localizer.F("ClearTags.ConfirmMessage", vm.AllTracks.Count),
+            Localizer.T("Menu.Edit.ClearTags"));
+        if (await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ClearTagsConfirm"), 480, 280) is true)
+            await vm.ClearTagsAsync();
     }
+
+    private async void OnReload(object? sender, RoutedEventArgs e) => await ReloadWithConfirmAsync();
+
+    private async void OnWindowKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.F5) return;
+        e.Handled = true;
+        await ReloadWithConfirmAsync();
+    }
+
+    private async Task ReloadWithConfirmAsync()
+    {
+        if (Vm is not { } vm) return;
+        if (vm.IsBusy) return;
+
+        if (vm.HasUnsavedChanges)
+        {
+            var dialog = new ConfirmDialog(
+                Localizer.T("Dialog.ReloadConfirm"),
+                Localizer.T("Reload.ConfirmMessage"),
+                Localizer.T("Menu.Edit.Reload"));
+            if (await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ReloadConfirm"), 480, 280) is not true)
+                return;
+        }
+
+        await vm.ReloadCommand.ExecuteAsync(null);
+    }
+
+    private static ISafeNamePolicy PlatformSafeNamePolicy() =>
+        OperatingSystem.IsWindows() ? new WindowsSafeNamePolicy() : new PortableSafeNamePolicy();
 
     private async void OnRename(object? sender, RoutedEventArgs e)
     {
@@ -560,7 +622,7 @@ public partial class MainWindow : Window
         }
 
         // 传快照：对话框存续期间列表可能被后台导入并发修改。
-        var dialog = new RenameDialog(Vm.AllTracks.ToList(), new WindowsSafeNamePolicy(), Vm.HistoryStore);
+        var dialog = new RenameDialog(Vm.AllTracks.ToList(), PlatformSafeNamePolicy(), Vm.HistoryStore);
         var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.Rename"), 780, 640);
         if (result is true && dialog.ResultMessage is { Length: > 0 } message)
             Vm.StatusText = message;
@@ -575,8 +637,10 @@ public partial class MainWindow : Window
 
     private async void OnAlbumMatch(object? sender, RoutedEventArgs e)
     {
-        if (Vm is { } vm)
-            await TrackDialogs.ShowAlbumMatchAsync(this, vm, vm.AllTracks.ToList());
+        if (Vm is not { } vm) return;
+        // 有选中行时只处理选中行；没有选中时处理全部（与右键/移动端勾选保持一致）。
+        var selected = TracksGrid.SelectedItems?.OfType<TrackRowViewModel>().ToList() ?? [];
+        await TrackDialogs.ShowAlbumMatchAsync(this, vm, selected.Count > 0 ? selected : vm.AllTracks.ToList());
     }
 
     private Task ShowAlbumMatchAsync(IReadOnlyList<TrackRowViewModel> rows) =>
@@ -629,12 +693,12 @@ public partial class MainWindow : Window
 
     private async void OnNamesToTraditional(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.ConvertFileNamesAsync(toTraditional: true, new WindowsSafeNamePolicy());
+        if (Vm is not null) await Vm.ConvertFileNamesAsync(toTraditional: true, PlatformSafeNamePolicy());
     }
 
     private async void OnNamesToSimplified(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.ConvertFileNamesAsync(toTraditional: false, new WindowsSafeNamePolicy());
+        if (Vm is not null) await Vm.ConvertFileNamesAsync(toTraditional: false, PlatformSafeNamePolicy());
     }
 
     private async void OnExtractCovers(object? sender, RoutedEventArgs e)
@@ -707,7 +771,7 @@ public partial class MainWindow : Window
         }
 
         var dialog = new HistoryDialog(Vm.HistoryStore, row.Key,
-            entry => _ = Vm.RestoreHistoryAsync(row, entry));
+            entry => Vm.RestoreHistoryAsync(row, entry));
         await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.History"), 820, 560);
     }
 
@@ -752,7 +816,14 @@ public partial class MainWindow : Window
     /// <summary>有未保存修改时先确认；保存失败则留在当前窗口。开启「关闭到托盘」且没有未保存修改时改为隐藏窗口。</summary>
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (_forceClose || _exitPromptOpen || Vm is not { HasUnsavedChanges: true } vm)
+        if (_exitPromptOpen)
+        {
+            // 确认框仍在等待用户选择时再次触发关闭：必须取消，不能放行丢失修改。
+            e.Cancel = true;
+            return;
+        }
+
+        if (_forceClose || Vm is not { HasUnsavedChanges: true } vm)
         {
             // 只在用户主动关闭窗口时隐藏到托盘；应用退出/系统关机/所有者关闭必须真正关闭。
             if (!_forceClose && !_exitPromptOpen && !_closingForExit &&
@@ -797,6 +868,8 @@ public partial class MainWindow : Window
                    new Uri("avares://Melotag.UI/Assets/melotag-tray.png")))
             windowIcon = new WindowIcon(iconStream);
 
+        _trayShowItem = show;
+        _trayExitItem = exit;
         var icon = new TrayIcon
         {
             Icon = windowIcon,
@@ -891,9 +964,19 @@ public partial class MainWindow : Window
         }
     }
 
+    private void LocalizeTray()
+    {
+        if (_trayShowItem is not null) _trayShowItem.Header = Localizer.T("Tray.Show");
+        if (_trayExitItem is not null) _trayExitItem.Header = Localizer.T("Tray.Exit");
+        if (_trayIcon is not null) _trayIcon.ToolTipText = Localizer.T("App.Name");
+    }
+
     protected override void OnClosed(EventArgs e)
     {
         Localizer.Instance.LanguageChanged -= LocalizeColumns;
+        Localizer.Instance.LanguageChanged -= LocalizeTray;
+        _trayShowItem = null;
+        _trayExitItem = null;
         _trayIcon?.Dispose();
         _trayIcon = null;
 

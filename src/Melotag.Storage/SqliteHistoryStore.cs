@@ -13,12 +13,18 @@ public sealed class SqliteHistoryStore : IHistoryStore
     private const string UriRoot = "uri";
 
     private readonly string _connectionString;
+    private readonly string _databasePath;
 
     public SqliteHistoryStore(string? databasePath = null)
     {
         var path = databasePath ?? Path.Combine(AppPaths.DataDirectory, "history.db");
+        _databasePath = path;
         var dir = Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (!string.IsNullOrEmpty(dir))
+        {
+            Directory.CreateDirectory(dir);
+            StoragePermissions.EnsureDirectory(dir);
+        }
 
         _connectionString = new SqliteConnectionStringBuilder
         {
@@ -54,6 +60,7 @@ public sealed class SqliteHistoryStore : IHistoryStore
             DELETE FROM app_config WHERE rowid NOT IN (SELECT MIN(rowid) FROM app_config);
             """;
         cmd.ExecuteNonQuery();
+        StoragePermissions.EnsureFile(_databasePath);
     }
 
     public HistoryEntry AddSnapshot(string path, TrackTags tags)
@@ -101,7 +108,8 @@ public sealed class SqliteHistoryStore : IHistoryStore
             SELECT serial, created_at, payload
             FROM tag_history
             WHERE root_id = $root AND rel_path = $rel
-            ORDER BY rowid DESC;
+            ORDER BY rowid DESC
+            LIMIT 500;
             """;
         cmd.Parameters.AddWithValue("$root", root);
         cmd.Parameters.AddWithValue("$rel", rel);
@@ -109,7 +117,16 @@ public sealed class SqliteHistoryStore : IHistoryStore
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
         {
-            var payload = JsonSerializer.Deserialize<HistoryPayload>(reader.GetString(2));
+            HistoryPayload? payload;
+            try
+            {
+                payload = JsonSerializer.Deserialize<HistoryPayload>(reader.GetString(2));
+            }
+            catch (JsonException)
+            {
+                // 单条损坏的历史记录跳过，不能让整个历史对话框打不开。
+                continue;
+            }
             list.Add(new HistoryEntry(
                 reader.GetString(0),
                 full,
@@ -138,7 +155,15 @@ public sealed class SqliteHistoryStore : IHistoryStore
         var root = reader.GetString(0);
         var rel = reader.GetString(1);
         var full = ComposePath(root, rel);
-        var payload = JsonSerializer.Deserialize<HistoryPayload>(reader.GetString(3));
+        HistoryPayload? payload;
+        try
+        {
+            payload = JsonSerializer.Deserialize<HistoryPayload>(reader.GetString(3));
+        }
+        catch (JsonException)
+        {
+            payload = null;
+        }
 
         return new HistoryEntry(serial, full, ParseTimestamp(reader.GetString(2)), payload?.ToTags() ?? new TrackTags());
     }
@@ -207,7 +232,8 @@ public sealed class SqliteHistoryStore : IHistoryStore
     {
         using var seed = conn.CreateCommand();
         seed.Transaction = tx;
-        seed.CommandText = "INSERT INTO app_config(history_serial_prefix) VALUES (1);";
+        // 返回 1 后把自增计数推进到 2，下一次 NextCounter 才不会又返回 1 造成同毫秒主键冲突。
+        seed.CommandText = "INSERT INTO app_config(history_serial_prefix) VALUES (2);";
         seed.ExecuteNonQuery();
         return 1;
     }
@@ -269,4 +295,15 @@ public sealed class SqliteHistoryStore : IHistoryStore
             Lyrics = Lyrics,
         };
     }
+}
+
+/// <summary>历史数据库不可用（只读/损坏/磁盘满）时的降级实现，避免阻断应用启动。</summary>
+public sealed class NullHistoryStore : IHistoryStore
+{
+    public void Initialize() { }
+    public HistoryEntry AddSnapshot(string path, TrackTags tags) =>
+        new(Guid.NewGuid().ToString("N"), path, DateTime.Now, tags.Clone());
+    public IReadOnlyList<HistoryEntry> GetHistory(string path) => [];
+    public HistoryEntry? Get(string serial) => null;
+    public void ClearAll() { }
 }

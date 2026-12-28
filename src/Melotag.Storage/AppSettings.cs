@@ -2,9 +2,6 @@ namespace Melotag.Storage;
 
 public sealed class SearchSettings
 {
-    public bool UseOnlyFileName { get; set; }
-    public bool UseArtist { get; set; } = true;
-    public bool UseAlbum { get; set; } = true;
     public int ItemsPerSource { get; set; } = 10;
     public int Threads { get; set; } = 4;
     public int AutoMatchThreads { get; set; } = 2;
@@ -30,8 +27,6 @@ public sealed class SourceSettings
     public List<string> Tags { get; set; } = [.. SourceDefaults.Tags];
     public List<string> Pictures { get; set; } = [.. SourceDefaults.Pictures];
     public List<string> Lyrics { get; set; } = [.. SourceDefaults.Lyrics];
-    public string ConnectorsArtists { get; set; } = " / ";
-    public string ConnectorsLyricAndTranslation { get; set; } = "\n";
     public string LastFmApiKey { get; set; } = "";
     public string ITunesCountry { get; set; } = "CN";
 
@@ -45,7 +40,6 @@ public sealed class LyricsSettings
     public bool RemoveTimeTags { get; set; }
     public bool DeleteBlankLines { get; set; } = true;
     public bool DeleteHeadTags { get; set; } = true;
-    public bool DownloadTranslation { get; set; }
     public bool DontDownloadLyricWithInstrumentInTitle { get; set; } = true;
 
     /// <summary>打开歌词编辑器与导入 .lrc 时把时间戳统一成 [mm:ss.cc]，等宽字体下时间列才对得齐。</summary>
@@ -65,7 +59,6 @@ public sealed class PictureSettings
     public int MaxWidth { get; set; } = 1200;
     public int MaxHeight { get; set; } = 1200;
     public List<string> AllowedFormats { get; set; } = ["jpg", "png"];
-    public bool OverwriteEditor { get; set; } = true;
 }
 
 public sealed class WriteSettings
@@ -73,7 +66,6 @@ public sealed class WriteSettings
     public string Id3v2Version { get; set; } = "2.3";
     public bool KeepModifiedTime { get; set; } = true;
     public bool WriteLyricsToTag { get; set; } = true;
-    public bool CommentTagWrite163Key { get; set; }
 
     /// <summary>「全部保存」前先列出未保存的改动，确认后只写回勾选的行。</summary>
     public bool PreviewBeforeSave { get; set; }
@@ -87,8 +79,6 @@ public sealed class UiSettings
     public bool UseCompactRows { get; set; } = true;
     /// <summary>"System" = 跟随系统；"Light" / "Dark" 强制指定。</summary>
     public string Theme { get; set; } = "System";
-    public double WindowWidth { get; set; } = 1280;
-    public double WindowHeight { get; set; } = 820;
 
     /// <summary>已提示过更新日志的版本；与当前版本不同（或为空）时启动后弹一次更新内容。</summary>
     public string LastSeenVersion { get; set; } = "";

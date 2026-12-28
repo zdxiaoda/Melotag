@@ -64,9 +64,15 @@ public sealed class UpdateUi
             var open = new Button { Content = Localizer.T("Update.OpenRelease"), Classes = { "accent" } };
             open.Click += async (_, _) =>
             {
+                // 只允许打开本仓库的 GitHub Release 页面，避免被篡改的响应诱导打开任意 URI scheme。
+                if (!Uri.TryCreate(info.Url, UriKind.Absolute, out var uri) ||
+                    uri.Scheme != Uri.UriSchemeHttps ||
+                    !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
+                    !uri.AbsolutePath.StartsWith("/zdxiaoda/Melotag/", StringComparison.OrdinalIgnoreCase))
+                    return;
                 var top = TopLevel.GetTopLevel(open) ?? owner;
                 if (top?.Launcher is { } launcher)
-                    await launcher.LaunchUriAsync(new Uri(info.Url));
+                    await launcher.LaunchUriAsync(uri);
             };
             content.Children.Add(open);
         }

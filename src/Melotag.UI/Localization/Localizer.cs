@@ -18,19 +18,23 @@ public sealed class Localizer : INotifyPropertyChanged
     public static Localizer Instance { get; } = new();
 
     private readonly Dictionary<string, LocalizedString> _strings = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _hantCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _cache = new(StringComparer.Ordinal);
+    private readonly Lock _sync = new();
     private readonly ChineseConversionService _chinese = new();
     private CultureInfo _culture = CultureInfo.GetCultureInfo("zh-Hans");
 
     /// <summary>
-    /// 不参与简繁转换的 key：品牌名的字形由随包子集字体提供，转写成繁体后会出现子集里没有的字形。
+    /// 纯品牌 key 不做简繁转换：品牌名的字形由随包子集字体提供。
+    /// 含品牌名的混合文案在转换前会保护品牌 token，只转换其余文字。
     /// </summary>
     private static readonly HashSet<string> UnconvertedKeys = new(StringComparer.Ordinal)
     {
         "App.Name",
         "App.ShortName",
-        "App.WindowTitle",
     };
+
+    private const string BrandZhToken = "\uE000";
+    private const string BrandEnToken = "\uE001";
 
     private Localizer()
     {
@@ -40,20 +44,35 @@ public sealed class Localizer : INotifyPropertyChanged
     {
         get
         {
-            var culture = _culture.Name == "zh-Hant"
-                ? CultureInfo.GetCultureInfo("zh-Hans")
-                : _culture;
-            var value = Resources.GetString(key, culture) ?? key;
-            if (_culture.Name != "zh-Hant" || UnconvertedKeys.Contains(key)) return value;
-
-            if (!_hantCache.TryGetValue(key, out var converted))
+            lock (_sync)
             {
-                converted = _chinese.ToTraditional(value);
-                _hantCache[key] = converted;
-            }
+                if (_cache.TryGetValue(key, out var cached)) return cached;
 
-            return converted;
+                var culture = _culture.Name == "zh-Hant"
+                    ? CultureInfo.GetCultureInfo("zh-Hans")
+                    : _culture;
+                var value = Resources.GetString(key, culture) ?? key;
+                if (_culture.Name == "zh-Hant" && !UnconvertedKeys.Contains(key))
+                    value = ConvertTraditionalPreservingBrand(value);
+
+                _cache[key] = value;
+                return value;
+            }
         }
+    }
+
+    private string ConvertTraditionalPreservingBrand(string value)
+    {
+        if (!value.Contains("音签", StringComparison.Ordinal) &&
+            !value.Contains("Melotag", StringComparison.Ordinal))
+            return _chinese.ToTraditional(value);
+
+        var protectedText = value
+            .Replace("音签", BrandZhToken, StringComparison.Ordinal)
+            .Replace("Melotag", BrandEnToken, StringComparison.Ordinal);
+        return _chinese.ToTraditional(protectedText)
+            .Replace(BrandZhToken, "音签", StringComparison.Ordinal)
+            .Replace(BrandEnToken, "Melotag", StringComparison.Ordinal);
     }
 
     public string CurrentLanguage => _culture.Name;
@@ -111,21 +130,24 @@ public sealed class Localizer : INotifyPropertyChanged
     public void SetLanguage(string language)
     {
         var normalized = ResolveLanguage(language);
-        _culture = normalized switch
-        {
-            "zh-Hans" => CultureInfo.GetCultureInfo("zh-Hans"),
-            "zh-Hant" => CultureInfo.GetCultureInfo("zh-Hant"),
-            "ja" => CultureInfo.GetCultureInfo("ja"),
-            _ => CultureInfo.GetCultureInfo("en"),
-        };
-
-        _hantCache.Clear();
-        CultureInfo.CurrentUICulture = _culture;
-
         LocalizedString[] strings;
-        lock (_strings)
+        lock (_sync)
         {
-            strings = [.. _strings.Values];
+            _culture = normalized switch
+            {
+                "zh-Hans" => CultureInfo.GetCultureInfo("zh-Hans"),
+                "zh-Hant" => CultureInfo.GetCultureInfo("zh-Hant"),
+                "ja" => CultureInfo.GetCultureInfo("ja"),
+                _ => CultureInfo.GetCultureInfo("en"),
+            };
+
+            _cache.Clear();
+            CultureInfo.CurrentUICulture = _culture;
+
+            lock (_strings)
+            {
+                strings = [.. _strings.Values];
+            }
         }
 
         foreach (var value in strings)

@@ -75,7 +75,10 @@ public partial class AlbumMatchDialog : ModalView
     public AlbumMatchDialog(MainWindowViewModel vm, IReadOnlyList<TrackRowViewModel> rows) : this()
     {
         _vm = vm;
-        _mb = vm.Search.Find(SourceId) as MusicBrainzSource;
+        // 尊重用户在设置里禁用 MusicBrainz 的选择，禁用时不再发起 API 请求。
+        _mb = vm.Settings.Sources.Tags.Contains(SourceId, StringComparer.OrdinalIgnoreCase)
+            ? vm.Search.Find(SourceId) as MusicBrainzSource
+            : null;
 
         RuleCombo.ItemsSource = new[]
         {
@@ -119,16 +122,26 @@ public partial class AlbumMatchDialog : ModalView
             ? _groups[GroupCombo.SelectedIndex]
             : null;
 
-    /// <summary>分组键：能枚举目录的按目录；Android 单文件等无目录场景回退按标签（专辑+专辑艺术家+碟号）。</summary>
+    /// <summary>
+    /// 分组键：目录内仍按专辑+专辑艺术家+碟号细分，避免同目录不同专辑/合辑被整组覆盖；
+    /// Android 未打标签单文件不共享空键，各自成组。
+    /// </summary>
     private static string GroupKeyOf(TrackRowViewModel row)
     {
+        var tags = new TrackTags
+        {
+            Album = row.Album,
+            AlbumArtist = row.AlbumArtist,
+            Disc = row.DiscNumber,
+        };
         var directory = row.Source?.DirectoryKey;
-        if (!string.IsNullOrWhiteSpace(directory)) return $"dir\u0001{directory}";
+        if (!string.IsNullOrWhiteSpace(directory))
+            return $"dir\u0001{directory}\u0001{TagGroupKeys.AlbumDisc(tags)}";
 
-        return string.Join('\u0001',
-            row.Album?.Trim().ToLowerInvariant() ?? "",
-            row.AlbumArtist?.Trim().ToLowerInvariant() ?? "",
-            row.DiscText?.Trim() ?? "");
+        if (string.IsNullOrWhiteSpace(row.Album))
+            return $"file\u0001{row.Key}";
+
+        return $"tag\u0001{TagGroupKeys.AlbumDisc(tags)}";
     }
 
     private void OnGroupChanged(object? sender, SelectionChangedEventArgs e)

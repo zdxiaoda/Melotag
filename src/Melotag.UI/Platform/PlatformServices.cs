@@ -29,4 +29,7 @@ public static class PlatformServices
 
     /// <summary>系统动画时长缩放（Android 读取系统设置，0 表示关闭动画）；桌面默认 1。</summary>
     public static double AnimationScale { get; set; } = 1;
+
+    /// <summary>平台退出应用入口（Android 用于未保存确认后关闭 Activity）；桌面为 null。</summary>
+    public static Action? ExitApp { get; set; }
 }

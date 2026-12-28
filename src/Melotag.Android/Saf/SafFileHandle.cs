@@ -14,7 +14,6 @@ public sealed class SafFileHandle : IFileHandle
 {
     private readonly Context _context;
     private readonly ContentResolver _resolver;
-    private readonly string _cachePath;
     private bool _cacheReady;
 
     private static readonly string[] MetadataProjection =
@@ -29,6 +28,7 @@ public sealed class SafFileHandle : IFileHandle
         _resolver = resolver;
         Document = document;
 
+        _key = document.Uri.ToString()!;
         FileName = document.DisplayName;
         FileNameWithoutExtension = Path.GetFileNameWithoutExtension(document.DisplayName);
         Extension = Path.GetExtension(document.DisplayName).ToLowerInvariant();
@@ -39,11 +39,14 @@ public sealed class SafFileHandle : IFileHandle
 
         // SAF 的 DocumentsContract 只提供 LAST_MODIFIED，没有创建时间。
 
-        _cachePath = SafCache.PathFor(context, document.Uri, document.DisplayName);
+        _cachePath = SafCache.PathFor(context, document.Uri, document.DisplayName, document.Size, document.LastModifiedMs);
         _cacheReady = File.Exists(_cachePath);
     }
 
-    internal SafDocument Document { get; }
+    private readonly string _key;
+    private string _cachePath;
+
+    internal SafDocument Document { get; private set; }
 
     /// <summary>SAF 下没有真正的路径，展示文件名。</summary>
     public string DisplayPath => FileName;
@@ -59,7 +62,7 @@ public sealed class SafFileHandle : IFileHandle
     public DateTime LastWriteTimeUtc { get; private set; }
     public DateTime? CreationTimeUtc => null;
 
-    public string Key => Document.Uri.ToString()!;
+    public string Key => _key;
 
     public bool IsWritable => Document.CanWrite;
 
@@ -139,17 +142,34 @@ public sealed class SafFileHandle : IFileHandle
             using var cursor = _resolver.Query(Document.Uri, MetadataProjection, null, null, null);
             if (cursor is null || !cursor.MoveToFirst()) return;
 
+            var changed = false;
+            var modifiedMs = Document.LastModifiedMs;
             var sizeIndex = cursor.GetColumnIndex(DocumentsContract.Document.ColumnSize);
             if (sizeIndex >= 0 && !cursor.IsNull(sizeIndex))
-                Length = cursor.GetLong(sizeIndex);
+            {
+                var size = cursor.GetLong(sizeIndex);
+                if (size != Length) changed = true;
+                Length = size;
+            }
 
             var modifiedIndex = cursor.GetColumnIndex(DocumentsContract.Document.ColumnLastModified);
             if (modifiedIndex >= 0 && !cursor.IsNull(modifiedIndex))
             {
-                var modified = cursor.GetLong(modifiedIndex);
-                LastWriteTimeUtc = modified > 0
-                    ? DateTimeOffset.FromUnixTimeMilliseconds(modified).UtcDateTime
+                modifiedMs = cursor.GetLong(modifiedIndex);
+                var modifiedUtc = modifiedMs > 0
+                    ? DateTimeOffset.FromUnixTimeMilliseconds(modifiedMs).UtcDateTime
                     : DateTime.UnixEpoch;
+                if (modifiedUtc != LastWriteTimeUtc) changed = true;
+                LastWriteTimeUtc = modifiedUtc;
+            }
+
+            if (changed)
+            {
+                // 原文档被其他应用修改：丢弃旧缓存，按新的 size/mtime 重新缓存，避免保存时覆盖外部修改。
+                DeleteCache();
+                Document = Document with { Size = Length, LastModifiedMs = modifiedMs };
+                _cachePath = SafCache.PathFor(_context, Document.Uri, Document.DisplayName, Length, modifiedMs);
+                _cacheReady = File.Exists(_cachePath);
             }
         }
         catch
@@ -168,16 +188,18 @@ public sealed class SafFileHandle : IFileHandle
             if (descriptor is null) return null;
 
             var handle = new SafeFileHandle((IntPtr)descriptor.DetachFd(), ownsHandle: true);
-            var stream = new FileStream(handle, FileAccess.Read, 4096);
+            FileStream? stream = null;
             try
             {
+                stream = new FileStream(handle, FileAccess.Read, 4096);
                 // 非 seekable 的 provider 会在这里抛，回退到缓存
                 stream.Seek(0, SeekOrigin.Current);
                 return stream;
             }
             catch
             {
-                stream.Dispose();
+                stream?.Dispose();
+                handle.Dispose();
                 return null;
             }
         }
@@ -193,16 +215,38 @@ public sealed class SafFileHandle : IFileHandle
         return new FileStream(_cachePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
     }
 
+    private const long MaxCacheBytes = 1024L * 1024 * 1024;
+
     private void SeedCache()
     {
         if (_cacheReady) return;
 
         Directory.CreateDirectory(Path.GetDirectoryName(_cachePath)!);
-        using var input = _resolver.OpenInputStream(Document.Uri)
-            ?? throw new IOException(CoreLocalizer.T("File.ReadFailed"));
-        using var output = new FileStream(_cachePath, FileMode.Create, FileAccess.Write, FileShare.None);
-        input.CopyTo(output);
-        output.Flush();
+        var tempPath = _cachePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            using var input = _resolver.OpenInputStream(Document.Uri)
+                ?? throw new IOException(CoreLocalizer.T("File.ReadFailed"));
+            using var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            var buffer = new byte[81920];
+            long total = 0;
+            int read;
+            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                total += read;
+                if (total > MaxCacheBytes)
+                    throw new IOException(CoreLocalizer.T("File.ReadFailed"));
+                output.Write(buffer, 0, read);
+            }
+            output.Flush();
+            File.Move(tempPath, _cachePath, overwrite: true);
+        }
+        catch
+        {
+            try { File.Delete(tempPath); } catch { }
+            throw;
+        }
+
         _cacheReady = true;
     }
 
@@ -210,12 +254,27 @@ public sealed class SafFileHandle : IFileHandle
     {
         if (!File.Exists(_cachePath)) return;
 
-        var target = SafCache.PathFor(_context, updated.Uri, updated.DisplayName);
+        var target = SafCache.PathFor(_context, updated.Uri, updated.DisplayName,
+            updated.Size, updated.LastModifiedMs);
         if (string.Equals(target, _cachePath, StringComparison.Ordinal)) return;
 
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         if (File.Exists(target)) File.Delete(target);
         File.Move(_cachePath, target);
+        _cachePath = target;
+    }
+
+    private void DeleteCache()
+    {
+        _cacheReady = false;
+        try
+        {
+            if (File.Exists(_cachePath)) File.Delete(_cachePath);
+        }
+        catch
+        {
+            // 缓存文件被占用时留给后续清理。
+        }
     }
 
     /// <summary>把缓存文件整体写回原文档（"wt" 为截断模式）。</summary>
@@ -227,6 +286,9 @@ public sealed class SafFileHandle : IFileHandle
         using var input = new FileStream(_cachePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         input.CopyTo(output);
         output.Flush();
+
+        // 写回成功后删除会话缓存：下次读取重新查询 provider，避免长期旧缓存覆盖外部修改。
+        DeleteCache();
     }
 
     /// <summary>TagLib 关闭写流时把缓存写回文档，异常从这里抛给保存流程。</summary>

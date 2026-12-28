@@ -41,12 +41,15 @@ public class CoverServiceTests
     }
 
     [Fact]
-    public void Normalize_RejectsDisallowedFormat()
+    public void Normalize_ConvertsToAllowedOutputFormat()
     {
         var service = new CoverService();
         var source = CreateJpeg(200, 200);
 
-        Assert.Null(service.Normalize(source, 800, 800, 2048, ["png"]));
+        var result = service.Normalize(source, 800, 800, 2048, ["png"]);
+
+        Assert.NotNull(result);
+        Assert.Equal("image/png", result!.MimeType);
     }
 
     [Fact]

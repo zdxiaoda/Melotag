@@ -201,4 +201,10 @@
   <data name="Acoustid.GstreamerDecodersMissing" xml:space="preserve">
     <value>AcoustID 提示：缺少部分音频解码插件，某些格式可能无法识别，可运行：{0}</value>
   </data>
+  <data name="Lastfm.ServiceErrorWithMessage" xml:space="preserve">
+    <value>Last.fm：{0}</value>
+  </data>
+  <data name="Error.TextFileTooLarge" xml:space="preserve">
+    <value>文本文件过大（上限 4 MB）</value>
+  </data>
 </root>

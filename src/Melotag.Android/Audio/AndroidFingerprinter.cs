@@ -246,10 +246,11 @@ public sealed class AndroidFingerprinter : IFingerprinter
             var output = codec.GetOutputBuffer(outIndex);
             if (output is not null && info.Size > 0)
             {
-                // 显式从 info.Offset 读 info.Size 字节：直接 Get(bytes) 会读到 buffer 当前位置，
-                // 多数解码器的首块输出都带非 0 offset（codec-config 数据）。
+                // ByteBuffer.Get(byte[], dstOffset, length) 的第二个参数是目标数组偏移，
+                // 不是源 buffer 偏移；先把 position 定位到 BufferInfo.Offset 再读入数组开头。
                 var bytes = new byte[info.Size];
-                output.Get(bytes, info.Offset, info.Size);
+                output.Position(info.Offset);
+                output.Get(bytes, 0, info.Size);
 
                 var samples = pcmEncoding == PcmFloat
                     ? FloatToShort(bytes)

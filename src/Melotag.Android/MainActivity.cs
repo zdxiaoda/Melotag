@@ -9,7 +9,6 @@ using AndroidUri = Android.Net.Uri;
 namespace Melotag.Droid;
 
 [Activity(
-    Label = "音签 Melotag",
     Theme = "@style/MelotagTheme.NoActionBar",
     Icon = "@drawable/Icon",
     MainLauncher = true,
@@ -33,13 +32,22 @@ public class MainActivity : AvaloniaMainActivity
 
         // App 在 base.OnCreate 里初始化，文件选择器必须先就位。
         PlatformServices.FilePicker = SafDocumentPicker.Instance;
+        PlatformServices.ExitApp = () =>
+        {
+            try { FinishAffinity(); }
+            catch { Finish(); }
+        };
 
         base.OnCreate(savedInstanceState);
     }
 
     protected override void OnDestroy()
     {
-        if (ReferenceEquals(Current, this)) Current = null;
+        if (ReferenceEquals(Current, this))
+        {
+            Current = null;
+            PlatformServices.ExitApp = null;
+        }
         base.OnDestroy();
     }
 
@@ -141,7 +149,15 @@ public class MainActivity : AvaloniaMainActivity
         }
         catch
         {
-            // 少数 provider 不支持持久化授权，忽略即可
+            // 只读 provider 不支持读写一起持久化，退化为仅读授权。
+            try
+            {
+                ContentResolver!.TakePersistableUriPermission(uri, ActivityFlags.GrantReadUriPermission);
+            }
+            catch
+            {
+                // 少数 provider 不支持持久化授权，忽略即可。
+            }
         }
     }
 }

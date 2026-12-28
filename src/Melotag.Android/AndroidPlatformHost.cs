@@ -28,7 +28,7 @@ public sealed class AndroidPlatformHost : IPlatformHost
     public string DataDirectory => AppPaths.DataDirectory;
 
     public Task<string?> ExportCoverAsync(IFileHandle audio, byte[] data, string extension) =>
-        Task.FromResult(Export(audio, data, extension));
+        Task.Run(() => Export(audio, data, extension));
 
     public Task<bool> OpenExternallyAsync(IFileHandle audio)
     {

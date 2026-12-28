@@ -92,11 +92,22 @@ public static class MojibakeRepair
     {
         if (string.IsNullOrEmpty(value)) return [];
 
+        // 纯 ASCII 按任何编码重读都还是同一串，直接跳过，避免每字段做 8 次无意义往返。
+        var allAscii = true;
+        foreach (var ch in value)
+        {
+            if (ch > 0x7F) { allAscii = false; break; }
+        }
+        if (allAscii) return [];
+
         var result = new List<Candidate>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var (readAs, actual) in Pairs)
         {
+            // 先做廉价的字符范围预检，避免 Latin1/Windows-1252 对中文等字符抛编码异常。
+            if (readAs == Latin1 && !CanEncodeLatin1(value)) continue;
+            if (readAs == Windows1252 && !CanEncodeWindows1252(value)) continue;
             if (!TryTranscode(value, readAs, actual, out var repaired)) continue;
             if (string.Equals(repaired, value, StringComparison.Ordinal)) continue;
             if (repaired.Contains('\uFFFD')) continue;
@@ -106,6 +117,27 @@ public static class MojibakeRepair
         }
 
         return result;
+    }
+
+    private static bool CanEncodeLatin1(string value)
+    {
+        foreach (var ch in value)
+            if (ch > 0xFF) return false;
+        return true;
+    }
+
+    private static bool CanEncodeWindows1252(string value)
+    {
+        foreach (var ch in value)
+        {
+            if (ch <= 0x7F || ch is >= (char)0xA0 and <= (char)0xFF) continue;
+            if (ch is '€' or '‚' or 'ƒ' or '„' or '…' or '†' or '‡' or 'ˆ' or '‰' or
+                'Š' or '‹' or 'Œ' or 'Ž' or '‘' or '’' or '“' or '”' or '•' or '–' or
+                '—' or '˜' or '™' or 'š' or '›' or 'œ' or 'ž' or 'Ÿ')
+                continue;
+            return false;
+        }
+        return true;
     }
 
     private static bool TryTranscode(string value, int readAs, int actual, out string repaired)

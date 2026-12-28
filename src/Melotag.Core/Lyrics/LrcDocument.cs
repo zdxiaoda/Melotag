@@ -48,12 +48,20 @@ public sealed partial class LrcDocument
             var line = new LrcLine();
             var consumed = ParseTimeTags(raw, line);
             line.Text = consumed > 0 ? raw[consumed..] : raw;
-            doc.Lines.Add(line);
 
-            if (!line.HasTime && OffsetTag().Match(line.Text.Trim()) is { Success: true } offset &&
-                int.TryParse(offset.Groups[1].ValueSpan, NumberStyles.Integer, CultureInfo.InvariantCulture, out var ms))
+            // [offset:] 只作为时间轴平移指令消费，不再保留在正文里，
+            // 否则保存后再次解析会重复叠加偏移。
+            var offsetValue = 0;
+            var isOffset = !line.HasTime &&
+                OffsetTag().Match(line.Text.Trim()) is { Success: true } offset &&
+                int.TryParse(offset.Groups[1].ValueSpan, NumberStyles.Integer, CultureInfo.InvariantCulture, out offsetValue);
+            if (isOffset)
             {
-                offsetMs += ms;
+                offsetMs += offsetValue;
+            }
+            else
+            {
+                doc.Lines.Add(line);
             }
 
             if (end >= body.Length) break;

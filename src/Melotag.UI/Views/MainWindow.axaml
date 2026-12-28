@@ -8,11 +8,11 @@
         Width="1360" Height="760"
         MinWidth="1000" MinHeight="560"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource ApplicationPageBackgroundThemeBrush}">
+        Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+        KeyDown="OnWindowKeyDown">
 
   <Window.KeyBindings>
     <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveSelectedCommand}" />
-    <KeyBinding Gesture="F5" Command="{Binding ReloadCommand}" />
   </Window.KeyBindings>
 
   <Window.Styles>
@@ -79,7 +79,7 @@
         <MenuItem Header="{loc:Tr Key=Menu.File.Exit}" Click="OnExit" />
       </MenuItem>
       <MenuItem Header="{loc:Tr Key=Menu.Edit}">
-        <MenuItem Header="{loc:Tr Key=Menu.Edit.Reload}" Command="{Binding ReloadCommand}" />
+        <MenuItem Header="{loc:Tr Key=Menu.Edit.Reload}" Click="OnReload" />
         <MenuItem Header="{loc:Tr Key=Menu.Edit.Remove}" Command="{Binding RemoveSelectedCommand}" />
         <MenuItem Header="{loc:Tr Key=Menu.Edit.ClearTags}" Click="OnClearTags" />
       </MenuItem>
@@ -131,7 +131,7 @@
 
           <Border Classes="toolbarSeparator" />
 
-          <Button Classes="icon" Command="{Binding ReloadCommand}"
+          <Button Classes="icon" Click="OnReload"
                   ToolTip.Tip="{loc:Tr Key=Toolbar.Reload}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Reload}">
             <icons:IconGlyph Classes="icon" Data="{StaticResource IconReload}" />
           </Button>

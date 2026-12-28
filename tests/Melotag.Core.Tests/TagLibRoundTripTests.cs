@@ -48,11 +48,13 @@ public class TagLibRoundTripTests
         Assert.Equal(tags.Title, actual.Title);
         Assert.Equal(tags.Artist, actual.Artist);
         Assert.Equal(tags.Album, actual.Album);
+        Assert.Equal(tags.AlbumArtist, actual.AlbumArtist);
         Assert.Equal(tags.Year, actual.Year);
         Assert.Equal(tags.Track, actual.Track);
         Assert.Equal(tags.Disc, actual.Disc);
         Assert.Equal(tags.Genre, actual.Genre);
         Assert.Equal(tags.Comment, actual.Comment);
+        Assert.Equal(tags.Composer, actual.Composer);
         Assert.Equal(tags.Lyricist, actual.Lyricist);
         Assert.Equal(tags.Lyrics, actual.Lyrics);
     }
@@ -165,13 +167,15 @@ public class TagLibRoundTripTests
 
         var store = new TagLibTagStore();
         var handle = new PhysicalFileHandle(file);
+        var original = new DateTime(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(file, original);
+        handle.RefreshMetadata();
         var before = handle.LastWriteTimeUtc;
 
         store.Write(handle, new TrackTags { Title = "x" }, new TagWriteOptions(KeepModifiedTime: true));
 
         var after = new PhysicalFileHandle(file).LastWriteTimeUtc;
-        Assert.True((after - before).Duration() < TimeSpan.FromSeconds(2),
-            $"修改时间未被保留：{before:O} -> {after:O}");
+        Assert.Equal(before, after);
     }
 
     [FfmpegFact]

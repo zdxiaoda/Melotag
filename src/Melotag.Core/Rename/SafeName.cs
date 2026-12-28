@@ -24,8 +24,10 @@ public sealed class WindowsSafeNamePolicy : ISafeNamePolicy
         var result = new string(chars).Trim();
         result = result.TrimEnd('.', ' ');
 
-        var stem = Path.GetFileNameWithoutExtension(result);
-        if (Reserved.Contains(stem))
+        // Windows 设备名以第一个点之前的部分为准，CON.foo.mp3 同样非法。
+        var dot = result.IndexOf('.');
+        var device = dot >= 0 ? result[..dot] : result;
+        if (Reserved.Contains(device))
             result = "_" + result;
 
         return result.Length == 0 ? "_" : result;

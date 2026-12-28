@@ -1,5 +1,6 @@
 namespace Melotag.UI.Dialogs;
 
+using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Melotag.UI.Localization;
 
@@ -17,6 +18,34 @@ public partial class ExitConfirmDialog : ModalView
     {
         InitializeComponent();
         HookNarrowMode();
+    }
+
+    protected override void OnNarrowChanged(bool narrow)
+    {
+        if (narrow)
+        {
+            ButtonsGrid.ColumnDefinitions = new ColumnDefinitions("*");
+            ButtonsGrid.RowDefinitions = new RowDefinitions("Auto,Auto,Auto");
+            ButtonsGrid.RowSpacing = 8;
+            Grid.SetColumn(CancelButton, 0);
+            Grid.SetRow(CancelButton, 0);
+            Grid.SetColumn(WithoutSaveButton, 0);
+            Grid.SetRow(WithoutSaveButton, 1);
+            Grid.SetColumn(SaveButton, 0);
+            Grid.SetRow(SaveButton, 2);
+        }
+        else
+        {
+            ButtonsGrid.ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto");
+            ButtonsGrid.RowDefinitions = new RowDefinitions("Auto");
+            ButtonsGrid.RowSpacing = 0;
+            Grid.SetColumn(CancelButton, 1);
+            Grid.SetRow(CancelButton, 0);
+            Grid.SetColumn(WithoutSaveButton, 2);
+            Grid.SetRow(WithoutSaveButton, 0);
+            Grid.SetColumn(SaveButton, 3);
+            Grid.SetRow(SaveButton, 0);
+        }
     }
 
     public ExitConfirmDialog(int unsavedCount) : this()

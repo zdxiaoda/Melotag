@@ -125,12 +125,7 @@ public static class HealthScanner
             // 没有专辑的行不成组：把互不相干的歌按音轨号找缺口只会制造噪声。
             if (tags.Track is not { } number || string.IsNullOrWhiteSpace(tags.Album)) continue;
 
-            var key = string.Join(
-                '\u0001',
-                tags.Album!.Trim().ToLowerInvariant(),
-                tags.AlbumArtist?.Trim().ToLowerInvariant() ?? "",
-                tags.Disc?.ToString(CultureInfo.InvariantCulture) ?? "");
-
+            var key = TagGroupKeys.AlbumDisc(tags);
             if (!groups.TryGetValue(key, out var list)) groups[key] = list = [];
             list.Add(i);
         }
@@ -146,12 +141,15 @@ public static class HealthScanner
                 var current = tracks[ordered[k]].Tags.Track!.Value;
                 if (current <= previous + 1) continue;
 
-                var missing = new List<string>();
-                for (var number = previous + 1; number < current; number++)
-                    missing.Add(number.ToString(CultureInfo.InvariantCulture));
-
+                // 只生成有限个示例，绝不按 uint 差值逐个数枚举：恶意标签 1 与 uint.MaxValue
+                // 会让原来的循环跑数十亿次并耗尽内存。
+                const uint maxListed = 50;
+                var detail = current - previous - 1 > maxListed
+                    ? string.Create(CultureInfo.InvariantCulture, $"{previous + 1}–{current - 1}")
+                    : string.Join(", ", Enumerable.Range(0, (int)(current - previous - 1))
+                        .Select(offset => (previous + 1 + (uint)offset).ToString(CultureInfo.InvariantCulture)));
                 issues[ordered[k]].Add(new HealthIssue(
-                    HealthIssueKind.TrackNumberGap, FieldKey.Track, string.Join(", ", missing)));
+                    HealthIssueKind.TrackNumberGap, FieldKey.Track, detail));
             }
         }
     }
@@ -166,7 +164,7 @@ public static class HealthScanner
             var tags = tracks[i].Tags;
             if (string.IsNullOrWhiteSpace(tags.Title) || string.IsNullOrWhiteSpace(tags.Artist)) continue;
 
-            var key = tags.Title!.Trim().ToLowerInvariant() + "\u0001" + tags.Artist!.Trim().ToLowerInvariant();
+            var key = TagGroupKeys.TitleArtist(tags);
             if (!groups.TryGetValue(key, out var list)) groups[key] = list = [];
             list.Add(i);
         }
@@ -190,9 +188,10 @@ public static class HealthScanner
         }
     }
 
-    private static bool AreDuplicates(HealthTrack left, HealthTrack right)
+    public static bool AreDuplicates(HealthTrack left, HealthTrack right)
     {
         if (left.Duration is not { } a || right.Duration is not { } b) return false;
+        if (a <= TimeSpan.Zero || b <= TimeSpan.Zero) return false;
         return Math.Abs((a - b).TotalSeconds) <= 2;
     }
 }

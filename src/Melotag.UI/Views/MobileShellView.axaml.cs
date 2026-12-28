@@ -8,6 +8,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Melotag.Core.Rename;
 using Melotag.UI.Dialogs;
@@ -24,18 +25,30 @@ public partial class MobileShellView : UserControl
         AvaloniaProperty.Register<MobileShellView, bool>(nameof(IsMultiSelectMode));
 
     private readonly UpdateUi _updates = new();
+    private readonly DispatcherTimer _filterTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private string _pendingFilter = "";
 
     public MobileShellView()
     {
         InitializeComponent();
+        _filterTimer.Tick += (_, _) =>
+        {
+            _filterTimer.Stop();
+            if (Vm is { } vm) vm.FilterText = _pendingFilter;
+        };
 
         Loaded += HookBackRequested;
         Loaded += (_, _) =>
         {
             SubscribeTracks();
             UpdateEmptyHint();
+            Localizer.Instance.LanguageChanged += OnLanguageChanged;
         };
-        Unloaded += (_, _) => UnsubscribeTracks();
+        Unloaded += (_, _) =>
+        {
+            UnsubscribeTracks();
+            Localizer.Instance.LanguageChanged -= OnLanguageChanged;
+        };
 
         DataContextChanged += (_, _) =>
         {
@@ -66,6 +79,11 @@ public partial class MobileShellView : UserControl
     }
 
     private void OnTracksChanged(object? sender, NotifyCollectionChangedEventArgs e) => UpdateEmptyHint();
+
+    private void OnLanguageChanged()
+    {
+        if (_multiSelect) RefreshSelectionCount();
+    }
 
     private MainWindowViewModel? Vm => DataContext as MainWindowViewModel;
 
@@ -105,10 +123,44 @@ public partial class MobileShellView : UserControl
             return;
         }
 
-        if (!_detailShown) return;
+        if (!_detailShown)
+        {
+            if (Vm is { HasUnsavedChanges: true } vm)
+            {
+                e.Handled = true;
+                _ = ConfirmMobileExitAsync(vm);
+            }
+            return;
+        }
 
         ShowDetail(false);
         e.Handled = true;
+    }
+
+    private bool _exitPromptOpen;
+
+    private async Task ConfirmMobileExitAsync(MainWindowViewModel vm)
+    {
+        if (_exitPromptOpen) return;
+        _exitPromptOpen = true;
+        try
+        {
+            var dialog = new ExitConfirmDialog(vm.UnsavedCount);
+            var result = await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.ExitConfirm"), 480, 280);
+            if (result is not ExitChoice choice || choice == ExitChoice.Cancel) return;
+
+            if (choice == ExitChoice.SaveAndExit)
+            {
+                await vm.SaveUnsavedAsync();
+                if (vm.HasUnsavedChanges) return;
+            }
+
+            PlatformServices.ExitApp?.Invoke();
+        }
+        finally
+        {
+            _exitPromptOpen = false;
+        }
     }
 
     private void UpdateEmptyHint()
@@ -119,7 +171,9 @@ public partial class MobileShellView : UserControl
 
     private void OnFilterChanged(object? sender, TextChangedEventArgs e)
     {
-        if (Vm is not null) Vm.FilterText = FilterBox.Text ?? "";
+        _pendingFilter = FilterBox.Text ?? "";
+        _filterTimer.Stop();
+        _filterTimer.Start();
     }
 
     private bool _syncingSort;
@@ -392,8 +446,15 @@ public partial class MobileShellView : UserControl
     {
         if (Vm is null || Top is not { } top) return;
 
-        var files = await PlatformServices.FilePicker.PickFilesAsync(top);
-        if (files.Count > 0) await Vm.AddFilesAsync(files);
+        try
+        {
+            var files = await PlatformServices.FilePicker.PickFilesAsync(top);
+            if (files.Count > 0) await Vm.AddFilesAsync(files);
+        }
+        catch (Exception ex)
+        {
+            Vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+        }
         UpdateEmptyHint();
     }
 
@@ -418,7 +479,17 @@ public partial class MobileShellView : UserControl
 
     private async void OnReload(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not null) await Vm.ReloadCommand.ExecuteAsync(null);
+        if (Vm is not { } vm || vm.IsBusy) return;
+        if (vm.HasUnsavedChanges)
+        {
+            var dialog = new ConfirmDialog(
+                Localizer.T("Dialog.ReloadConfirm"),
+                Localizer.T("Reload.ConfirmMessage"),
+                Localizer.T("Menu.Edit.Reload"));
+            if (await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.ReloadConfirm"), 480, 280) is not true)
+                return;
+        }
+        await vm.ReloadCommand.ExecuteAsync(null);
     }
 
     private async void OnSaveAll(object? sender, RoutedEventArgs e)
@@ -461,7 +532,7 @@ public partial class MobileShellView : UserControl
     private async void OnAlbumMatch(object? sender, RoutedEventArgs e)
     {
         if (Vm is null) return;
-        await TrackDialogs.ShowAlbumMatchAsync(Top, Vm, Vm.AllTracks.ToList());
+        await TrackDialogs.ShowAlbumMatchAsync(Top, Vm, TargetRows());
     }
 
     private async void OnReviewQueue(object? sender, RoutedEventArgs e)
@@ -502,8 +573,10 @@ public partial class MobileShellView : UserControl
         }
 
         // 传快照：对话框存续期间列表可能被后台导入并发修改。
-        var dialog = new RenameDialog(Vm.AllTracks.ToList(), new WindowsSafeNamePolicy(), Vm.HistoryStore);
-        await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.Rename"), 780, 640);
+        var dialog = new RenameDialog(Vm.AllTracks.ToList(), new PortableSafeNamePolicy(), Vm.HistoryStore);
+        var result = await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.Rename"), 780, 640);
+        if (result is true && dialog.ResultMessage is { Length: > 0 } message)
+            Vm.StatusText = message;
         Vm.RefreshSort();
     }
 
@@ -573,7 +646,7 @@ public partial class MobileShellView : UserControl
         }
 
         var dialog = new HistoryDialog(Vm.HistoryStore, row.Key,
-            entry => _ = Vm.RestoreHistoryAsync(row, entry));
+            entry => Vm.RestoreHistoryAsync(row, entry));
         await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.History"), 820, 560);
     }
 

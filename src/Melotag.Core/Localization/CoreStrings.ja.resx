@@ -201,4 +201,10 @@
   <data name="Acoustid.GstreamerDecodersMissing" xml:space="preserve">
     <value>AcoustID の警告：一部の音声デコーダープラグインが不足しているため、一部の形式をデコードできない可能性があります。次を実行してください：{0}</value>
   </data>
+  <data name="Lastfm.ServiceErrorWithMessage" xml:space="preserve">
+    <value>Last.fm：{0}</value>
+  </data>
+  <data name="Error.TextFileTooLarge" xml:space="preserve">
+    <value>テキストファイルが大きすぎます（最大 4 MB）。</value>
+  </data>
 </root>

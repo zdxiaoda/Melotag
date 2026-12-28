@@ -46,7 +46,14 @@ public partial class MojibakeDialog : ModalView
 
     private void OnEncodingChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (EncodingCombo.SelectedIndex <= 0) return;
+        if (EncodingCombo.SelectedIndex <= 0)
+        {
+            // 「统一不修改」需要真正把所有行重置回不修改，而不是保留之前选过的编码。
+            foreach (var item in _items)
+                item.SelectedIndex = 0;
+            Message.Text = "";
+            return;
+        }
         if (EncodingCombo.SelectedItem is not string encoding) return;
 
         var applied = 0;

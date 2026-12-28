@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Models;
 using Melotag.Core.Lyrics;
 using Melotag.Core.Sources;
 using Melotag.Storage;
@@ -21,6 +22,8 @@ public partial class LyricsDialog : ModalView
     private readonly List<TagCandidate> _results = [];
     private CancellationTokenSource? _cts;
     private int _searchVersion;
+    private bool _settingEditor;
+    private bool _editorTouched;
 
     public LyricsDialog()
     {
@@ -39,15 +42,35 @@ public partial class LyricsDialog : ModalView
         Highlight.Target = Editor;
         HookNarrowMode();
 
-        Editor.Text = row.Lyrics ?? "";
+        Editor.TextChanged += (_, _) =>
+        {
+            if (!_settingEditor) _editorTouched = true;
+        };
+        SetEditorText(row.Lyrics ?? "");
         if (settings.Lyrics.NormalizeTimeTagsOnOpen) NormalizeTimeTags();
 
         EncodingCombo.ItemsSource = TextFile.EncodingChoices;
         EncodingCombo.SelectedItem = settings.Lyrics.Encoding;
 
         Reformat.IsChecked = settings.Lyrics.ReformatTimeTags;
+        RemoveTags.IsChecked = settings.Lyrics.RemoveTimeTags;
         DeleteBlank.IsChecked = settings.Lyrics.DeleteBlankLines;
         DeleteHead.IsChecked = settings.Lyrics.DeleteHeadTags;
+    }
+
+    private void SetEditorText(string text)
+    {
+        _settingEditor = true;
+        try { Editor.Text = text; }
+        finally { _settingEditor = false; }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _searchVersion++;
+        _cts?.Cancel();
+        _cts = null;
+        base.OnDetachedFromVisualTree(e);
     }
 
     protected override void OnNarrowChanged(bool narrow)
@@ -98,7 +121,7 @@ public partial class LyricsDialog : ModalView
             Title = _row.Title,
             Artist = _row.Artist,
             Album = _row.Album,
-            FileName = _row.FileName,
+            FileName = _row.FileNameWithoutExtension,
             Duration = _row.Info?.Duration,
         };
 
@@ -114,12 +137,15 @@ public partial class LyricsDialog : ModalView
 
             if (version != _searchVersion) return;
 
-            _results.AddRange(results);
-            ResultCombo.ItemsSource = results.Select(DescribeResult).ToList();
-            if (results.Count > 0) ResultCombo.SelectedIndex = 0;
-            var statusText = results.Count == 0
+            var skipInstrumental = _settings.Lyrics.DontDownloadLyricWithInstrumentInTitle;
+            _results.AddRange(results.Where(c => !skipInstrumental || !IsInstrumentalCandidate(c)));
+            ResultCombo.ItemsSource = _results.Select(DescribeResult).ToList();
+            // 用户已在编辑内容时不要用搜索结果自动覆盖，交给用户手动选择候选。
+            if (_results.Count > 0 && !_editorTouched && ResultCombo.SelectedIndex != 0)
+                ResultCombo.SelectedIndex = 0;
+            var statusText = _results.Count == 0
                 ? Localizer.T("Search.LyricsNotFound")
-                : Localizer.F("Search.LyricsCount", results.Count);
+                : Localizer.F("Search.LyricsCount", _results.Count);
             Status.Text = $"{statusText} · {SourceStatusUi.Describe(_search, SourceCapability.Lyrics, _settings.Sources.Lyrics)}";
         }
         catch (OperationCanceledException)
@@ -144,17 +170,36 @@ public partial class LyricsDialog : ModalView
         var parts = new[] { candidate.Title, candidate.Artist, candidate.Album }
             .Where(s => !string.IsNullOrWhiteSpace(s));
         var text = string.Join(" · ", parts);
+        var sourceName = Localizer.SourceName(candidate.SourceId, candidate.SourceId);
         return string.IsNullOrWhiteSpace(text)
-            ? $"{candidate.SourceId} · {candidate.Detail}"
-            : $"{candidate.SourceId} · {text}";
+            ? $"{sourceName} · {candidate.Detail}"
+            : $"{sourceName} · {text}";
+    }
+
+    private static bool IsInstrumentalCandidate(TagCandidate candidate)
+    {
+        var title = $"{candidate.Title} {candidate.Detail}";
+        return title.Contains("伴奏", StringComparison.OrdinalIgnoreCase) ||
+               title.Contains("纯音乐", StringComparison.OrdinalIgnoreCase) ||
+               title.Contains("instrumental", StringComparison.OrdinalIgnoreCase) ||
+               title.Contains("off vocal", StringComparison.OrdinalIgnoreCase) ||
+               title.Contains("karaoke", StringComparison.OrdinalIgnoreCase);
     }
 
     private void OnResultChanged(object? sender, SelectionChangedEventArgs e)
     {
         var index = ResultCombo.SelectedIndex;
         if (index < 0 || index >= _results.Count) return;
-        if (string.IsNullOrWhiteSpace(_results[index].LyricsText)) return;
-        Editor.Text = _results[index].LyricsText;
+        var lyrics = _results[index].LyricsText;
+        if (string.IsNullOrWhiteSpace(lyrics)) return;
+        if (_settings?.Lyrics.ReformatTimeTags == true)
+        {
+            var doc = LrcDocument.Parse(lyrics);
+            doc.ReformatTimeTags();
+            lyrics = doc.ToLrcText();
+        }
+        SetEditorText(lyrics);
+        _editorTouched = false;
     }
 
     private void OnWrapChanged(object? sender, RoutedEventArgs e)
@@ -197,15 +242,16 @@ public partial class LyricsDialog : ModalView
         if (text.Length == 0) return;
 
         var doc = LrcDocument.Parse(text);
-        if (Reformat.IsChecked == true) doc.ReformatTimeTags();
+        // 先移除时间戳再重排，避免 [t1][t2] 被拆成两行重复歌词。
         if (RemoveTags.IsChecked == true) doc.RemoveTimeTags();
+        if (Reformat.IsChecked == true) doc.ReformatTimeTags();
         if (DeleteBlank.IsChecked == true) doc.RemoveBlankLines();
         if (DeleteHead.IsChecked == true) doc.RemoveHeadTags();
 
         var shift = (double)(ShiftBox.Value ?? 0);
         if (Math.Abs(shift) > 0.001) doc.Shift(TimeSpan.FromSeconds(shift));
 
-        Editor.Text = doc.ToLrcText();
+        SetEditorText(doc.ToLrcText());
         Message.Text = Localizer.T("Lyrics.Applied");
     }
 
@@ -221,7 +267,7 @@ public partial class LyricsDialog : ModalView
         var normalized = LrcDocument.NormalizeTimeTagWidths(text);
         if (normalized == text) return false;
 
-        Editor.Text = normalized;
+        SetEditorText(normalized);
         return true;
     }
 
@@ -229,20 +275,27 @@ public partial class LyricsDialog : ModalView
     {
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage) return;
 
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        try
         {
-            Title = Localizer.T("Lyrics.ImportTitle"),
-            AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType(Localizer.T("Lyrics.FileType")) { Patterns = ["*.lrc", "*.txt"] }],
-        });
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Localizer.T("Lyrics.ImportTitle"),
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(Localizer.T("Lyrics.FileType")) { Patterns = ["*.lrc", "*.txt"] }],
+            });
 
-        if (files.Count == 0) return;
+            if (files.Count == 0) return;
 
-        await using var stream = await files[0].OpenReadAsync();
-        var text = TextFile.ReadAllText(stream, out var encoding);
-        Editor.Text = text;
-        if (_settings?.Lyrics.NormalizeTimeTagsOnOpen == true) NormalizeTimeTags();
-        Message.Text = Localizer.F("Lyrics.Imported", encoding);
+            await using var stream = await files[0].OpenReadAsync();
+            var text = TextFile.ReadAllText(stream, out var encoding);
+            SetEditorText(text);
+            if (_settings?.Lyrics.NormalizeTimeTagsOnOpen == true) NormalizeTimeTags();
+            Message.Text = Localizer.F("Lyrics.Imported", encoding);
+        }
+        catch (Exception ex)
+        {
+            Message.Text = Localizer.F("Search.Failed", ex.Message);
+        }
     }
 
     private async void OnSaveLrc(object? sender, RoutedEventArgs e)
@@ -250,25 +303,63 @@ public partial class LyricsDialog : ModalView
         if (_settings is null) return;
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage) return;
 
-        var suggested = (_row?.FileName ?? "lyrics") + ".lrc";
-        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        try
         {
-            Title = Localizer.T("Lyrics.SaveTitle"),
-            SuggestedFileName = suggested,
-            DefaultExtension = "lrc",
-            FileTypeChoices = [new FilePickerFileType(Localizer.T("Lyrics.FileType")) { Patterns = ["*.lrc"] }],
-        });
+            var suggested = BuildSuggestedLrcName();
+            IStorageFolder? startFolder = null;
+            if (!string.IsNullOrWhiteSpace(_settings.Lyrics.SaveDirectory))
+            {
+                try { startFolder = await storage.TryGetFolderFromPathAsync(_settings.Lyrics.SaveDirectory); }
+                catch { /* 无效目录回退到系统默认位置 */ }
+            }
 
-        if (file is null) return;
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = Localizer.T("Lyrics.SaveTitle"),
+                SuggestedFileName = suggested,
+                SuggestedStartLocation = startFolder,
+                DefaultExtension = "lrc",
+                FileTypeChoices = [new FilePickerFileType(Localizer.T("Lyrics.FileType")) { Patterns = ["*.lrc"] }],
+            });
 
-        var encoding = EncodingCombo.SelectedItem as string ?? _settings.Lyrics.Encoding;
-        await using var stream = await file.OpenWriteAsync();
-        TextFile.WriteAllText(stream, Editor.Text ?? "", encoding);
-        Message.Text = Localizer.F("Lyrics.Saved", file.Name, encoding);
+            if (file is null) return;
+
+            var encoding = EncodingCombo.SelectedItem as string ?? _settings.Lyrics.Encoding;
+            await using var stream = await file.OpenWriteAsync();
+            TextFile.WriteAllText(stream, Editor.Text ?? "", encoding);
+            Message.Text = Localizer.F("Lyrics.Saved", file.Name, encoding);
+        }
+        catch (Exception ex)
+        {
+            Message.Text = Localizer.F("Search.Failed", ex.Message);
+        }
+    }
+
+    private string BuildSuggestedLrcName()
+    {
+        var format = _settings?.Lyrics.FileNameFormat?.Trim();
+        if (string.IsNullOrEmpty(format)) format = "{title}";
+
+        var title = TrackTags.Normalize(_row?.Title) ?? _row?.FileNameWithoutExtension ?? "lyrics";
+        var name = format
+            .Replace("{title}", title, StringComparison.OrdinalIgnoreCase)
+            .Replace("{artist}", _row?.Artist ?? "", StringComparison.OrdinalIgnoreCase)
+            .Replace("{album}", _row?.Album ?? "", StringComparison.OrdinalIgnoreCase)
+            .Replace("{track}", _row?.TrackNumber?.ToString() ?? "", StringComparison.OrdinalIgnoreCase);
+
+        var invalid = Path.GetInvalidFileNameChars();
+        var builder = new System.Text.StringBuilder(name.Length);
+        foreach (var ch in name)
+            builder.Append(invalid.Contains(ch) || ch is '/' or '\\' ? '_' : ch);
+        name = builder.ToString().Trim().TrimEnd('.');
+        if (string.IsNullOrWhiteSpace(name)) name = _row?.FileNameWithoutExtension ?? "lyrics";
+        return name.EndsWith(".lrc", StringComparison.OrdinalIgnoreCase) ? name : name + ".lrc";
     }
 
     private void OnOk(object? sender, RoutedEventArgs e)
     {
+        _searchVersion++;
+        _cts?.Cancel();
         ResultLyrics = Editor.Text;
         Close(true);
     }

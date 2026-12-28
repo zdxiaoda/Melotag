@@ -26,6 +26,7 @@ public partial class CoverDialog : ModalView
     private readonly TrackRowViewModel? _row;
     private readonly List<TagCandidate> _results = [];
     private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _downloadCts;
     private byte[]? _current;
     private string _mime = "image/jpeg";
     private Bitmap? _previewBitmap;
@@ -75,6 +76,8 @@ public partial class CoverDialog : ModalView
         _previewVersion++;
         _cts?.Cancel();
         _cts = null;
+        _downloadCts?.Cancel();
+        _downloadCts = null;
         DisposePreview();
         base.OnDetachedFromVisualTree(e);
     }
@@ -102,23 +105,23 @@ public partial class CoverDialog : ModalView
         await ApplyPreviewAsync(pictures[0].Data, pictures[0].MimeType, userChange: false, version);
     }
 
-    private async Task ApplyWithLimitsAsync(byte[] bytes)
+    private Task ApplyWithLimitsAsync(byte[] bytes) => ApplyWithLimitsAsync(bytes, ++_previewVersion);
+
+    private async Task ApplyWithLimitsAsync(byte[] bytes, int version)
     {
         var settings = _settings;
         if (settings is null || _detached) return;
 
-        var version = ++_previewVersion;
         var keepOriginal = settings.Pictures.KeepOriginal;
         var maxSizeKb = (int)(MaxSizeBox.Value ?? settings.Pictures.MaxSizeKb);
 
-        var normalized = await Task.Run(() => keepOriginal
-            ? _coverService.ValidateOriginal(bytes, settings.Pictures.AllowedFormats)
-            : _coverService.Normalize(
-                bytes,
-                settings.Pictures.MaxWidth,
-                settings.Pictures.MaxHeight,
-                maxSizeKb,
-                settings.Pictures.AllowedFormats));
+        var normalized = await Task.Run(() => _coverService.Prepare(
+            bytes,
+            keepOriginal,
+            settings.Pictures.MaxWidth,
+            settings.Pictures.MaxHeight,
+            maxSizeKb,
+            settings.Pictures.AllowedFormats));
 
         if (version != _previewVersion || _detached) return;
 
@@ -167,7 +170,8 @@ public partial class CoverDialog : ModalView
         }
 
         var shown = sourceSize ?? bitmap.PixelSize;
-        Status.Text = $"{shown.Width}×{shown.Height} · {data.Length / 1024} KB";
+        var size = data.Length < 1024 ? $"{data.Length} B" : $"{data.Length / 1024.0:0.#} KB";
+        Status.Text = $"{shown.Width}×{shown.Height} · {size}";
         return true;
     }
 
@@ -208,7 +212,7 @@ public partial class CoverDialog : ModalView
             Title = _row.Title,
             Artist = _row.Artist,
             Album = _row.Album,
-            FileName = _row.FileName,
+            FileName = _row.FileNameWithoutExtension,
         };
 
         try
@@ -224,7 +228,9 @@ public partial class CoverDialog : ModalView
             if (version != _searchVersion) return;
 
             _results.AddRange(results.Where(r => !string.IsNullOrWhiteSpace(r.CoverUrl)));
-            ResultCombo.ItemsSource = _results.Select(r => $"{r.SourceId} · {r.Summary}").ToList();
+            ResultCombo.ItemsSource = _results
+                .Select(r => $"{Localizer.SourceName(r.SourceId, r.SourceId)} · {r.Summary}")
+                .ToList();
             if (_results.Count > 0) ResultCombo.SelectedIndex = 0;
             var statusText = _results.Count == 0
                 ? Localizer.T("Search.NoCoverCandidates")
@@ -257,24 +263,38 @@ public partial class CoverDialog : ModalView
         if (string.IsNullOrWhiteSpace(candidate.CoverUrl)) return;
 
         var version = ++_previewVersion;
+        _downloadCts?.Cancel();
+        _downloadCts?.Dispose();
+        _downloadCts = new CancellationTokenSource();
+        var token = _downloadCts.Token;
         Progress.IsVisible = true;
         Status.Text = Localizer.T("Search.CoverDownloading");
         try
         {
             var source = _search.Find(candidate.SourceId);
-            var bytes = source is null ? null : await source.DownloadCoverAsync(candidate.CoverUrl, CancellationToken.None);
+            var bytes = source is null ? null : await source.DownloadCoverAsync(candidate.CoverUrl, token);
+            if (token.IsCancellationRequested || version != _previewVersion || _detached) return;
             if (bytes is null)
             {
                 Status.Text = Localizer.T("Search.CoverDownloadFailed");
                 return;
             }
 
-            if (version != _previewVersion || _detached) return;
             await ApplyWithLimitsAsync(bytes);
+        }
+        catch (OperationCanceledException)
+        {
+            // 切换结果或关闭对话框，忽略旧下载。
+        }
+        catch (Exception ex)
+        {
+            if (version == _previewVersion && !_detached)
+                Status.Text = Localizer.F("Search.Failed", ex.Message);
         }
         finally
         {
-            Progress.IsVisible = false;
+            if (version == _previewVersion)
+                Progress.IsVisible = false;
         }
     }
 
@@ -282,29 +302,38 @@ public partial class CoverDialog : ModalView
     {
         if (Storage is not { } storage) return;
 
-        var version = _previewVersion;
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        try
         {
-            Title = Localizer.T("Cover.PickTitle"),
-            AllowMultiple = false,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(Localizer.T("Cover.ImageType")) { Patterns = ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp"] },
-            ],
-        });
+            var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Localizer.T("Cover.PickTitle"),
+                AllowMultiple = false,
+                FileTypeFilter =
+                [
+                    new FilePickerFileType(Localizer.T("Cover.ImageType")) { Patterns = ["*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif", "*.webp"] },
+                ],
+            });
 
-        if (files.Count == 0) return;
+            if (files.Count == 0) return;
 
-        await using var stream = await files[0].OpenReadAsync();
-        using var buffer = new MemoryStream();
-        if (!await CopyWithLimitAsync(stream, buffer, MaxLocalCoverBytes))
-        {
-            Status.Text = Localizer.T("Cover.Invalid");
-            return;
+            await using var stream = await files[0].OpenReadAsync();
+            using var buffer = new MemoryStream();
+            if (!await CopyWithLimitAsync(stream, buffer, MaxLocalCoverBytes))
+            {
+                Status.Text = Localizer.T("Cover.Invalid");
+                return;
+            }
+
+            if (_detached) return;
+            // 用户在系统选择器停留期间完成的旧搜索下载不能让刚选好的本地图失效。
+            var version = ++_previewVersion;
+            await ApplyWithLimitsAsync(buffer.ToArray(), version);
         }
-
-        if (version != _previewVersion || _detached) return;
-        await ApplyWithLimitsAsync(buffer.ToArray());
+        catch (Exception ex)
+        {
+            if (!_detached)
+                Status.Text = Localizer.F("Search.Failed", ex.Message);
+        }
     }
 
     private static async Task<bool> CopyWithLimitAsync(Stream source, Stream destination, int maxBytes)
@@ -333,20 +362,28 @@ public partial class CoverDialog : ModalView
 
         if (Storage is not { } storage) return;
 
-        var ext = _mime.Contains("png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
-        var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+        try
         {
-            Title = Localizer.T("Cover.ExportTitle"),
-            SuggestedFileName = (_row?.FileName ?? "cover") + "." + ext,
-            DefaultExtension = ext,
-            FileTypeChoices = [new FilePickerFileType(Localizer.T("Cover.ImageType")) { Patterns = [$"*.{ext}"] }],
-        });
+            var ext = _mime.Contains("png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
+            var baseName = _row?.FileNameWithoutExtension ?? "cover";
+            var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = Localizer.T("Cover.ExportTitle"),
+                SuggestedFileName = baseName + "." + ext,
+                DefaultExtension = ext,
+                FileTypeChoices = [new FilePickerFileType(Localizer.T("Cover.ImageType")) { Patterns = [$"*.{ext}"] }],
+            });
 
-        if (file is null) return;
+            if (file is null) return;
 
-        await using var stream = await file.OpenWriteAsync();
-        await stream.WriteAsync(_current);
-        Status.Text = Localizer.F("Cover.Exported", file.Name);
+            await using var stream = await file.OpenWriteAsync();
+            await stream.WriteAsync(_current);
+            Status.Text = Localizer.F("Cover.Exported", file.Name);
+        }
+        catch (Exception ex)
+        {
+            Status.Text = Localizer.F("Search.Failed", ex.Message);
+        }
     }
 
     private void OnRemove(object? sender, RoutedEventArgs e)
@@ -373,6 +410,7 @@ public partial class CoverDialog : ModalView
     {
         _searchVersion++;
         _cts?.Cancel();
+        _downloadCts?.Cancel();
         Close(false);
         SchedulePreviewDispose();
     }
@@ -383,7 +421,7 @@ public partial class CoverDialog : ModalView
         _detached = true;
         _previewVersion++;
 
-        // 让关闭流程先完成绑定解绑，再释放位图，避免界面短暂引用已释放图像。
-        Dispatcher.UIThread.Post(DisposePreview, DispatcherPriority.Background);
+        // 等待浮层退场动画结束，再释放位图，避免渲染线程读到已释放图像。
+        DispatcherTimer.RunOnce(DisposePreview, TimeSpan.FromMilliseconds(240));
     }
 }

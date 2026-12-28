@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
-    <value>text/microsoft.resx</value>
+    <value>text/microsoft-resx</value>
   </resheader>
   <resheader name="version">
     <value>2.0</value>
@@ -149,13 +149,13 @@
     <value>Edit cover</value>
   </data>
   <data name="Toolbar.ExtractCovers" xml:space="preserve">
-    <value>Extract All Covers</value>
+    <value>Extract all covers</value>
   </data>
   <data name="Toolbar.History" xml:space="preserve">
     <value>View tag history</value>
   </data>
   <data name="Toolbar.ClearTags" xml:space="preserve">
-    <value>Clear Tags (Without Writing)</value>
+    <value>Clear tags (without writing)</value>
   </data>
   <data name="Toolbar.Settings" xml:space="preserve">
     <value>Open settings</value>
@@ -332,7 +332,7 @@
     <value>Clear all records</value>
   </data>
   <data name="Button.Start" xml:space="preserve">
-    <value>Start Matching</value>
+    <value>Start matching</value>
   </data>
   <data name="Dialog.Settings" xml:space="preserve">
     <value>Settings</value>
@@ -344,7 +344,7 @@
     <value>Match tags</value>
   </data>
   <data name="Dialog.Rename" xml:space="preserve">
-    <value>Rename and File Names</value>
+    <value>Rename and file names</value>
   </data>
   <data name="Dialog.Cover" xml:space="preserve">
     <value>Cover</value>
@@ -410,7 +410,7 @@
     <value>No changed tags to save</value>
   </data>
   <data name="Status.Saving" xml:space="preserve">
-    <value>Saving {0} files…</value>
+    <value>Saving {0}…</value>
   </data>
   <data name="Status.Saved" xml:space="preserve">
     <value>Saved tags for {0} files</value>
@@ -449,7 +449,7 @@
     <value>Matching finished: {0} applied, {1} need review, {2} failed. Save to write tags.</value>
   </data>
   <data name="Status.AutoMatchNoCandidate" xml:space="preserve">
-    <value>No candidates {0}</value>
+    <value>No candidate found ({0} files)</value>
   </data>
   <data name="Status.NoCovers" xml:space="preserve">
     <value>No covers to extract</value>
@@ -458,7 +458,7 @@
     <value>Extracted {0} covers</value>
   </data>
   <data name="Status.ExtractedCoversPartial" xml:space="preserve">
-    <value>Extracted {0} covers; {1} failed. Try again.</value>
+    <value>Extracted {0} covers; {1} failed</value>
   </data>
   <data name="Status.TagsToTraditional" xml:space="preserve">
     <value>Converted tags to Traditional Chinese. Save to write the files.</value>
@@ -581,7 +581,7 @@
     <value>No lyrics found</value>
   </data>
   <data name="Search.LyricsCount" xml:space="preserve">
-    <value>{0} results</value>
+    <value>Lyrics results: {0}</value>
   </data>
   <data name="Search.CoverSearching" xml:space="preserve">
     <value>Searching for covers…</value>
@@ -644,7 +644,7 @@
     <value>Lyrics files</value>
   </data>
   <data name="Lyrics.Imported" xml:space="preserve">
-    <value>Imported lyrics ({0})</value>
+    <value>Imported lyrics (encoding: {0})</value>
   </data>
   <data name="Lyrics.SaveTitle" xml:space="preserve">
     <value>Save LRC lyrics</value>
@@ -767,7 +767,7 @@
     <value>Completed {0}; {1} failed or were skipped</value>
   </data>
   <data name="Rename.TagsUpdated" xml:space="preserve">
-    <value>Updated tags for {0} files</value>
+    <value>Updated tags for {0} files. Save to write them.</value>
   </data>
   <data name="PatternError.Empty" xml:space="preserve">
     <value>The template cannot be empty</value>
@@ -893,7 +893,7 @@
     <value>Leave empty to use the audio file's folder</value>
   </data>
   <data name="Settings.LrcFileNameFormat" xml:space="preserve">
-    <value>File name format</value>
+    <value>Lyrics file name format</value>
   </data>
   <data name="Settings.Covers" xml:space="preserve">
     <value>Covers</value>
@@ -902,10 +902,10 @@
     <value>Maximum size (KB)</value>
   </data>
   <data name="Settings.MaxWidth" xml:space="preserve">
-    <value>Maximum width</value>
+    <value>Maximum width (px)</value>
   </data>
   <data name="Settings.MaxHeight" xml:space="preserve">
-    <value>Maximum height</value>
+    <value>Maximum height (px)</value>
   </data>
   <data name="Settings.CoverFormats" xml:space="preserve">
     <value>Use JPG or PNG. Other formats are converted automatically.</value>
@@ -1124,7 +1124,7 @@
     <value>Updates</value>
   </data>
   <data name="About.Features" xml:space="preserve">
-    <value>Read and write title, artist, album, album artist, year, track, disc, genre, composer, comment, lyrics and cover tags.</value>
+    <value>Read and write title, artist, album, album artist, year, track, disc, genre, composer, lyricist, comment, lyrics and cover tags.</value>
   </data>
   <data name="About.Formats" xml:space="preserve">
     <value>Supports MP3, FLAC, M4A, OGG/Opus, WAV, APE, WMA and DSF.</value>
@@ -1304,10 +1304,10 @@
     <value>Batch edited {0} files (written when saved)</value>
   </data>
   <data name="Status.Renumbered" xml:space="preserve">
-    <value>Renumbered tracks in {0} files</value>
+    <value>Renumbered tracks in {0} files. Save to write them.</value>
   </data>
   <data name="Status.FieldsUpdated" xml:space="preserve">
-    <value>Updated {0} fields</value>
+    <value>Updated {0} fields. Save to write the files.</value>
   </data>
   <data name="Status.FetchingCovers" xml:space="preserve">
     <value>Searching covers {0}/{1}: {2}</value>
@@ -1469,7 +1469,7 @@
     <value>Skip all remaining</value>
   </data>
   <data name="Dialog.AlbumMatch" xml:space="preserve">
-    <value>Album Matching</value>
+    <value>Album matching</value>
   </data>
   <data name="Menu.Tools.AlbumMatch" xml:space="preserve">
     <value>Match albums</value>
@@ -1566,5 +1566,26 @@
   </data>
   <data name="Lyrics.Options" xml:space="preserve">
     <value>Cleanup options</value>
+  </data>
+  <data name="Button.Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Dialog.ReloadConfirm" xml:space="preserve">
+    <value>Confirm reload</value>
+  </data>
+  <data name="Reload.ConfirmMessage" xml:space="preserve">
+    <value>Reloading will discard unsaved changes. Continue?</value>
+  </data>
+  <data name="Dialog.ClearTagsConfirm" xml:space="preserve">
+    <value>Confirm clear tags</value>
+  </data>
+  <data name="ClearTags.ConfirmMessage" xml:space="preserve">
+    <value>Clear tags and covers for {0} files? Nothing is written until you save.</value>
+  </data>
+  <data name="Status.MojibakeScanning" xml:space="preserve">
+    <value>Scanning for mojibake…</value>
+  </data>
+  <data name="History.RestoreFailed" xml:space="preserve">
+    <value>Restore failed</value>
   </data>
 </root>

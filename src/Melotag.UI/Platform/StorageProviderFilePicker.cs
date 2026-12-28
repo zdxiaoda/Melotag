@@ -23,49 +23,76 @@ public sealed class StorageProviderFilePicker : IFilePickerPlatform
 
     public async Task<IReadOnlyList<IFileHandle>> PickFilesAsync(TopLevel top)
     {
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        try
         {
-            Title = Localizer.T("FileType.PickAudio"),
-            AllowMultiple = true,
-            FileTypeFilter = [CreateAudioFileType(), FilePickerFileTypes.All],
-        });
+            var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Localizer.T("FileType.PickAudio"),
+                AllowMultiple = true,
+                FileTypeFilter = [CreateAudioFileType(), FilePickerFileTypes.All],
+            });
 
-        return files
-            .Select(f => f.TryGetLocalPath())
-            .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(p => (IFileHandle)new PhysicalFileHandle(p!))
-            .ToList();
+            return files
+                .Select(f => f.TryGetLocalPath())
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => (IFileHandle)new PhysicalFileHandle(p!))
+                .ToList();
+        }
+        catch (Exception)
+        {
+            return [];
+        }
     }
 
     public async Task<IReadOnlyList<IFileHandle>> PickFolderAsync(TopLevel top, Func<string, bool>? filter = null)
     {
-        var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        try
         {
-            Title = Localizer.T("FileType.PickFolder"),
-            AllowMultiple = false,
-        });
-
-        var paths = folders
-            .Select(f => f.TryGetLocalPath())
-            .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Select(p => p!)
-            .ToList();
-
-        // 大目录的递归枚举会卡住 UI 线程，放到后台执行。
-        return await Task.Run(() =>
-        {
-            var result = new List<IFileHandle>();
-            var options = new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true };
-            foreach (var path in paths)
+            var folders = await top.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
             {
-                foreach (var file in Directory.EnumerateFiles(path, "*", options))
-                {
-                    if (filter is not null && !filter(Path.GetExtension(file).ToLowerInvariant())) continue;
-                    result.Add(new PhysicalFileHandle(file));
-                }
-            }
+                Title = Localizer.T("FileType.PickFolder"),
+                AllowMultiple = false,
+            });
 
-            return (IReadOnlyList<IFileHandle>)result;
-        });
+            var paths = folders
+                .Select(f => f.TryGetLocalPath())
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Select(p => p!)
+                .ToList();
+
+            // 大目录的递归枚举会卡住 UI 线程，放到后台执行；与拖放/命令行统一不额外跳过隐藏/系统文件。
+            return await Task.Run(() =>
+            {
+                var result = new List<IFileHandle>();
+                var options = new EnumerationOptions
+                {
+                    RecurseSubdirectories = true,
+                    IgnoreInaccessible = true,
+                    AttributesToSkip = 0,
+                };
+                foreach (var path in paths)
+                {
+                    try
+                    {
+                        foreach (var file in Directory.EnumerateFiles(path, "*", options))
+                        {
+                            if (filter is not null && !filter(Path.GetExtension(file))) continue;
+                            try { result.Add(new PhysicalFileHandle(file)); }
+                            catch { /* 单个文件元数据读取失败不阻断整批 */ }
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // 目录在枚举前被删除/无权限等：跳过该目录。
+                    }
+                }
+
+                return (IReadOnlyList<IFileHandle>)result;
+            });
+        }
+        catch (Exception)
+        {
+            return [];
+        }
     }
 }
