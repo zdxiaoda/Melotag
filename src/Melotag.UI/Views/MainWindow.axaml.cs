@@ -195,9 +195,9 @@ public partial class MainWindow : Window
     {
         if (Vm is null) return;
 
-        var saved = Vm.Settings.Ui.VisibleColumns;
-        var visible = saved.Count > 0
-            ? saved.Where(TrackColumns.IsKnown).Distinct(StringComparer.Ordinal).ToList()
+        var visibleSetting = Vm.Settings.Ui.VisibleColumns;
+        var visible = visibleSetting.Count > 0
+            ? visibleSetting.Where(TrackColumns.IsKnown).Distinct(StringComparer.Ordinal).ToList()
             : TrackColumns.DefaultVisible.ToList();
 
         if (!visible.Contains(TrackColumns.FileName))
@@ -209,10 +209,23 @@ public partial class MainWindow : Window
             .ToDictionary(entry => entry.Id!, entry => entry.Column);
 
         var visibleSet = visible.ToHashSet(StringComparer.Ordinal);
-        var ordered = visible
+
+        // 列顺序与可见性分离维护：列顺序始终包含隐藏列，右键显隐不会把列挪到末尾；
+        // 旧配置没有 ColumnOrder 时用已保存的可见列顺序 + 其余列目录顺序迁移。
+        var orderSource = Vm.Settings.Ui.ColumnOrder.Count > 0
+            ? Vm.Settings.Ui.ColumnOrder
+            : visible.Concat(TrackColumns.All.Where(id => !visibleSet.Contains(id)));
+        var orderedIds = orderSource
+            .Where(TrackColumns.IsKnown)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        foreach (var id in TrackColumns.All)
+            if (!orderedIds.Contains(id, StringComparer.Ordinal))
+                orderedIds.Add(id);
+
+        var ordered = orderedIds
             .Where(byId.ContainsKey)
             .Select(id => byId[id])
-            .Concat(TrackColumns.All.Where(id => !visibleSet.Contains(id) && byId.ContainsKey(id)).Select(id => byId[id]))
             .ToList();
 
         foreach (var (id, column) in byId)
@@ -239,6 +252,7 @@ public partial class MainWindow : Window
         if (Vm is null) return;
 
         Vm.Settings.Ui.VisibleColumns = [];
+        Vm.Settings.Ui.ColumnOrder = [];
         ApplyColumnLayout();
         UpdateColumnHeaders();
         Vm.SaveSettings();
@@ -247,6 +261,14 @@ public partial class MainWindow : Window
     private void SaveColumnLayout()
     {
         if (Vm is null || TracksGrid.Columns.Count == 0) return;
+
+        var order = TracksGrid.Columns
+            .Select(TableViewColumnTag.GetId)
+            .Where(id => id is not null)
+            .Select(id => id!)
+            .ToList();
+        if (order.Count > 0)
+            Vm.Settings.Ui.ColumnOrder = order;
 
         var visible = TracksGrid.Columns
             .Where(c => c.IsVisible)
