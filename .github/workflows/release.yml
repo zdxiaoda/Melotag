@@ -686,9 +686,13 @@ jobs:
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG 已存在，覆盖上传附件"
             gh release upload "$RELEASE_TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+            notes_args=()
             if [ -n "${RELEASE_NOTES_FILE:-}" ]; then
-              gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RELEASE_NOTES_FILE"
+              notes_args=(--notes-file "$RELEASE_NOTES_FILE")
             fi
+            # 重新推送同名标签时旧 Release 可能变成草稿，这里确保发布并设为最新。
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --draft=false --latest "${notes_args[@]}"
           elif [ -n "${RELEASE_NOTES_FILE:-}" ]; then
             gh release create "$RELEASE_TAG" out/* \
               --repo "$GITHUB_REPOSITORY" \
