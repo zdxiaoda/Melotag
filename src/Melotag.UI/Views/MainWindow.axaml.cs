@@ -32,6 +32,7 @@ public partial class MainWindow : Window
     private TrayIcon? _trayIcon;
     private NativeMenuItem? _trayShowItem;
     private NativeMenuItem? _trayExitItem;
+    private MenuFlyout? _openMenu;
 
     public MainWindow()
     {
@@ -156,11 +157,17 @@ public partial class MainWindow : Window
         reset.Click += (_, _) => ResetColumnLayout();
         items.Add(reset);
 
-        var flyout = new MenuFlyout
+        ShowMenu(new MenuFlyout
         {
             ItemsSource = items,
             Placement = PlacementMode.Pointer,
-        };
+        });
+    }
+
+    private void ShowMenu(MenuFlyout flyout)
+    {
+        _openMenu?.Hide();
+        _openMenu = flyout;
         flyout.ShowAt(TracksGrid);
     }
 
@@ -344,7 +351,9 @@ public partial class MainWindow : Window
         if (selectedItems is null) return;
 
         var row = (e.Source as Visual)?.FindAncestorOfType<TableViewRow>(includeSelf: true);
-        if (row?.DataContext is TrackRowViewModel track && !selectedItems.Contains(track))
+        if (row?.DataContext is not TrackRowViewModel track) return;
+
+        if (!selectedItems.Contains(track))
         {
             selectedItems.Clear();
             selectedItems.Add(track);
@@ -356,12 +365,11 @@ public partial class MainWindow : Window
         if (selected.Count == 0) return;
 
         var items = selected.Count > 1 ? BuildMultiTrackMenu(selected) : BuildSingleTrackMenu(selected[0]);
-        var flyout = new MenuFlyout
+        ShowMenu(new MenuFlyout
         {
             ItemsSource = items,
             Placement = PlacementMode.Pointer,
-        };
-        flyout.ShowAt(TracksGrid);
+        });
         e.Handled = true;
     }
 
