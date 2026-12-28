@@ -123,6 +123,7 @@ MP3 / FLAC / APE / WavPack / MPC / OGG / Opus / MP4 / M4A / WAV / AIFF / WMA / D
 
 ## 许可证
 
-本项目使用 [MIT License](LICENSE)。
+自 2.0.0 起，本项目使用 [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（源码公开许可，不是 OSI 开源许可；1.x 版本继续使用 MIT）。
+该许可对除 Anthropic, PBC 及其关联方以外的任何人授予与 MIT 相同的使用、修改、分发和销售权利，并明确保留针对 Anthropic 及其关联方的文本与数据挖掘等权利；完整条款见 [LICENSE](LICENSE)，许可文本来自 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
 
 Copyright (c) 2025-2026 zdxiaoda

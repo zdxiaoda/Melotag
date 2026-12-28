@@ -425,7 +425,7 @@ jobs:
           跨平台音乐标签编辑器。
 
           上游项目：https://github.com/${GITHUB_REPOSITORY}
-          许可证：MIT；本包同时包含下列第三方组件：
+          许可证：MIT + NO CLAUDE License (MITNC-1.0)；本包同时包含下列第三方组件：
            Avalonia (MIT)、FluentAvalonia (MIT)、TagLib# (LGPL-2.1)、
            SkiaSharp (MIT)、OpenCC (Apache-2.0)、Microsoft.Data.Sqlite (MIT)、AcoustID.NET (LGPL-2.1)。
           EOF
@@ -535,7 +535,7 @@ jobs:
           跨平台音乐标签编辑器。
 
           上游项目：https://github.com/${GITHUB_REPOSITORY}
-          许可证：MIT；本包同时包含下列第三方组件：
+          许可证：MIT + NO CLAUDE License (MITNC-1.0)；本包同时包含下列第三方组件：
            Avalonia (MIT)、FluentAvalonia (MIT)、TagLib# (LGPL-2.1)、
            SkiaSharp (MIT)、OpenCC (Apache-2.0)、Microsoft.Data.Sqlite (MIT)、AcoustID.NET (LGPL-2.1)。
           本包自带 .NET 运行时。
