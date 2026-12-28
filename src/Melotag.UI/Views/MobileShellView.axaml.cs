@@ -2,9 +2,10 @@ namespace Melotag.UI.Views;
 
 using System.Collections.Specialized;
 using Avalonia;
+using Avalonia.Animation;
+using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Media;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
@@ -23,14 +24,10 @@ public partial class MobileShellView : UserControl
         AvaloniaProperty.Register<MobileShellView, bool>(nameof(IsMultiSelectMode));
 
     private readonly UpdateUi _updates = new();
-    private readonly TranslateTransform _listTranslate = new();
-    private readonly TranslateTransform _detailTranslate = new();
 
     public MobileShellView()
     {
         InitializeComponent();
-        ListPage.RenderTransform = _listTranslate;
-        DetailPage.RenderTransform = _detailTranslate;
 
         Loaded += HookBackRequested;
         Loaded += (_, _) =>
@@ -344,68 +341,50 @@ public partial class MobileShellView : UserControl
     }
 
     /// <summary>
-    /// 列表 ↔ 详情切换：采用 Android 共享轴 X 转场（轻微横移 + 淡入淡出），
-    /// 比直接切换可见性更连贯；系统关闭动画时直接落到终态。
+    /// 列表 ↔ 详情切换：使用 Avalonia 内置 CrossFade 页面过渡，并跟随系统动画时长缩放；
+    /// 系统关闭动画时直接切换可见性。
     /// </summary>
     private async Task AnimateDetailAsync(bool detail, CancellationToken token)
     {
-        if (!AppMotion.Enabled)
+        if (token.IsCancellationRequested) return;
+
+        var from = detail ? ListPage : DetailPage;
+        var to = detail ? DetailPage : ListPage;
+
+        var scale = PlatformServices.AnimationScale;
+        if (!double.IsFinite(scale) || scale <= 0.01)
         {
             DetailPage.IsVisible = detail;
             ListPage.IsVisible = !detail;
             DetailPage.Opacity = 1;
             ListPage.Opacity = 1;
-            _detailTranslate.X = 0;
-            _listTranslate.X = 0;
             return;
         }
 
+        from.IsVisible = true;
+        to.IsVisible = true;
+        from.Opacity = 1;
+        to.Opacity = 0;
+
+        var fade = new CrossFade(TimeSpan.FromMilliseconds(180 * Math.Clamp(scale, 0, 3)))
+        {
+            FadeInEasing = new CubicEaseOut(),
+            FadeOutEasing = new CubicEaseIn(),
+            FillMode = FillMode.Forward,
+        };
+
         try
         {
-            if (detail)
-            {
-                DetailPage.IsVisible = true;
-                DetailPage.Opacity = 0;
-                _detailTranslate.X = 24;
-                ListPage.Opacity = 1;
-                _listTranslate.X = 0;
+            await fade.Start(from, to, token);
+            if (token.IsCancellationRequested) return;
 
-                await Task.WhenAll(
-                    AppMotion.FadeAsync(DetailPage, 0, 1, 250, AppMotion.Decelerate, token),
-                    AppMotion.TranslateXAsync(_detailTranslate, 24, 0, 280, AppMotion.Decelerate, token),
-                    AppMotion.FadeAsync(ListPage, 1, 0, 160, AppMotion.Accelerate, token));
-                token.ThrowIfCancellationRequested();
-
-                ListPage.IsVisible = false;
-                ListPage.Opacity = 1;
-                _listTranslate.X = 0;
-                DetailPage.Opacity = 1;
-                _detailTranslate.X = 0;
-            }
-            else
-            {
-                ListPage.IsVisible = true;
-                ListPage.Opacity = 0;
-                _listTranslate.X = -18;
-                DetailPage.Opacity = 1;
-                _detailTranslate.X = 0;
-
-                await Task.WhenAll(
-                    AppMotion.FadeAsync(ListPage, 0, 1, 250, AppMotion.Decelerate, token),
-                    AppMotion.TranslateXAsync(_listTranslate, -18, 0, 260, AppMotion.Decelerate, token),
-                    AppMotion.FadeAsync(DetailPage, 1, 0, 160, AppMotion.Accelerate, token));
-                token.ThrowIfCancellationRequested();
-
-                DetailPage.IsVisible = false;
-                DetailPage.Opacity = 1;
-                _detailTranslate.X = 0;
-                ListPage.Opacity = 1;
-                _listTranslate.X = 0;
-            }
+            from.IsVisible = false;
+            from.Opacity = 1;
+            to.Opacity = 1;
         }
         catch (OperationCanceledException)
         {
-            // 快速连续切换：由后一次切换重新设置起始状态。
+            // 快速连续切换：由后一次切换重新接管两页。
         }
     }
 
