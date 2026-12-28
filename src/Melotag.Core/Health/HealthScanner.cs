@@ -139,15 +139,15 @@ public static class HealthScanner
             {
                 var previous = tracks[ordered[k - 1]].Tags.Track!.Value;
                 var current = tracks[ordered[k]].Tags.Track!.Value;
-                if (current <= previous + 1) continue;
+                if (current <= (long)previous + 1) continue;
 
-                // 只生成有限个示例，绝不按 uint 差值逐个数枚举：恶意标签 1 与 uint.MaxValue
-                // 会让原来的循环跑数十亿次并耗尽内存。
-                const uint maxListed = 50;
-                var detail = current - previous - 1 > maxListed
-                    ? string.Create(CultureInfo.InvariantCulture, $"{previous + 1}–{current - 1}")
-                    : string.Join(", ", Enumerable.Range(0, (int)(current - previous - 1))
-                        .Select(offset => (previous + 1 + (uint)offset).ToString(CultureInfo.InvariantCulture)));
+                // 只生成有限个示例，绝不按 uint 差值逐个数枚举；用 long 避免 uint.MaxValue 回绕。
+                const long maxListed = 50;
+                var missingCount = (long)current - previous - 1;
+                var detail = missingCount > maxListed
+                    ? string.Create(CultureInfo.InvariantCulture, $"{(long)previous + 1}–{(long)current - 1}")
+                    : string.Join(", ", Enumerable.Range(0, (int)missingCount)
+                        .Select(offset => ((long)previous + 1 + offset).ToString(CultureInfo.InvariantCulture)));
                 issues[ordered[k]].Add(new HealthIssue(
                     HealthIssueKind.TrackNumberGap, FieldKey.Track, detail));
             }

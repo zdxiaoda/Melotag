@@ -11,6 +11,7 @@ using Melotag.Core.Services;
 using Melotag.Core.Sources;
 using Melotag.Storage;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.Views;
 using Melotag.UI.Media;
 using Melotag.UI.ViewModels;
@@ -105,12 +106,12 @@ public partial class CoverDialog : ModalView
         await ApplyPreviewAsync(pictures[0].Data, pictures[0].MimeType, userChange: false, version);
     }
 
-    private Task ApplyWithLimitsAsync(byte[] bytes) => ApplyWithLimitsAsync(bytes, ++_previewVersion);
+    private Task<int> ApplyWithLimitsAsync(byte[] bytes) => ApplyWithLimitsAsync(bytes, ++_previewVersion);
 
-    private async Task ApplyWithLimitsAsync(byte[] bytes, int version)
+    private async Task<int> ApplyWithLimitsAsync(byte[] bytes, int version)
     {
         var settings = _settings;
-        if (settings is null || _detached) return;
+        if (settings is null || _detached) return version;
 
         var keepOriginal = settings.Pictures.KeepOriginal;
         var maxSizeKb = (int)(MaxSizeBox.Value ?? settings.Pictures.MaxSizeKb);
@@ -123,16 +124,16 @@ public partial class CoverDialog : ModalView
             maxSizeKb,
             settings.Pictures.AllowedFormats));
 
-        if (version != _previewVersion || _detached) return;
+        if (version != _previewVersion || _detached) return version;
 
         if (normalized is null)
         {
             Status.Text = Localizer.T("Cover.Invalid");
-            return;
+            return version;
         }
 
-        if (!await ApplyPreviewAsync(normalized.Data, normalized.MimeType, userChange: true, version))
-            return;
+        await ApplyPreviewAsync(normalized.Data, normalized.MimeType, userChange: true, version);
+        return version;
     }
 
     private async Task<bool> ApplyPreviewAsync(byte[] data, string mime, bool userChange, int version)
@@ -280,21 +281,22 @@ public partial class CoverDialog : ModalView
                 return;
             }
 
-            await ApplyWithLimitsAsync(bytes);
+            var appliedVersion = await ApplyWithLimitsAsync(bytes);
+            if (appliedVersion == _previewVersion)
+                Progress.IsVisible = false;
         }
         catch (OperationCanceledException)
         {
             // 切换结果或关闭对话框，忽略旧下载。
+            if (version == _previewVersion) Progress.IsVisible = false;
         }
         catch (Exception ex)
         {
             if (version == _previewVersion && !_detached)
+            {
                 Status.Text = Localizer.F("Search.Failed", ex.Message);
-        }
-        finally
-        {
-            if (version == _previewVersion)
                 Progress.IsVisible = false;
+            }
         }
     }
 
@@ -382,7 +384,7 @@ public partial class CoverDialog : ModalView
         }
         catch (Exception ex)
         {
-            Status.Text = Localizer.F("Search.Failed", ex.Message);
+            Status.Text = Localizer.F("Cover.ExportFailed", ex.Message);
         }
     }
 
@@ -421,7 +423,9 @@ public partial class CoverDialog : ModalView
         _detached = true;
         _previewVersion++;
 
-        // 等待浮层退场动画结束，再释放位图，避免渲染线程读到已释放图像。
-        DispatcherTimer.RunOnce(DisposePreview, TimeSpan.FromMilliseconds(240));
+        // 等待浮层退场动画结束（跟随系统动画缩放，最长 3x），再释放位图，避免渲染线程读到已释放图像。
+        var scale = PlatformServices.AnimationScale;
+        var closeMs = double.IsFinite(scale) && scale > 0 ? 180 * Math.Clamp(scale, 0, 3) : 180;
+        DispatcherTimer.RunOnce(DisposePreview, TimeSpan.FromMilliseconds(Math.Max(240, closeMs + 60)));
     }
 }

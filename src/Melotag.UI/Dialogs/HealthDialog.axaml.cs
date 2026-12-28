@@ -61,6 +61,8 @@ public partial class HealthDialog : ModalView
             _results = results;
             Rebuild();
             Message.Text = "";
+            _scanCts = null;
+            cts.Dispose();
         }
         catch (OperationCanceledException)
         {
@@ -88,12 +90,16 @@ public partial class HealthDialog : ModalView
             ? Localizer.T("Health.NoIssues")
             : Localizer.F("Health.Summary", withIssues.Count, _results.Count);
 
+        var counts = new Dictionary<HealthIssueKind, int>();
+        foreach (var result in withIssues)
+        {
+            foreach (var issue in result.Issues)
+                counts[issue.Kind] = counts.GetValueOrDefault(issue.Kind) + 1;
+        }
         var kinds = new List<KindItem> { new(null, Localizer.T("Health.All")) };
         foreach (var kind in Enum.GetValues<HealthIssueKind>())
         {
-            var count = withIssues.Count(result => result.Issues.Any(issue => issue.Kind == kind));
-            if (count == 0) continue;
-
+            if (!counts.TryGetValue(kind, out var count) || count == 0) continue;
             kinds.Add(new KindItem(kind, $"{Localizer.T($"Health.Kind.{kind}")} ({count})"));
         }
 

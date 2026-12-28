@@ -366,7 +366,12 @@ public sealed class KuwoSource : TagSourceBase
         foreach (var item in listElement.EnumerateArray())
         {
             var pic = JsonRead.String(item, "web_albumpic_short");
-            var cover = string.IsNullOrWhiteSpace(pic) ? null : $"https://img1.kuwo.cn/star/albumcover/{Uri.EscapeDataString(pic.Trim().TrimStart('/'))}";
+            var cover = string.IsNullOrWhiteSpace(pic)
+                ? null
+                : "https://img1.kuwo.cn/star/albumcover/" + string.Join('/',
+                    pic.Trim().TrimStart('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                        .Where(segment => segment is not "." and not "..")
+                        .Select(Uri.EscapeDataString));
             var duration = JsonRead.String(item, "DURATION") is { } durationText
                 && int.TryParse(durationText, out var seconds) && seconds >= 0
                 ? TimeSpan.FromSeconds(seconds)

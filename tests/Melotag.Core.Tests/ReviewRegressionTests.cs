@@ -105,6 +105,17 @@ public class ReviewRegressionTests
     }
 
     [Fact]
+    public void CoverService_Normalize_RejectsWhenNoJpgOrPngOutputAllowed()
+    {
+        using var bitmap = new SKBitmap(100, 100);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var data = image.Encode(SKEncodedImageFormat.Png, 90);
+        var service = new CoverService();
+
+        Assert.Null(service.Normalize(data.ToArray(), 800, 800, 1024, ["webp"]));
+    }
+
+    [Fact]
     public void CoverService_ValidateOriginal_RejectsOverPixelBudgetPng()
     {
         using var bitmap = new SKBitmap(4100, 4000); // 16.4M pixels
@@ -141,10 +152,19 @@ public class ReviewRegressionTests
         var dir = Directory.CreateTempSubdirectory("melotag-history-seed-").FullName;
         try
         {
-            var store = new SqliteHistoryStore(Path.Combine(dir, "history.db"));
+            var dbPath = Path.Combine(dir, "history.db");
+            var store = new SqliteHistoryStore(dbPath);
             store.Initialize();
             store.AddSnapshot("C:\\music\\a.mp3", new TrackTags { Title = "one" });
-            store.ClearAll();
+
+            // 模拟缺少 app_config 行的旧库/外部清空，真正进入 SeedCounter 路径。
+            using (var conn = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={dbPath}"))
+            {
+                conn.Open();
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = "DELETE FROM tag_history; DELETE FROM app_config;";
+                cmd.ExecuteNonQuery();
+            }
 
             for (var i = 0; i < 20; i++)
                 store.AddSnapshot("C:\\music\\a.mp3", new TrackTags { Title = "t" + i });

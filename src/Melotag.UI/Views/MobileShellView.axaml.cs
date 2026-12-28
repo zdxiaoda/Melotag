@@ -453,7 +453,7 @@ public partial class MobileShellView : UserControl
         }
         catch (Exception ex)
         {
-            Vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+            Vm.StatusText = Localizer.F("Status.ImportFailed", ex.Message);
         }
         UpdateEmptyHint();
     }

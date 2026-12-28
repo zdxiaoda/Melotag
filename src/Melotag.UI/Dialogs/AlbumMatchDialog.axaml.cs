@@ -128,11 +128,11 @@ public partial class AlbumMatchDialog : ModalView
     /// </summary>
     private static string GroupKeyOf(TrackRowViewModel row)
     {
+        // 多碟专辑按目录+专辑+专辑艺术家分组，不因碟号不同拆成多个工作流。
         var tags = new TrackTags
         {
             Album = row.Album,
             AlbumArtist = row.AlbumArtist,
-            Disc = row.DiscNumber,
         };
         var directory = row.Source?.DirectoryKey;
         if (!string.IsNullOrWhiteSpace(directory))
@@ -401,7 +401,7 @@ public partial class AlbumMatchDialog : ModalView
         UpdateBusy();
 
         var token = RenewToken();
-        var overwrite = new OverwriteOptions { Default = Rule };
+        var overwrite = new OverwriteOptions { Default = Rule, PicturesRule = Rule };
         var includeCover = CoverCheck.IsChecked == true;
         var applied = 0;
         var failed = 0;

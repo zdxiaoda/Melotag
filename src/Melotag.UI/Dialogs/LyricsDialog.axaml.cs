@@ -47,6 +47,7 @@ public partial class LyricsDialog : ModalView
             if (!_settingEditor) _editorTouched = true;
         };
         SetEditorText(row.Lyrics ?? "");
+        _editorTouched = !string.IsNullOrWhiteSpace(row.Lyrics);
         if (settings.Lyrics.NormalizeTimeTagsOnOpen) NormalizeTimeTags();
 
         EncodingCombo.ItemsSource = TextFile.EncodingChoices;
@@ -176,7 +177,7 @@ public partial class LyricsDialog : ModalView
             : $"{sourceName} · {text}";
     }
 
-    private static bool IsInstrumentalCandidate(TagCandidate candidate)
+    internal static bool IsInstrumentalCandidate(TagCandidate candidate)
     {
         var title = $"{candidate.Title} {candidate.Detail}";
         return title.Contains("伴奏", StringComparison.OrdinalIgnoreCase) ||
@@ -252,6 +253,7 @@ public partial class LyricsDialog : ModalView
         if (Math.Abs(shift) > 0.001) doc.Shift(TimeSpan.FromSeconds(shift));
 
         SetEditorText(doc.ToLrcText());
+        _editorTouched = true;
         Message.Text = Localizer.T("Lyrics.Applied");
     }
 
@@ -289,12 +291,13 @@ public partial class LyricsDialog : ModalView
             await using var stream = await files[0].OpenReadAsync();
             var text = TextFile.ReadAllText(stream, out var encoding);
             SetEditorText(text);
+            _editorTouched = true;
             if (_settings?.Lyrics.NormalizeTimeTagsOnOpen == true) NormalizeTimeTags();
             Message.Text = Localizer.F("Lyrics.Imported", encoding);
         }
         catch (Exception ex)
         {
-            Message.Text = Localizer.F("Search.Failed", ex.Message);
+            Message.Text = Localizer.F("Lyrics.ImportFailed", ex.Message);
         }
     }
 
@@ -331,7 +334,7 @@ public partial class LyricsDialog : ModalView
         }
         catch (Exception ex)
         {
-            Message.Text = Localizer.F("Search.Failed", ex.Message);
+            Message.Text = Localizer.F("Lyrics.SaveFailed", ex.Message);
         }
     }
 

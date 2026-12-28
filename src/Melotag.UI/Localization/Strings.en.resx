@@ -1586,6 +1586,24 @@
     <value>Scanning for mojibake…</value>
   </data>
   <data name="History.RestoreFailed" xml:space="preserve">
-    <value>Restore failed</value>
+    <value>Restore failed: {0}</value>
+  </data>
+  <data name="Cover.ImportFailed" xml:space="preserve">
+    <value>Could not read the selected image: {0}</value>
+  </data>
+  <data name="Cover.ExportFailed" xml:space="preserve">
+    <value>Could not export cover: {0}</value>
+  </data>
+  <data name="Lyrics.ImportFailed" xml:space="preserve">
+    <value>Could not import lyrics: {0}</value>
+  </data>
+  <data name="Lyrics.SaveFailed" xml:space="preserve">
+    <value>Could not save lyrics: {0}</value>
+  </data>
+  <data name="Status.MojibakeScanFailed" xml:space="preserve">
+    <value>Could not scan for mojibake: {0}</value>
+  </data>
+  <data name="MatchReview.ApplyFailed" xml:space="preserve">
+    <value>Could not apply candidate: {0}</value>
   </data>
 </root>

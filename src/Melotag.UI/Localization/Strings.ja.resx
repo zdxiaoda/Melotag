@@ -86,16 +86,16 @@
     <value>簡繁変換</value>
   </data>
   <data name="Menu.Tools.TagsToTraditional" xml:space="preserve">
-    <value>簡体字 → 繁体字</value>
+    <value>タグ：簡体字 → 繁体字</value>
   </data>
   <data name="Menu.Tools.TagsToSimplified" xml:space="preserve">
-    <value>繁体字 → 簡体字</value>
+    <value>タグ：繁体字 → 簡体字</value>
   </data>
   <data name="Menu.Tools.NamesToTraditional" xml:space="preserve">
-    <value>簡体字 → 繁体字</value>
+    <value>ファイル名：簡体字 → 繁体字</value>
   </data>
   <data name="Menu.Tools.NamesToSimplified" xml:space="preserve">
-    <value>繁体字 → 簡体字</value>
+    <value>ファイル名：繁体字 → 簡体字</value>
   </data>
   <data name="Menu.Tools.Settings" xml:space="preserve">
     <value>設定…</value>
@@ -509,7 +509,7 @@
     <value>ファイルに書き込み権限が必要です。「フォルダーを追加」で再読み込みしてください。</value>
   </data>
   <data name="Status.UnsupportedFormat" xml:space="preserve">
-    <value>未対応の形式です。対応している音声ファイルを選択してください</value>
+    <value>未対応の形式です。対応している音声ファイルを選択してください。</value>
   </data>
   <data name="Count.Files" xml:space="preserve">
     <value>{0} 件のファイル</value>
@@ -743,7 +743,7 @@
     <value>変更なし</value>
   </data>
   <data name="Rename.NoMatch" xml:space="preserve">
-    <value>ファイル名が一致しません。正規表現を確認してください</value>
+    <value>ファイル名が一致しません。正規表現を確認してください。</value>
   </data>
   <data name="Rename.Parsed" xml:space="preserve">
     <value>解析成功</value>
@@ -1085,7 +1085,7 @@
     <value>オンラインソースを1つ以上有効にしてください</value>
   </data>
   <data name="Error.UnsupportedFormat" xml:space="preserve">
-    <value>未対応の形式</value>
+    <value>未対応の形式です。対応している音声ファイルを選択してください。</value>
   </data>
   <data name="Rename.EmptyName" xml:space="preserve">
     <value>生成されたファイル名が空です。テンプレートとフィールドを確認してください。</value>
@@ -1547,7 +1547,7 @@
     <value>リリースを選択すると曲目マッピングをプレビューします</value>
   </data>
   <data name="WhatsNew.Tagline" xml:space="preserve">
-    <value>タグエディター</value>
+    <value>タグエディターから音楽ライブラリ管理へ</value>
   </data>
   <data name="Status.Busy" xml:space="preserve">
     <value>別の処理が進行中です。完了してからお試しください。</value>
@@ -1586,6 +1586,24 @@
     <value>文字化けをスキャン中…</value>
   </data>
   <data name="History.RestoreFailed" xml:space="preserve">
-    <value>復元に失敗しました</value>
+    <value>復元に失敗しました：{0}</value>
+  </data>
+  <data name="Cover.ImportFailed" xml:space="preserve">
+    <value>選択した画像を読み込めません：{0}</value>
+  </data>
+  <data name="Cover.ExportFailed" xml:space="preserve">
+    <value>カバーの書き出しに失敗しました：{0}</value>
+  </data>
+  <data name="Lyrics.ImportFailed" xml:space="preserve">
+    <value>歌詞のインポートに失敗しました：{0}</value>
+  </data>
+  <data name="Lyrics.SaveFailed" xml:space="preserve">
+    <value>歌詞の保存に失敗しました：{0}</value>
+  </data>
+  <data name="Status.MojibakeScanFailed" xml:space="preserve">
+    <value>文字化けのスキャンに失敗しました：{0}</value>
+  </data>
+  <data name="MatchReview.ApplyFailed" xml:space="preserve">
+    <value>候補の適用に失敗しました：{0}</value>
   </data>
 </root>

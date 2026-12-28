@@ -14,6 +14,7 @@ internal static class CoverSpool
 
     private static readonly object Sync = new();
     private static readonly HashSet<string> Active = new(StringComparer.Ordinal);
+    private static bool _directorySecured;
 
     static CoverSpool()
     {
@@ -65,11 +66,14 @@ internal static class CoverSpool
         try
         {
             Directory.CreateDirectory(DirectoryPath);
-            TryRestrictDirectory();
+            if (!_directorySecured)
+            {
+                TryRestrictDirectory();
+                _directorySecured = true;
+            }
             path = Path.Combine(DirectoryPath, $"{Guid.NewGuid():N}.cover");
             using (var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None))
                 stream.Write(data);
-            TryRestrictFile(path);
 
             lock (Sync)
                 Active.Add(path);

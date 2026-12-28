@@ -18,6 +18,19 @@ public partial class ConfirmDialog : ModalView
         ConfirmButton.Content = confirmLabel;
     }
 
+    protected override void OnNarrowChanged(bool narrow)
+    {
+        ButtonPanel.Orientation = narrow ? Avalonia.Layout.Orientation.Vertical : Avalonia.Layout.Orientation.Horizontal;
+        ButtonPanel.HorizontalAlignment = narrow
+            ? Avalonia.Layout.HorizontalAlignment.Stretch
+            : Avalonia.Layout.HorizontalAlignment.Right;
+        if (narrow)
+        {
+            CancelButton.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+            ConfirmButton.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        }
+    }
+
     private void OnConfirm(object? sender, RoutedEventArgs e) => Close(true);
 
     private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);

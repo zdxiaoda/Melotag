@@ -1,6 +1,9 @@
 namespace Melotag.UI.ViewModels;
 
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
+using System.Runtime.CompilerServices;
+using System.Threading.Channels;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -15,6 +18,7 @@ using Melotag.Core.Services;
 using Melotag.Core.Sources;
 using Melotag.Core.Text;
 using Melotag.Storage;
+using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
 using Melotag.UI.Views;
 
@@ -45,7 +49,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool isAutoMatching;
 
     /// <summary>是否有批量流程占用写入门闩（自动匹配 / 抓取封面歌词 / 保存）；模态流程据此避免并发写同一批行。</summary>
-    public bool IsBusy => IsAutoMatching || _isSaving;
+    public bool IsBusy => IsAutoMatching || _isSaving || _isConverting;
 
     partial void OnIsAutoMatchingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
 
@@ -474,7 +478,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task ReloadAsync()
     {
         if (_all.Count == 0) return;
-        if (_isSaving || IsAutoMatching) return;
+        if (IsBusy) return;
 
         var version = ++_operationVersion;
         CancelActiveLoad();
@@ -532,7 +536,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 for (var i = 0; i < results.Count; i++)
                 {
                     var row = slice[i].Row;
-                    if (!existingRows.Contains(row)) continue;
+                    if (!existingRows.Contains(row) || row.IsDisposed) continue;
 
                     // 等待期间行被改名/换源时，旧句柄的结果不能覆盖新状态。
                     if (row.Source is { } currentHandle &&
@@ -570,7 +574,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private async Task SaveSelectedAsync()
     {
         // 与「保存全部」「自动匹配」共用写入门闩，避免同一文件被两个流程同时写。
-        if (_isSaving || IsAutoMatching) return;
+        if (IsBusy) return;
 
         if (SelectedTrack is null)
         {
@@ -594,7 +598,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public async Task SaveAllAsync()
     {
         // 重复点击/与自动匹配并发会同时写同一批文件：直接用守卫挡掉后来的请求。
-        if (_isSaving || IsAutoMatching) return;
+        if (IsBusy) return;
 
         _isSaving = true;
         OnPropertyChanged(nameof(IsBusy));
@@ -633,7 +637,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>保存右键菜单里选中的多行（不是整个列表）。</summary>
     public async Task SaveSelectedRowsAsync(IEnumerable<TrackRowViewModel> selection)
     {
-        if (_isSaving || IsAutoMatching) return;
+        if (IsBusy) return;
 
         var rows = selection
             .Where(r => r.Status != TrackStatus.Skipped && (r.Status != TrackStatus.Failed || r.SaveFailed))
@@ -744,6 +748,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>清空指定行的标签（右键多选菜单用）。</summary>
     public Task ClearTagsAsync(IEnumerable<TrackRowViewModel> selection)
     {
+        if (IsBusy || IsLoading) return Task.CompletedTask;
         var rows = selection
             .Where(r => r.Status != TrackStatus.Skipped && (r.Status != TrackStatus.Failed || r.SaveFailed))
             .ToList();
@@ -751,7 +756,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         foreach (var row in rows)
         {
-            row.ApplyTags(new TrackTags());
+            // 清空标签需要连歌词一起清空（Replace 规则），默认 KeepExisting 会保留歌词。
+            row.ApplyTags(new TrackTags(), OverwriteRule.Replace);
             row.ClearCover();
         }
 
@@ -837,7 +843,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     }
 
     public Task ApplyCandidateAsync(TrackRowViewModel row, TagCandidate candidate, OverwriteRule rule, bool includeCover = true) =>
-        ApplyCandidateAsync(row, candidate, new OverwriteOptions { Default = rule }, includeCover);
+        ApplyCandidateAsync(row, candidate, new OverwriteOptions { Default = rule, PicturesRule = rule }, includeCover);
 
     public async Task ApplyCandidateAsync(
         TrackRowViewModel row,
@@ -884,7 +890,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// 保留已有封面时一律不动，替换时才无条件覆盖。
     /// </summary>
     private static bool ShouldApplyCover(TrackRowViewModel row, OverwriteOptions overwrite) =>
-        overwrite.Default switch
+        overwrite.PicturesRule switch
         {
             OverwriteRule.Replace => true,
             OverwriteRule.FillEmptyOnly => !row.HasCover,
@@ -956,7 +962,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     public async Task AutoMatchAsync(IEnumerable<TrackRowViewModel> selection, AutoMatchOptions? options = null)
     {
         // 重复点击会并发写同一批文件（尤其包含封面时），直接返回。
-        if (IsAutoMatching || _isSaving) return;
+        if (IsBusy) return;
 
         options ??= new AutoMatchOptions(
             OverwriteRule.Replace,
@@ -981,7 +987,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            var overwrite = new OverwriteOptions { Default = options.Rule };
+            var overwrite = new OverwriteOptions { Default = options.Rule, PicturesRule = options.Rule };
             foreach (var key in Enum.GetValues<FieldKey>())
                 if (!options.Fields.Contains(key))
                     overwrite.PerField[key] = OverwriteRule.Ignore;
@@ -1001,31 +1007,22 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             var canceled = false;
             var processed = 0;
 
-            // 外层按「批量匹配并发数」并发搜索歌曲；每首歌内部仍按「并发查询数」并发来源。
+            // 外层按「批量匹配并发数」有界并发搜索歌曲；每首歌内部仍按「并发查询数」并发来源。
             var parallelism = Math.Clamp(Settings.Search.AutoMatchThreads, 1, 8);
-            using var gate = new SemaphoreSlim(parallelism, parallelism);
-            var searchTasks = new List<Task<(int Index, TrackRowViewModel Row, IReadOnlyList<TagCandidate>? Results,
-                Exception? Error, bool Canceled)>>(rows.Count);
-
-            for (var index = 0; index < rows.Count; index++)
-            {
-                var row = rows[index];
-                var query = options.FingerprintFirst
+            var jobs = rows.Select((row, index) => (
+                Index: index,
+                Row: row,
+                Query: options.FingerprintFirst
                     ? new TagQuery { File = row.Source, Duration = row.Info?.Duration }
-                    : QueryOf(row);
-                searchTasks.Add(SearchRowAsync(index, row, query));
-            }
+                    : QueryOf(row))).ToList();
 
-            while (searchTasks.Count > 0)
+            await foreach (var item in RunBoundedAsync(jobs, parallelism, SearchRowAsync, token))
             {
-                var finished = await Task.WhenAny(searchTasks);
-                searchTasks.Remove(finished);
-                var item = await finished;
-
                 if (item.Canceled || token.IsCancellationRequested)
                 {
+                    if (!canceled) await cts.CancelAsync();
                     canceled = true;
-                    break;
+                    continue;
                 }
 
                 processed++;
@@ -1067,8 +1064,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
+                    if (!canceled) await cts.CancelAsync();
                     canceled = true;
-                    break;
                 }
                 catch (Exception ex)
                 {
@@ -1077,37 +1074,24 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 }
             }
 
-            if (canceled)
-            {
-                await cts.CancelAsync();
-                try { await Task.WhenAll(searchTasks); } catch { }
-            }
-
             async Task<(int Index, TrackRowViewModel Row, IReadOnlyList<TagCandidate>? Results,
-                Exception? Error, bool Canceled)> SearchRowAsync(int index, TrackRowViewModel row, TagQuery query)
+                Exception? Error, bool Canceled)> SearchRowAsync(
+                (int Index, TrackRowViewModel Row, TagQuery Query) job, CancellationToken ct)
             {
                 try
                 {
-                    await gate.WaitAsync(token).ConfigureAwait(false);
-                    try
-                    {
-                        var results = await _search.SearchAsync(
-                            query, capability, options.SourceOrder,
-                            Settings.Search.ItemsPerSource, Settings.Search.Threads, token).ConfigureAwait(false);
-                        return (index, row, results, null, false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
+                    var results = await _search.SearchAsync(
+                        job.Query, capability, options.SourceOrder,
+                        Settings.Search.ItemsPerSource, Settings.Search.Threads, ct).ConfigureAwait(false);
+                    return (job.Index, job.Row, results, null, false);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
-                    return (index, row, null, null, true);
+                    return (job.Index, job.Row, null, null, true);
                 }
                 catch (Exception ex)
                 {
-                    return (index, row, null, ex, false);
+                    return (job.Index, job.Row, null, ex, false);
                 }
             }
 
@@ -1216,12 +1200,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>把列表中所有标签做简繁转换（只改内存，保存后写入）。</summary>
     public async Task ConvertTagsAsync(bool toTraditional, CancellationToken cancellationToken = default)
     {
-        if (_isConverting) return;
+        if (IsBusy || IsLoading) return;
 
         var rows = _all.ToList();
         if (rows.Count == 0) return;
 
         _isConverting = true;
+        OnPropertyChanged(nameof(IsBusy));
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _convertCts = cts;
         var token = cts.Token;
@@ -1274,6 +1259,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (ReferenceEquals(_convertCts, cts))
                 _convertCts = null;
             _isConverting = false;
+            OnPropertyChanged(nameof(IsBusy));
         }
 
         return;
@@ -1286,7 +1272,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>把列表中的文件名做简繁转换（直接改磁盘文件）。</summary>
     public async Task ConvertFileNamesAsync(bool toTraditional, ISafeNamePolicy policy, CancellationToken cancellationToken = default)
     {
-        if (_isConverting) return;
+        if (IsBusy || IsLoading) return;
 
         var rows = _all.ToList();
         if (!rows.Any(r => ResolveHandle(r)?.CanRename == true))
@@ -1296,6 +1282,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         _isConverting = true;
+        OnPropertyChanged(nameof(IsBusy));
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _convertCts = cts;
         var token = cts.Token;
@@ -1366,7 +1353,44 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (ReferenceEquals(_convertCts, cts))
                 _convertCts = null;
             _isConverting = false;
+            OnPropertyChanged(nameof(IsBusy));
         }
+    }
+
+    /// <summary>
+    /// 有界并发执行异步工作项并通过 channel 流式返回结果：
+    /// 只保持 parallelism 个任务在途，避免一次性创建 N 个任务和 Task.WhenAny(List) 的 O(N²)。
+    /// </summary>
+    private static async IAsyncEnumerable<T> RunBoundedAsync<TSource, T>(
+        IReadOnlyList<TSource> items,
+        int parallelism,
+        Func<TSource, CancellationToken, Task<T>> work,
+        [EnumeratorCancellation] CancellationToken token = default)
+    {
+        var queue = new ConcurrentQueue<TSource>(items);
+        var channel = Channel.CreateUnbounded<T>(new UnboundedChannelOptions
+        {
+            SingleWriter = false,
+            SingleReader = true,
+        });
+        var workerCount = Math.Min(Math.Max(1, parallelism), items.Count);
+        var workers = new Task[workerCount];
+        for (var i = 0; i < workerCount; i++)
+        {
+            workers[i] = Task.Run(async () =>
+            {
+                while (!token.IsCancellationRequested && queue.TryDequeue(out var item))
+                {
+                    var result = await work(item, token).ConfigureAwait(false);
+                    channel.Writer.TryWrite(result);
+                }
+            });
+        }
+
+        _ = Task.WhenAll(workers).ContinueWith(_ => channel.Writer.TryComplete(), TaskScheduler.Default);
+        await foreach (var item in channel.Reader.ReadAllAsync().ConfigureAwait(false))
+            yield return item;
+        await Task.WhenAll(workers).ConfigureAwait(false);
     }
 
     private static IFileHandle? ResolveHandle(TrackRowViewModel row)
@@ -1375,12 +1399,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         return Path.IsPathRooted(row.Path) ? new PhysicalFileHandle(row.Path) : null;
     }
 
-    public async Task<bool> RestoreHistoryAsync(TrackRowViewModel row, HistoryEntry entry)
+    public async Task<string?> RestoreHistoryAsync(TrackRowViewModel row, HistoryEntry entry)
     {
         if (_isSaving || IsAutoMatching)
         {
             StatusText = Localizer.T("Status.Busy");
-            return false;
+            return StatusText;
         }
 
         _isSaving = true;
@@ -1420,12 +1444,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             row.Status = TrackStatus.Saved;
             ReapplyView();
             StatusText = Localizer.F("Status.Restored", entry.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"));
-            return true;
+            return null;
         }
         catch (Exception ex)
         {
             StatusText = Localizer.F("Status.RestoreFailed", ex.Message);
-            return false;
+            return ex.Message;
         }
         finally
         {
@@ -1583,7 +1607,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>为指定行在线搜索封面并写入待保存封面。返回成功的行数。</summary>
     public async Task<int> FetchCoversAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
     {
-        if (IsAutoMatching || _isSaving) return 0;
+        if (IsBusy) return 0;
 
         var list = EditableRows(rows);
         if (list.Count == 0) return 0;
@@ -1597,16 +1621,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         try
         {
             var parallelism = Math.Clamp(Settings.Search.AutoMatchThreads, 1, 8);
-            using var gate = new SemaphoreSlim(parallelism, parallelism);
-            var tasks = list.Select(row => FetchCoverAsync(row)).ToList();
             var processed = 0;
 
-            while (tasks.Count > 0)
+            await foreach (var item in RunBoundedAsync(list, parallelism, FetchCoverAsync, token))
             {
-                var finished = await Task.WhenAny(tasks);
-                tasks.Remove(finished);
-                var item = await finished;
-                if (item.Canceled || token.IsCancellationRequested) break;
+                if (item.Canceled || token.IsCancellationRequested)
+                {
+                    if (!token.IsCancellationRequested) await cts.CancelAsync();
+                    continue;
+                }
 
                 processed++;
                 StatusText = Localizer.F("Status.FetchingCovers", processed, list.Count, item.Row.FileName);
@@ -1623,39 +1646,26 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     done++;
             }
 
-            if (token.IsCancellationRequested)
-            {
-                await cts.CancelAsync();
-                try { await Task.WhenAll(tasks); } catch { }
-            }
-
-            async Task<(TrackRowViewModel Row, byte[]? Bytes, string? Mime, Exception? Error, bool Canceled)> FetchCoverAsync(TrackRowViewModel row)
+            async Task<(TrackRowViewModel Row, byte[]? Bytes, string? Mime, Exception? Error, bool Canceled)> FetchCoverAsync(
+                TrackRowViewModel row, CancellationToken ct)
             {
                 try
                 {
-                    await gate.WaitAsync(token).ConfigureAwait(false);
-                    try
-                    {
-                        var results = await _search.SearchAsync(
-                            QueryOf(row), SourceCapability.Cover, Settings.Sources.Pictures,
-                            Settings.Search.ItemsPerSource, Settings.Search.Threads, token).ConfigureAwait(false);
-                        var candidate = results.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.CoverUrl));
-                        if (candidate is null) return (row, null, null, null, false);
-                        var source = _search.Find(candidate.SourceId);
-                        if (source is null) return (row, null, null, null, false);
-                        var bytes = await source.DownloadCoverAsync(candidate.CoverUrl!, token).ConfigureAwait(false);
-                        if (bytes is null) return (row, null, null, null, false);
-                        var normalized = PrepareCover(bytes);
-                        return normalized is null
-                            ? (row, null, null, null, false)
-                            : (row, normalized.Data, normalized.MimeType, null, false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
+                    var results = await _search.SearchAsync(
+                        QueryOf(row), SourceCapability.Cover, Settings.Sources.Pictures,
+                        Settings.Search.ItemsPerSource, Settings.Search.Threads, ct).ConfigureAwait(false);
+                    var candidate = results.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.CoverUrl));
+                    if (candidate is null) return (row, null, null, null, false);
+                    var source = _search.Find(candidate.SourceId);
+                    if (source is null) return (row, null, null, null, false);
+                    var bytes = await source.DownloadCoverAsync(candidate.CoverUrl!, ct).ConfigureAwait(false);
+                    if (bytes is null) return (row, null, null, null, false);
+                    var normalized = PrepareCover(bytes);
+                    return normalized is null
+                        ? (row, null, null, null, false)
+                        : (row, normalized.Data, normalized.MimeType, null, false);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     return (row, null, null, null, true);
                 }
@@ -1680,7 +1690,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>为缺歌词的行在线搜索歌词；已有歌词的行不动。返回成功的行数。</summary>
     public async Task<int> FetchLyricsAsync(IEnumerable<TrackRowViewModel> rows, CancellationToken cancellationToken = default)
     {
-        if (IsAutoMatching || _isSaving) return 0;
+        if (IsBusy) return 0;
 
         var list = EditableRows(rows);
         if (list.Count == 0) return 0;
@@ -1694,16 +1704,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         try
         {
             var parallelism = Math.Clamp(Settings.Search.AutoMatchThreads, 1, 8);
-            using var gate = new SemaphoreSlim(parallelism, parallelism);
-            var tasks = list.Select(row => FetchLyricAsync(row)).ToList();
             var processed = 0;
 
-            while (tasks.Count > 0)
+            await foreach (var item in RunBoundedAsync(list, parallelism, FetchLyricAsync, token))
             {
-                var finished = await Task.WhenAny(tasks);
-                tasks.Remove(finished);
-                var item = await finished;
-                if (item.Canceled || token.IsCancellationRequested) break;
+                if (item.Canceled || token.IsCancellationRequested)
+                {
+                    if (!token.IsCancellationRequested) await cts.CancelAsync();
+                    continue;
+                }
 
                 processed++;
                 StatusText = Localizer.F("Status.FetchingLyrics", processed, list.Count, item.Row.FileName);
@@ -1722,31 +1731,21 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 }
             }
 
-            if (token.IsCancellationRequested)
-            {
-                await cts.CancelAsync();
-                try { await Task.WhenAll(tasks); } catch { }
-            }
-
-            async Task<(TrackRowViewModel Row, string? Lyrics, Exception? Error, bool Canceled)> FetchLyricAsync(TrackRowViewModel row)
+            async Task<(TrackRowViewModel Row, string? Lyrics, Exception? Error, bool Canceled)> FetchLyricAsync(
+                TrackRowViewModel row, CancellationToken ct)
             {
                 try
                 {
-                    await gate.WaitAsync(token).ConfigureAwait(false);
-                    try
-                    {
-                        var results = await _search.SearchAsync(
-                            QueryOf(row), SourceCapability.Lyrics, Settings.Sources.Lyrics,
-                            Settings.Search.ItemsPerSource, Settings.Search.Threads, token).ConfigureAwait(false);
-                        var candidate = results.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c.LyricsText));
-                        return (row, candidate?.LyricsText, null, false);
-                    }
-                    finally
-                    {
-                        gate.Release();
-                    }
+                    var results = await _search.SearchAsync(
+                        QueryOf(row), SourceCapability.Lyrics, Settings.Sources.Lyrics,
+                        Settings.Search.ItemsPerSource, Settings.Search.Threads, ct).ConfigureAwait(false);
+                    var skipInstrumental = Settings.Lyrics.DontDownloadLyricWithInstrumentInTitle;
+                    var candidate = results.FirstOrDefault(c =>
+                        !string.IsNullOrWhiteSpace(c.LyricsText) &&
+                        (!skipInstrumental || !LyricsDialog.IsInstrumentalCandidate(c)));
+                    return (row, candidate?.LyricsText, null, false);
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
                     return (row, null, null, true);
                 }
@@ -1830,9 +1829,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 if (indices.TryGetValue(row, out var current))
                 {
                     Tracks.Move(current, i);
+                    // Move 后 [i..current]（含新 Tracks[current]）的索引都需要刷新。
                     if (current > i)
                     {
-                        for (var k = i; k < current; k++) indices[Tracks[k]] = k;
+                        for (var k = i; k <= current; k++) indices[Tracks[k]] = k;
                     }
                     else
                     {

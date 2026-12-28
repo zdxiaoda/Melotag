@@ -38,9 +38,14 @@ public sealed class RenameService
     };
 
     private readonly Dictionary<string, HashSet<string>> _nameCache = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<IFileHandle>> _siblingsCache = new(StringComparer.Ordinal);
 
-    /// <summary>清空同目录文件名缓存；对话框每次刷新预览前调用。</summary>
-    public void Invalidate() => _nameCache.Clear();
+    /// <summary>清空同目录文件名/兄弟句柄缓存。</summary>
+    public void Invalidate()
+    {
+        _nameCache.Clear();
+        _siblingsCache.Clear();
+    }
 
     public RenamePreview Preview(IFileHandle file, TrackTags tags, string pattern, ISafeNamePolicy policy)
     {
@@ -100,11 +105,14 @@ public sealed class RenameService
 
         try
         {
-            var siblings = source.GetSiblings();
+            var siblings = GetSiblingsCached(source);
+            var snapshot = siblings.ToList();
+            var oldSourceKey = source.Key;
             var renamedFile = source.Rename(preview.TargetName);
+            ReplaceCachedHandle(siblings, oldSourceKey, renamedFile);
             cacheChanges.Add((source.FileName, preview.TargetName));
 
-            foreach (var sibling in siblings)
+            foreach (var sibling in snapshot)
             {
                 if (string.Equals(sibling.Key, source.Key, StringComparison.Ordinal)) continue;
 
@@ -129,7 +137,9 @@ public sealed class RenameService
 
                 try
                 {
-                    sibling.Rename(target);
+                    var oldSiblingKey = sibling.Key;
+                    var renamedSibling = sibling.Rename(target);
+                    ReplaceCachedHandle(siblings, oldSiblingKey, renamedSibling);
                     renamed.Add(target);
                     cacheChanges.Add((name, target));
                 }
@@ -204,6 +214,28 @@ public sealed class RenameService
         return targetName;
     }
 
+    private List<IFileHandle> GetSiblingsCached(IFileHandle file)
+    {
+        var key = file.DirectoryKey;
+        if (key is null) return file.GetSiblings().ToList();
+
+        if (_siblingsCache.TryGetValue(key, out var cached)) return cached;
+        var siblings = file.GetSiblings().ToList();
+        _siblingsCache[key] = siblings;
+        return siblings;
+    }
+
+    private static void ReplaceCachedHandle(List<IFileHandle> siblings, string oldKey, IFileHandle replacement)
+    {
+        for (var i = 0; i < siblings.Count; i++)
+        {
+            if (!string.Equals(siblings[i].Key, oldKey, StringComparison.Ordinal)) continue;
+            siblings[i] = replacement;
+            return;
+        }
+        siblings.Add(replacement);
+    }
+
     private HashSet<string> Names(IFileHandle file)
     {
         var key = file.DirectoryKey;
@@ -211,7 +243,7 @@ public sealed class RenameService
 
         if (_nameCache.TryGetValue(key, out var cached)) return cached;
 
-        var names = new HashSet<string>(file.GetSiblings().Select(s => s.FileName), StringComparer.OrdinalIgnoreCase);
+        var names = new HashSet<string>(GetSiblingsCached(file).Select(s => s.FileName), StringComparer.OrdinalIgnoreCase);
         _nameCache[key] = names;
         return names;
     }

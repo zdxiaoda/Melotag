@@ -354,10 +354,10 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
             Lyrics = tags.Lyrics;
         _suppressModified = false;
 
-        if (DirtyFields().Count > 0 || PicturesDirty)
+        if (HasDirtyFields() || PicturesDirty)
         {
-            SaveFailed = false;
-            Status = TrackStatus.Modified;
+            if (Status != TrackStatus.Skipped && (Status != TrackStatus.Failed || SaveFailed))
+                Status = TrackStatus.Modified;
         }
         NotifyFieldLabels();
     }
@@ -431,7 +431,6 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         CoverSpool.TryDelete(previousSpool);
         PicturesDirty = true;
         HasCover = true;
-        SaveFailed = false;
         InvalidateCovers();
         MarkModified();
         return true;
@@ -846,12 +845,20 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(LyricsLabel));
     }
 
+    private bool HasDirtyFields() =>
+        !SameText(Title, _savedTitle) || !SameText(Artist, _savedArtist) ||
+        !SameText(Album, _savedAlbum) || !SameText(AlbumArtist, _savedAlbumArtist) ||
+        ParseUInt(YearText) != _savedYear || ParseUInt(TrackText) != _savedTrack ||
+        ParseUInt(DiscText) != _savedDisc || !SameText(Genre, _savedGenre) ||
+        !SameText(Composer, _savedComposer) || !SameText(Comment, _savedComment) ||
+        !SameText(Lyricist, _savedLyricist) || !SameText(Lyrics, _savedLyrics);
+
     private void MarkModified()
     {
         if (_suppressModified) return;
         if (Status is TrackStatus.Failed or TrackStatus.Skipped) return;
 
-        var changed = PicturesDirty || DirtyFields().Count > 0;
+        var changed = PicturesDirty || HasDirtyFields();
         Status = changed ? TrackStatus.Modified : _baselineStatus;
     }
 }

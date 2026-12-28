@@ -537,7 +537,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+            vm.StatusText = Localizer.F("Status.ImportFailed", ex.Message);
         }
     }
 
@@ -637,10 +637,8 @@ public partial class MainWindow : Window
 
     private async void OnAlbumMatch(object? sender, RoutedEventArgs e)
     {
-        if (Vm is not { } vm) return;
-        // 有选中行时只处理选中行；没有选中时处理全部（与右键/移动端勾选保持一致）。
-        var selected = TracksGrid.SelectedItems?.OfType<TrackRowViewModel>().ToList() ?? [];
-        await TrackDialogs.ShowAlbumMatchAsync(this, vm, selected.Count > 0 ? selected : vm.AllTracks.ToList());
+        if (Vm is { } vm)
+            await TrackDialogs.ShowAlbumMatchAsync(this, vm, vm.AllTracks.ToList());
     }
 
     private Task ShowAlbumMatchAsync(IReadOnlyList<TrackRowViewModel> rows) =>

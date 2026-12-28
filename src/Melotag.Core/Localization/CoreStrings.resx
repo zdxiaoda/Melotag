@@ -207,4 +207,16 @@
   <data name="Error.TextFileTooLarge" xml:space="preserve">
     <value>文本文件过大（上限 4 MB）</value>
   </data>
+  <data name="Http.UrlNotAllowed" xml:space="preserve">
+    <value>不支持或不允许的请求地址</value>
+  </data>
+  <data name="Http.RedirectInvalid" xml:space="preserve">
+    <value>请求重定向地址无效</value>
+  </data>
+  <data name="Http.TooManyRedirects" xml:space="preserve">
+    <value>请求重定向次数过多</value>
+  </data>
+  <data name="Http.ResponseTooLarge" xml:space="preserve">
+    <value>响应内容过大</value>
+  </data>
 </root>

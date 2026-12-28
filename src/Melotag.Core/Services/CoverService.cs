@@ -146,6 +146,8 @@ public sealed class CoverService
 
         var allowed = AllowedFormats(allowedFormats);
         if (allowed.Count == 0) return null;
+        // 当前编码器只能输出 JPG/PNG；允许列表里没有任何可用输出格式时直接拒绝，不能偷偷输出 JPEG。
+        if (!allowed.Contains("jpg") && !allowed.Contains("png")) return null;
 
         try
         {

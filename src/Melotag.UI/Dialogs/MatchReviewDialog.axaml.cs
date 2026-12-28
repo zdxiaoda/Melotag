@@ -114,7 +114,7 @@ public partial class MatchReviewDialog : ModalView
         }
         catch (Exception ex)
         {
-            Message.Text = Localizer.F("Search.Failed", ex.Message);
+            Message.Text = Localizer.F("MatchReview.ApplyFailed", ex.Message);
             return;
         }
 
@@ -196,7 +196,7 @@ public sealed partial class MatchReviewRow : ObservableObject
     /// <summary>用户在确认队列里改的覆盖规则只替换默认规则；批量匹配时的字段筛选（Ignore）保持不变。</summary>
     public OverwriteOptions BuildOptions()
     {
-        var options = new OverwriteOptions { Default = Rule };
+        var options = new OverwriteOptions { Default = Rule, PicturesRule = Rule };
         foreach (var pair in Result.Overwrite.PerField)
             options.PerField[pair.Key] = pair.Value;
         return options;

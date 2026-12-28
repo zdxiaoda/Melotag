@@ -45,12 +45,13 @@ public sealed class TagLibTagStore : ITagStore
         var pictures = tag.Pictures;
         if (includePictures)
             CopyPictures(pictures, tags.Pictures);
+        var hasCover = pictures.Any(p => p.Data is { Count: > 0 and <= MaxPictureBytes });
 
         return new TrackItem
         {
             Path = file.DisplayPath,
             DisplayName = file.FileName,
-            HasCover = pictures.Any(p => p.Data is { Count: > 0 }),
+            HasCover = hasCover,
             ModifiedUtc = file.LastWriteTimeUtc > DateTime.UnixEpoch ? file.LastWriteTimeUtc : null,
             CreatedUtc = file.CreationTimeUtc,
             Tags = tags,
@@ -110,9 +111,9 @@ public sealed class TagLibTagStore : ITagStore
     public void Write(IFileHandle file, TrackTags tags, TagWriteOptions options)
     {
         var originalWriteTime = file.LastWriteTimeUtc;
-        var isMp3 = file.Extension.Equals(".mp3", StringComparison.OrdinalIgnoreCase);
+        var isId3v2 = file.Extension.ToLowerInvariant() is ".mp3" or ".wav" or ".aif" or ".aiff" or ".dsf";
 
-        if (isMp3) WriteId3v2(file, tags, options);
+        if (isId3v2) WriteId3v2(file, tags, options);
         else WriteCore(file, tags, options);
 
         if (options.KeepModifiedTime) file.SetLastWriteTimeUtc(originalWriteTime);

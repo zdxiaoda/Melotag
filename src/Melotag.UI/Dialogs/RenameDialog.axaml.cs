@@ -35,6 +35,7 @@ public partial class RenameDialog : ModalView
     private readonly RenameService _rename = new();
     private readonly List<(int Group, ComboBox Box)> _groupBoxes = [];
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
+    private CancellationTokenSource? _applyCts;
     private bool _applying;
 
     /// <summary>应用成功时写入的完成提示，供主窗口关闭对话框后同步到状态栏。</summary>
@@ -109,7 +110,6 @@ public partial class RenameDialog : ModalView
     {
         if (PreviewList is null || Message is null) return;
 
-        _rename.Invalidate();
         var rows = new List<PreviewRow>();
 
         if (ModeRename.IsChecked != false)
@@ -231,6 +231,9 @@ public partial class RenameDialog : ModalView
     private async Task ApplyRenameAsync()
     {
         _applying = true;
+        _applyCts?.Dispose();
+        _applyCts = new CancellationTokenSource();
+        var token = _applyCts.Token;
         _previewTimer.Stop();
         try
         {
@@ -248,9 +251,15 @@ public partial class RenameDialog : ModalView
                 var renamed = new List<(TrackRowViewModel Row, IFileHandle Handle)>();
                 var appliedCount = 0;
                 var failedCount = 0;
+                var canceled = false;
 
                 foreach (var row in rows)
                 {
+                    if (token.IsCancellationRequested)
+                    {
+                        canceled = true;
+                        break;
+                    }
                     if (row.Source is not { } source)
                     {
                         failedCount++;
@@ -278,11 +287,18 @@ public partial class RenameDialog : ModalView
                     }
                 }
 
-                return (Renamed: renamed, Applied: appliedCount, Failed: failedCount);
+                return (Renamed: renamed, Applied: appliedCount, Failed: failedCount, Canceled: canceled);
             });
 
             foreach (var (row, handle) in outcome.Renamed)
-                row.RenameTo(handle);
+                if (!row.IsDisposed)
+                    row.RenameTo(handle);
+
+            if (outcome.Canceled)
+            {
+                Message.Text = Localizer.T("Search.Cancelled");
+                return;
+            }
 
             ResultMessage = Localizer.F("Rename.Applied", outcome.Applied, outcome.Failed);
             Message.Text = ResultMessage;
@@ -292,6 +308,12 @@ public partial class RenameDialog : ModalView
         {
             _applying = false;
         }
+    }
+
+    protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
+    {
+        _applyCts?.Cancel();
+        base.OnDetachedFromVisualTree(e);
     }
 
     private void ApplyParse()
@@ -306,14 +328,26 @@ public partial class RenameDialog : ModalView
         var applied = 0;
         foreach (var row in _rows)
         {
+            if (row.Status is TrackStatus.Failed or TrackStatus.Skipped) continue;
             var fileName = row.Source?.FileNameWithoutExtension ?? Path.GetFileNameWithoutExtension(row.FileName);
             var fields = plan.MapFields(fileName);
             if (fields is null) continue;
 
             // 只覆盖本次正则实际映射并匹配到的字段，保留 Artist/Album/Year 等未映射字段。
             var changed = false;
-            foreach (var (field, value) in fields)
+            foreach (var (field, rawValue) in fields)
+            {
+                var value = rawValue;
+                if (field is FieldKey.Year or FieldKey.Track or FieldKey.Disc)
+                {
+                    // 数值字段必须与正则 map 语义一致：非法数字跳过，前导零规范化。
+                    if (!uint.TryParse(value, System.Globalization.NumberStyles.None,
+                            System.Globalization.CultureInfo.InvariantCulture, out var number))
+                        continue;
+                    value = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                }
                 changed |= row.SetFieldText(field, value);
+            }
             if (changed) applied++;
         }
 
@@ -322,5 +356,13 @@ public partial class RenameDialog : ModalView
         if (applied > 0) Close(true);
     }
 
-    private void OnCancel(object? sender, RoutedEventArgs e) => Close(false);
+    private void OnCancel(object? sender, RoutedEventArgs e)
+    {
+        if (_applying)
+        {
+            _applyCts?.Cancel();
+            return;
+        }
+        Close(false);
+    }
 }

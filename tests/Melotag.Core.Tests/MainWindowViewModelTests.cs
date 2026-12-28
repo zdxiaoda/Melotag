@@ -20,9 +20,24 @@ public class MainWindowViewModelTests
         await vm.ClearTagsAsync([rows[0]]);
 
         Assert.Null(rows[0].Title);
+        Assert.Null(rows[0].Artist);
+        Assert.Null(rows[0].Album);
+        Assert.Null(rows[0].Lyrics);
         Assert.Equal(TrackStatus.Modified, rows[0].Status);
         Assert.Equal("Song 2", rows[1].Title);
+        Assert.Equal("Artist", rows[1].Artist);
         Assert.Equal(TrackStatus.Loaded, rows[1].Status);
+    }
+
+    [Fact]
+    public async Task SetSort_FileNameDescending_ReordersAllRowsCorrectly()
+    {
+        var (vm, _) = CreateVm();
+        await vm.AddFilesAsync([new FakeHandle("a.flac"), new FakeHandle("b.flac"), new FakeHandle("c.flac")]);
+
+        vm.SetSort(TrackSortField.FileName, descending: true);
+
+        Assert.Equal(new[] { "c.flac", "b.flac", "a.flac" }, vm.Tracks.Select(r => r.FileName).ToArray());
     }
 
     [Fact]

@@ -1586,6 +1586,24 @@
     <value>正在扫描乱码…</value>
   </data>
   <data name="History.RestoreFailed" xml:space="preserve">
-    <value>恢复失败</value>
+    <value>恢复失败：{0}</value>
+  </data>
+  <data name="Cover.ImportFailed" xml:space="preserve">
+    <value>无法读取所选图片：{0}</value>
+  </data>
+  <data name="Cover.ExportFailed" xml:space="preserve">
+    <value>导出封面失败：{0}</value>
+  </data>
+  <data name="Lyrics.ImportFailed" xml:space="preserve">
+    <value>导入歌词失败：{0}</value>
+  </data>
+  <data name="Lyrics.SaveFailed" xml:space="preserve">
+    <value>保存歌词失败：{0}</value>
+  </data>
+  <data name="Status.MojibakeScanFailed" xml:space="preserve">
+    <value>扫描乱码失败：{0}</value>
+  </data>
+  <data name="MatchReview.ApplyFailed" xml:space="preserve">
+    <value>应用候选失败：{0}</value>
   </data>
 </root>

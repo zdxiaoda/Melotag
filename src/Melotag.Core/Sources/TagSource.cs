@@ -7,6 +7,7 @@ using System.Net.Http.Headers;
 using System.Net.Sockets;
 using System.Text;
 using Melotag.Core.Abstractions;
+using Melotag.Core.Localization;
 using Melotag.Core.Models;
 
 public sealed record TagQuery
@@ -201,10 +202,9 @@ public static class Http
             // Uri.Equals 忽略 UserInfo：仅修改代理账号密码时也必须重建客户端。
             if (string.Equals(_proxy?.AbsoluteUri, normalized?.AbsoluteUri, StringComparison.Ordinal))
                 return true;
-            var previous = Client;
+            // 不立即 Dispose 旧客户端：并发批量请求可能仍在途，交给 GC 收回，避免 ObjectDisposedException。
             Client = Create(normalized);
             _proxy = normalized;
-            previous.Dispose();
         }
 
         return true;
@@ -233,7 +233,7 @@ public static class Http
     public static async Task<string> GetStringAsync(string url, CancellationToken ct, string? referer = null, string? accept = null)
     {
         if (!TryValidateRemoteUri(url, out _))
-            throw new HttpRequestException("URL is not allowed.");
+            throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
 
         for (var attempt = 0; ; attempt++)
         {
@@ -318,20 +318,20 @@ public static class Http
 
             var location = response.Headers.Location;
             response.Dispose();
-            if (location is null) throw new HttpRequestException("Redirect without Location.");
+            if (location is null) throw new HttpRequestException(CoreLocalizer.T("Http.RedirectInvalid"));
             var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
             if (hop == MaxRedirects || !IsAllowedRemoteUri(next))
-                throw new HttpRequestException("Redirect target is not allowed.");
+                throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
             current = next.AbsoluteUri;
         }
 
-        throw new HttpRequestException("Too many redirects.");
+        throw new HttpRequestException(CoreLocalizer.T("Http.TooManyRedirects"));
     }
 
     private static async Task<string> ReadStringLimitedAsync(HttpResponseMessage response, int maxBytes, CancellationToken ct)
     {
         if (response.Content.Headers.ContentLength is > MaxTextBytes)
-            throw new IOException("Response body is too large.");
+            throw new IOException(CoreLocalizer.T("Http.ResponseTooLarge"));
 
         await using var input = await response.Content.ReadAsStreamAsync(ct);
         using var output = new MemoryStream();
@@ -342,7 +342,7 @@ public static class Http
             while ((read = await input.ReadAsync(buffer.AsMemory(0, buffer.Length), ct)) > 0)
             {
                 if (output.Length + read > maxBytes)
-                    throw new IOException("Response body is too large.");
+                    throw new IOException(CoreLocalizer.T("Http.ResponseTooLarge"));
                 output.Write(buffer, 0, read);
             }
         }
@@ -377,6 +377,26 @@ public static class Http
         return true;
     }
 
+    private static async Task<bool> IsAllowedRemoteHostAsync(Uri uri, CancellationToken ct)
+    {
+        var host = uri.Host.Trim('[', ']').TrimEnd('.');
+        if (IPAddress.TryParse(host, out _)) return IsAllowedRemoteUri(uri);
+        try
+        {
+            var addresses = await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
+            if (addresses.Length == 0) return false;
+            foreach (var address in addresses)
+            {
+                if (!IsPublicAddress(address)) return false;
+            }
+            return true;
+        }
+        catch (Exception) when (!ct.IsCancellationRequested)
+        {
+            return false;
+        }
+    }
+
     private static bool IsAllowedRemoteUri(Uri uri)
     {
         if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps) return false;
@@ -388,7 +408,13 @@ public static class Http
             return false;
 
         if (!IPAddress.TryParse(host, out var address)) return true;
+        return IsPublicAddress(address);
+    }
+
+    private static bool IsPublicAddress(IPAddress address)
+    {
         if (IPAddress.IsLoopback(address)) return false;
+        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
         if (address.AddressFamily == AddressFamily.InterNetwork)
         {
             var b = address.GetAddressBytes();
@@ -411,7 +437,11 @@ public static class Http
 
     public static async Task<byte[]?> TryGetBytesAsync(string url, CancellationToken ct, string? referer = null)
     {
-        if (!TryValidateRemoteUri(url, out _)) return null;
+        // 部分源仍返回 http 图片地址：升级到 HTTPS 后再走统一校验（Android 默认也禁止明文）。
+        if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            url = "https://" + url[7..];
+        if (!TryValidateRemoteUri(url, out var initialUri) ||
+            !await IsAllowedRemoteHostAsync(initialUri, ct).ConfigureAwait(false)) return null;
 
         try
         {
@@ -428,7 +458,7 @@ public static class Http
                     var location = response.Headers.Location;
                     if (location is null || hop == MaxRedirects) return null;
                     var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
-                    if (!IsAllowedRemoteUri(next)) return null;
+                    if (!IsAllowedRemoteUri(next) || !await IsAllowedRemoteHostAsync(next, ct).ConfigureAwait(false)) return null;
                     current = next.AbsoluteUri;
                     continue;
                 }

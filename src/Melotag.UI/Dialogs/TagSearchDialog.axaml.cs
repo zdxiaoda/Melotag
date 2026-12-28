@@ -126,6 +126,15 @@ public partial class TagSearchDialog : ModalView
         }
     }
 
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _searchVersion++;
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
     public TagCandidate? Selected { get; private set; }
 
     public OverwriteRule Rule => RuleCombo.SelectedIndex switch
@@ -279,6 +288,8 @@ public partial class TagSearchDialog : ModalView
 
     private void OnApply(object? sender, RoutedEventArgs e)
     {
+        _searchVersion++;
+        _cts?.Cancel();
         if (ResultsList.SelectedItem is not TagSearchResultRow row)
         {
             Status.Text = Localizer.T("Search.SelectCandidate");

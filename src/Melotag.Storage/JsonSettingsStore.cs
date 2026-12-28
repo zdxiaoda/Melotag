@@ -30,14 +30,31 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public string SettingsPath { get; }
 
+    /// <summary>Load 因暂时性 IO/权限错误降级为默认配置；此状态下禁止 Save 覆盖原文件。</summary>
+    public bool LoadDegraded { get; private set; }
+
     public AppSettings Load()
     {
+        LoadDegraded = false;
         try
         {
             if (!File.Exists(SettingsPath))
                 return CreateDefault();
 
-            var json = File.ReadAllText(SettingsPath);
+            string json;
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    json = File.ReadAllText(SettingsPath);
+                    break;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && attempt < 2)
+                {
+                    Thread.Sleep(50);
+                }
+            }
+
             var settings = JsonSerializer.Deserialize<AppSettings>(json, Options) ?? new AppSettings();
             settings.Migrate();
             return settings;
@@ -49,16 +66,19 @@ public sealed class JsonSettingsStore : ISettingsStore
         }
         catch (IOException)
         {
+            LoadDegraded = true;
             return CreateDefault();
         }
         catch (UnauthorizedAccessException)
         {
+            LoadDegraded = true;
             return CreateDefault();
         }
     }
 
     public void Save(AppSettings settings)
     {
+        if (LoadDegraded) return;
         lock (_saveLock)
         {
             try
@@ -66,8 +86,9 @@ public sealed class JsonSettingsStore : ISettingsStore
                 var dir = Path.GetDirectoryName(SettingsPath);
                 if (!string.IsNullOrEmpty(dir))
                 {
+                    var existed = Directory.Exists(dir);
                     Directory.CreateDirectory(dir);
-                    StoragePermissions.EnsureDirectory(dir);
+                    if (!existed) StoragePermissions.EnsureDirectory(dir);
                 }
 
                 // 临时文件名带进程号 + GUID：多进程/多实例共用同一 settings.json 时不会撞同一个 tmp。

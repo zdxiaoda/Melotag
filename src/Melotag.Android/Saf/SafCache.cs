@@ -8,9 +8,12 @@ using AndroidUri = Android.Net.Uri;
 /// <summary>SAF 文档在应用私有目录中的缓存路径。</summary>
 internal static class SafCache
 {
-    public static string PathFor(Context context, AndroidUri uri, string displayName, long size = 0, long modifiedMs = 0) =>
+    public static string PathFor(Context context, string uriKey, string displayName, long size = 0, long modifiedMs = 0) =>
         Path.Combine(context.FilesDir!.AbsolutePath, "mediacache",
-            StableHash($"{uri}|{size}|{modifiedMs}"), Sanitize(displayName));
+            StableHash($"{uriKey}|{size}|{modifiedMs}"), Sanitize(displayName));
+
+    public static string PathFor(Context context, AndroidUri uri, string displayName, long size = 0, long modifiedMs = 0) =>
+        PathFor(context, uri.ToString()!, displayName, size, modifiedMs);
 
     private static string StableHash(string value)
     {

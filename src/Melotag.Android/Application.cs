@@ -31,8 +31,8 @@ public class MelotagAndroidApplication : AvaloniaAndroidApplication<Melotag.UI.A
         // 指纹：MediaCodec 平台解码 + AcoustID.NET 纯托管指纹计算，无二进制依赖。
         PlatformServices.Fingerprinter = new Audio.AndroidFingerprinter(this);
 
-        // 清理过期的 SAF 私有缓存，避免 mediacache 长期累积音频副本占满存储。
-        SafCache.CleanupOld(this, TimeSpan.FromDays(7));
+        // 清理过期的 SAF 私有缓存（后台执行，避免启动时在主线程递归扫描大目录）。
+        _ = Task.Run(() => SafCache.CleanupOld(this, TimeSpan.FromDays(7)));
     }
 
     public override void OnCreate()

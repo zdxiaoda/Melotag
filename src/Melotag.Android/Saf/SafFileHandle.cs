@@ -39,7 +39,7 @@ public sealed class SafFileHandle : IFileHandle
 
         // SAF 的 DocumentsContract 只提供 LAST_MODIFIED，没有创建时间。
 
-        _cachePath = SafCache.PathFor(context, document.Uri, document.DisplayName, document.Size, document.LastModifiedMs);
+        _cachePath = SafCache.PathFor(context, _key, document.DisplayName, document.Size, document.LastModifiedMs);
         _cacheReady = File.Exists(_cachePath);
     }
 
@@ -168,7 +168,7 @@ public sealed class SafFileHandle : IFileHandle
                 // 原文档被其他应用修改：丢弃旧缓存，按新的 size/mtime 重新缓存，避免保存时覆盖外部修改。
                 DeleteCache();
                 Document = Document with { Size = Length, LastModifiedMs = modifiedMs };
-                _cachePath = SafCache.PathFor(_context, Document.Uri, Document.DisplayName, Length, modifiedMs);
+                _cachePath = SafCache.PathFor(_context, _key, Document.DisplayName, Length, modifiedMs);
                 _cacheReady = File.Exists(_cachePath);
             }
         }
@@ -254,7 +254,7 @@ public sealed class SafFileHandle : IFileHandle
     {
         if (!File.Exists(_cachePath)) return;
 
-        var target = SafCache.PathFor(_context, updated.Uri, updated.DisplayName,
+        var target = SafCache.PathFor(_context, updated.Uri.ToString()!, updated.DisplayName,
             updated.Size, updated.LastModifiedMs);
         if (string.Equals(target, _cachePath, StringComparison.Ordinal)) return;
 

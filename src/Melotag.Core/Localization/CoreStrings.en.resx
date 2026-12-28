@@ -207,4 +207,16 @@
   <data name="Error.TextFileTooLarge" xml:space="preserve">
     <value>Text file is too large (max 4 MB).</value>
   </data>
+  <data name="Http.UrlNotAllowed" xml:space="preserve">
+    <value>The request URL is not allowed.</value>
+  </data>
+  <data name="Http.RedirectInvalid" xml:space="preserve">
+    <value>The redirect target is invalid.</value>
+  </data>
+  <data name="Http.TooManyRedirects" xml:space="preserve">
+    <value>Too many redirects.</value>
+  </data>
+  <data name="Http.ResponseTooLarge" xml:space="preserve">
+    <value>The response body is too large.</value>
+  </data>
 </root>

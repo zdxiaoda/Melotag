@@ -22,8 +22,9 @@ public sealed class SqliteHistoryStore : IHistoryStore
         var dir = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir))
         {
+            var existed = Directory.Exists(dir);
             Directory.CreateDirectory(dir);
-            StoragePermissions.EnsureDirectory(dir);
+            if (!existed) StoragePermissions.EnsureDirectory(dir);
         }
 
         _connectionString = new SqliteConnectionStringBuilder

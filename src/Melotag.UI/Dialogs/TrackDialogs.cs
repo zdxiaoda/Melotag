@@ -73,7 +73,7 @@ public static class TrackDialogs
         }
         catch (Exception ex)
         {
-            vm.StatusText = Localizer.F("Search.Failed", ex.Message);
+            vm.StatusText = Localizer.F("Status.MojibakeScanFailed", ex.Message);
             return;
         }
 
