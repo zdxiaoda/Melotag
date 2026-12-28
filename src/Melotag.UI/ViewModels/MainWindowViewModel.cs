@@ -160,28 +160,39 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         var statusAtSend = StatusText;
         var matchesStatus = string.Equals(message, statusAtSend, StringComparison.Ordinal);
+        if (matchesStatus)
+            SetStatusCoveredByNotification(true);
+
         _ = SendSystemNotificationAsync(system, title, message, severity, statusAtSend, matchesStatus);
+    }
+
+    private void SetStatusCoveredByNotification(bool covered)
+    {
+        if (_statusCoveredByNotification == covered) return;
+        _statusCoveredByNotification = covered;
+        OnPropertyChanged(nameof(StatusBarText));
+        OnPropertyChanged(nameof(HasStatusBarText));
     }
 
     private async Task SendSystemNotificationAsync(
         IPlatformNotifications system, string title, string message,
         PlatformNotificationSeverity severity, string statusAtSend, bool matchesStatus)
     {
+        var shown = false;
         try
         {
-            var shown = await system.ShowAsync(title, message, severity).ConfigureAwait(false);
-            if (!shown || !matchesStatus) return;
-            if (!string.Equals(StatusText, statusAtSend, StringComparison.Ordinal)) return;
-
-            // 只有系统通知真正发送成功后才隐藏重复的状态文本；权限被拒/平台不可用等仍保留状态栏提示。
-            _statusCoveredByNotification = true;
-            OnPropertyChanged(nameof(StatusBarText));
-            OnPropertyChanged(nameof(HasStatusBarText));
+            shown = await system.ShowAsync(title, message, severity);
         }
         catch
         {
             // 系统通知是增强能力，失败不能影响主流程。
         }
+
+        // 隐藏的状态只由成功通知覆盖；通知失败（权限被拒、平台不可用、抛异常）
+        // 时在状态栏重新显示同一条结果。
+        if (shown || !matchesStatus) return;
+        if (!string.Equals(StatusText, statusAtSend, StringComparison.Ordinal)) return;
+        SetStatusCoveredByNotification(false);
     }
 
     private void StartProgress(string title, int total)
