@@ -1606,4 +1606,10 @@
   <data name="MatchReview.ApplyFailed" xml:space="preserve">
     <value>应用候选失败：{0}</value>
   </data>
+  <data name="History.LoadFailed" xml:space="preserve">
+    <value>读取历史记录失败：{0}</value>
+  </data>
+  <data name="History.ClearFailed" xml:space="preserve">
+    <value>清空历史记录失败：{0}</value>
+  </data>
 </root>

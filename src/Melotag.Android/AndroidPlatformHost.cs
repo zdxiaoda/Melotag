@@ -53,11 +53,18 @@ public sealed class AndroidPlatformHost : IPlatformHost
     private string? Export(IFileHandle audio, byte[] data, string extension)
     {
         var mime = extension == ".png" ? "image/png" : "image/jpeg";
-        var name = audio.FileNameWithoutExtension + "-cover" + extension;
+        var baseName = audio.FileNameWithoutExtension;
+        foreach (var invalid in Path.GetInvalidFileNameChars())
+            baseName = baseName.Replace(invalid, '_');
+        baseName = baseName.Replace('/', '_').Replace('\\', '_').Trim();
+        if (string.IsNullOrWhiteSpace(baseName) || baseName is "." or "..") baseName = "cover";
+        if (baseName.Length > 100) baseName = baseName[..100];
+        var name = baseName + "-cover" + extension;
         var resolver = _context.ContentResolver!;
 
         if (Build.VERSION.SdkInt >= BuildVersionCodes.Q)
         {
+            Android.Net.Uri? inserted = null;
             try
             {
                 var values = new ContentValues();
@@ -66,17 +73,29 @@ public sealed class AndroidPlatformHost : IPlatformHost
                 values.Put(MediaStore.MediaColumns.RelativePath, AndroidEnvironment.DirectoryPictures + "/Melotag");
 
                 var collection = MediaStore.Images.Media.GetContentUri(MediaStore.VolumeExternalPrimary);
-                var uri = resolver.Insert(collection, values);
-                if (uri is not null)
+                inserted = resolver.Insert(collection, values);
+                if (inserted is not null)
                 {
-                    using (var output = resolver.OpenOutputStream(uri))
-                        output?.Write(data);
-
-                    return "Pictures/Melotag/" + name;
+                    using var output = resolver.OpenOutputStream(inserted);
+                    if (output is null)
+                    {
+                        resolver.Delete(inserted, null, null);
+                        inserted = null;
+                    }
+                    else
+                    {
+                        output.Write(data);
+                        output.Flush();
+                        return "Pictures/Melotag/" + name;
+                    }
                 }
             }
             catch
             {
+                if (inserted is not null)
+                {
+                    try { resolver.Delete(inserted, null, null); } catch { }
+                }
                 // 回退到应用外部目录
             }
         }

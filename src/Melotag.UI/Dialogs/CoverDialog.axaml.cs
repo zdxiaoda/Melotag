@@ -281,22 +281,21 @@ public partial class CoverDialog : ModalView
                 return;
             }
 
-            var appliedVersion = await ApplyWithLimitsAsync(bytes);
-            if (appliedVersion == _previewVersion)
-                Progress.IsVisible = false;
+            await ApplyWithLimitsAsync(bytes, version);
         }
         catch (OperationCanceledException)
         {
             // 切换结果或关闭对话框，忽略旧下载。
-            if (version == _previewVersion) Progress.IsVisible = false;
         }
         catch (Exception ex)
         {
             if (version == _previewVersion && !_detached)
-            {
                 Status.Text = Localizer.F("Search.Failed", ex.Message);
+        }
+        finally
+        {
+            if (version == _previewVersion)
                 Progress.IsVisible = false;
-            }
         }
     }
 
@@ -328,13 +327,15 @@ public partial class CoverDialog : ModalView
 
             if (_detached) return;
             // 用户在系统选择器停留期间完成的旧搜索下载不能让刚选好的本地图失效。
+            _downloadCts?.Cancel();
+            Progress.IsVisible = false;
             var version = ++_previewVersion;
             await ApplyWithLimitsAsync(buffer.ToArray(), version);
         }
         catch (Exception ex)
         {
             if (!_detached)
-                Status.Text = Localizer.F("Search.Failed", ex.Message);
+                Status.Text = Localizer.F("Cover.ImportFailed", ex.Message);
         }
     }
 
@@ -366,7 +367,21 @@ public partial class CoverDialog : ModalView
 
         try
         {
-            var ext = _mime.Contains("png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
+            var exportData = _current;
+            var exportMime = _mime;
+            if (!exportMime.Contains("jpeg", StringComparison.OrdinalIgnoreCase) &&
+                !exportMime.Contains("jpg", StringComparison.OrdinalIgnoreCase) &&
+                !exportMime.Contains("png", StringComparison.OrdinalIgnoreCase))
+            {
+                var converted = await Task.Run(() => _coverService.Normalize(exportData, 4096, 4096, 4096, ["jpg", "png"]));
+                if (converted is not null)
+                {
+                    exportData = converted.Data;
+                    exportMime = converted.MimeType;
+                }
+            }
+
+            var ext = exportMime.Contains("png", StringComparison.OrdinalIgnoreCase) ? "png" : "jpg";
             var baseName = _row?.FileNameWithoutExtension ?? "cover";
             var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
             {
@@ -379,7 +394,7 @@ public partial class CoverDialog : ModalView
             if (file is null) return;
 
             await using var stream = await file.OpenWriteAsync();
-            await stream.WriteAsync(_current);
+            await stream.WriteAsync(exportData);
             Status.Text = Localizer.F("Cover.Exported", file.Name);
         }
         catch (Exception ex)
@@ -390,6 +405,8 @@ public partial class CoverDialog : ModalView
 
     private void OnRemove(object? sender, RoutedEventArgs e)
     {
+        _downloadCts?.Cancel();
+        Progress.IsVisible = false;
         _previewVersion++;
         DisposePreview();
         Placeholder.IsVisible = true;

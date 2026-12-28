@@ -232,7 +232,8 @@ public static class Http
 
     public static async Task<string> GetStringAsync(string url, CancellationToken ct, string? referer = null, string? accept = null)
     {
-        if (!TryValidateRemoteUri(url, out _))
+        if (!TryValidateRemoteUri(url, out var startedUri) ||
+            !await IsAllowedRemoteHostAsync(startedUri, ct).ConfigureAwait(false))
             throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
 
         for (var attempt = 0; ; attempt++)
@@ -259,7 +260,8 @@ public static class Http
     public static async Task<(int Status, string Body)> PostFormWithStatusAsync(
         string url, IEnumerable<KeyValuePair<string, string>> form, CancellationToken ct)
     {
-        if (!TryValidateRemoteUri(url, out _))
+        if (!TryValidateRemoteUri(url, out var startedUri) ||
+            !await IsAllowedRemoteHostAsync(startedUri, ct).ConfigureAwait(false))
             return (0, "");
 
         byte[] body;
@@ -320,7 +322,8 @@ public static class Http
             response.Dispose();
             if (location is null) throw new HttpRequestException(CoreLocalizer.T("Http.RedirectInvalid"));
             var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
-            if (hop == MaxRedirects || !IsAllowedRemoteUri(next))
+            if (hop == MaxRedirects || !IsAllowedRemoteUri(next) ||
+                !await IsAllowedRemoteHostAsync(next, ct).ConfigureAwait(false))
                 throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
             current = next.AbsoluteUri;
         }
@@ -402,7 +405,7 @@ public static class Http
         if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps) return false;
         if (string.IsNullOrWhiteSpace(uri.Host)) return false;
 
-        var host = uri.Host.Trim('[', ']');
+        var host = uri.Host.Trim('[', ']').TrimEnd('.');
         if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
             host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
             return false;
@@ -422,10 +425,17 @@ public static class Http
                 (b[0] == 169 && b[1] == 254) ||
                 (b[0] == 172 && b[1] is >= 16 and <= 31) ||
                 (b[0] == 192 && b[1] == 168) ||
-                (b[0] == 100 && b[1] is >= 64 and <= 127))
+                (b[0] == 192 && b[1] == 0 && b[2] is 0 or 2) ||
+                (b[0] == 198 && b[1] is 18 or 19) ||
+                (b[0] == 198 && b[1] == 51 && b[2] == 100) ||
+                (b[0] == 203 && b[1] == 0 && b[2] == 113) ||
+                (b[0] == 100 && b[1] is >= 64 and <= 127) ||
+                b[0] >= 224)
                 return false;
         }
-        else if (address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal)
+        else if (address.Equals(IPAddress.IPv6Any) || address.IsIPv6LinkLocal ||
+                 address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal ||
+                 address.IsIPv6Multicast || address.IsIPv6Teredo)
         {
             return false;
         }

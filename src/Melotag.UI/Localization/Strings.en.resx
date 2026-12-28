@@ -1606,4 +1606,10 @@
   <data name="MatchReview.ApplyFailed" xml:space="preserve">
     <value>Could not apply candidate: {0}</value>
   </data>
+  <data name="History.LoadFailed" xml:space="preserve">
+    <value>Could not load history: {0}</value>
+  </data>
+  <data name="History.ClearFailed" xml:space="preserve">
+    <value>Could not clear history: {0}</value>
+  </data>
 </root>

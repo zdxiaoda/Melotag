@@ -37,6 +37,7 @@ public partial class RenameDialog : ModalView
     private readonly DispatcherTimer _previewTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private CancellationTokenSource? _applyCts;
     private bool _applying;
+    private bool _detached;
 
     /// <summary>应用成功时写入的完成提示，供主窗口关闭对话框后同步到状态栏。</summary>
     public string? ResultMessage { get; private set; }
@@ -294,6 +295,7 @@ public partial class RenameDialog : ModalView
                 if (!row.IsDisposed)
                     row.RenameTo(handle);
 
+            if (_detached) return;
             if (outcome.Canceled)
             {
                 Message.Text = Localizer.T("Search.Cancelled");
@@ -312,6 +314,7 @@ public partial class RenameDialog : ModalView
 
     protected override void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e)
     {
+        _detached = true;
         _applyCts?.Cancel();
         base.OnDetachedFromVisualTree(e);
     }
@@ -358,9 +361,11 @@ public partial class RenameDialog : ModalView
 
     private void OnCancel(object? sender, RoutedEventArgs e)
     {
+        _applyCts?.Cancel();
         if (_applying)
         {
-            _applyCts?.Cancel();
+            // 立即关闭，后台在下一个取消检查点停止；已完成的改名会在任务结束时回写行。
+            Close(false);
             return;
         }
         Close(false);

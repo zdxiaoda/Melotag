@@ -49,9 +49,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool isAutoMatching;
 
     /// <summary>是否有批量流程占用写入门闩（自动匹配 / 抓取封面歌词 / 保存）；模态流程据此避免并发写同一批行。</summary>
-    public bool IsBusy => IsAutoMatching || _isSaving || _isConverting;
+    public bool IsBusy => IsAutoMatching || _isSaving || _isConverting || IsLoading;
 
     partial void OnIsAutoMatchingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
+    partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
 
     private readonly List<MatchResult> _reviewQueue = [];
     private OverwriteRule _reviewRule = OverwriteRule.Replace;
@@ -690,6 +691,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
                 await Task.Run(() =>
                 {
+                    // 写入前刷新元数据：SAF 原文件被其他应用修改时丢弃旧缓存，避免整份旧缓存写回覆盖。
+                    try { handle.RefreshMetadata(); } catch { }
                     _tagStore.Write(handle, tags, options);
                     try
                     {
@@ -1164,12 +1167,25 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
 
             var picture = pictures[0];
-            var extension = picture.MimeType.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
+            var exportData = picture.Data;
+            var exportMime = picture.MimeType;
+            if (!exportMime.Contains("jpeg", StringComparison.OrdinalIgnoreCase) &&
+                !exportMime.Contains("jpg", StringComparison.OrdinalIgnoreCase) &&
+                !exportMime.Contains("png", StringComparison.OrdinalIgnoreCase))
+            {
+                var converted = await Task.Run(() => _covers.Normalize(picture.Data, 4096, 4096, 4096, ["jpg", "png"]));
+                if (converted is not null)
+                {
+                    exportData = converted.Data;
+                    exportMime = converted.MimeType;
+                }
+            }
+            var extension = exportMime.Contains("png", StringComparison.OrdinalIgnoreCase) ? ".png" : ".jpg";
             var handle = row.Source ?? (IFileHandle)new PhysicalFileHandle(row.Path);
 
             try
             {
-                var target = await _host.ExportCoverAsync(handle, picture.Data, extension);
+                var target = await _host.ExportCoverAsync(handle, exportData, extension);
                 if (target is null) failed++;
                 else count++;
             }
@@ -1295,13 +1311,18 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 var renames = new List<(TrackRowViewModel Row, IFileHandle Handle)>();
                 var done = 0;
                 var failed = 0;
+                var canceled = false;
 
                 {
                     var service = new RenameService();
 
                     foreach (var row in rows)
                     {
-                        token.ThrowIfCancellationRequested();
+                        if (token.IsCancellationRequested)
+                        {
+                            canceled = true;
+                            break;
+                        }
 
                         var handle = ResolveHandle(row);
                         var baseName = handle?.FileNameWithoutExtension ?? Path.GetFileNameWithoutExtension(row.FileName);
@@ -1332,13 +1353,20 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     }
                 }
 
-                return (Renames: renames, Renamed: done, Failed: failed);
+                return (Renames: renames, Renamed: done, Failed: failed, Canceled: canceled);
             }, token).ConfigureAwait(true);
 
             foreach (var (row, handle) in outcome.Renames)
-                row.RenameTo(handle);
+                if (!row.IsDisposed)
+                    row.RenameTo(handle);
 
             ReapplyView();
+
+            if (outcome.Canceled)
+            {
+                StatusText = Localizer.T("Search.Cancelled");
+                return;
+            }
 
             StatusText = outcome.Failed > 0
                 ? Localizer.F("Status.FileNameConvertedPartial", outcome.Renamed, outcome.Failed)
@@ -1368,10 +1396,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         [EnumeratorCancellation] CancellationToken token = default)
     {
         var queue = new ConcurrentQueue<TSource>(items);
-        var channel = Channel.CreateUnbounded<T>(new UnboundedChannelOptions
+        var channel = Channel.CreateBounded<T>(new BoundedChannelOptions(Math.Max(1, parallelism))
         {
             SingleWriter = false,
             SingleReader = true,
+            FullMode = BoundedChannelFullMode.Wait,
         });
         var workerCount = Math.Min(Math.Max(1, parallelism), items.Count);
         var workers = new Task[workerCount];
@@ -1382,7 +1411,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 while (!token.IsCancellationRequested && queue.TryDequeue(out var item))
                 {
                     var result = await work(item, token).ConfigureAwait(false);
-                    channel.Writer.TryWrite(result);
+                    try
+                    {
+                        await channel.Writer.WriteAsync(result, token).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        break;
+                    }
                 }
             });
         }
@@ -1401,7 +1437,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public async Task<string?> RestoreHistoryAsync(TrackRowViewModel row, HistoryEntry entry)
     {
-        if (_isSaving || IsAutoMatching)
+        if (IsBusy)
         {
             StatusText = Localizer.T("Status.Busy");
             return StatusText;
@@ -1425,6 +1461,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
             await Task.Run(() =>
             {
+                try { handle.RefreshMetadata(); } catch { }
                 _tagStore.Write(
                     handle,
                     entry.Tags,
@@ -1622,11 +1659,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             var parallelism = Math.Clamp(Settings.Search.AutoMatchThreads, 1, 8);
             var processed = 0;
+            var canceled = false;
 
             await foreach (var item in RunBoundedAsync(list, parallelism, FetchCoverAsync, token))
             {
                 if (item.Canceled || token.IsCancellationRequested)
                 {
+                    canceled = true;
                     if (!token.IsCancellationRequested) await cts.CancelAsync();
                     continue;
                 }
@@ -1676,7 +1715,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
 
             ReapplyView();
-            StatusText = Localizer.F("Status.CoversFetched", done, list.Count);
+            StatusText = canceled
+                ? Localizer.T("Search.Cancelled")
+                : Localizer.F("Status.CoversFetched", done, list.Count);
             return done;
         }
         finally
@@ -1692,7 +1733,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         if (IsBusy) return 0;
 
-        var list = EditableRows(rows);
+        var list = EditableRows(rows).Where(r => string.IsNullOrWhiteSpace(r.Lyrics)).ToList();
         if (list.Count == 0) return 0;
 
         IsAutoMatching = true;
@@ -1705,11 +1746,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             var parallelism = Math.Clamp(Settings.Search.AutoMatchThreads, 1, 8);
             var processed = 0;
+            var canceled = false;
 
             await foreach (var item in RunBoundedAsync(list, parallelism, FetchLyricAsync, token))
             {
                 if (item.Canceled || token.IsCancellationRequested)
                 {
+                    canceled = true;
                     if (!token.IsCancellationRequested) await cts.CancelAsync();
                     continue;
                 }
@@ -1724,7 +1767,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     continue;
                 }
 
-                if (!string.IsNullOrWhiteSpace(item.Lyrics))
+                if (!string.IsNullOrWhiteSpace(item.Lyrics) && string.IsNullOrWhiteSpace(item.Row.Lyrics))
                 {
                     item.Row.Lyrics = item.Lyrics;
                     done++;
@@ -1756,7 +1799,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
 
             ReapplyView();
-            StatusText = Localizer.F("Status.LyricsFetched", done, list.Count);
+            StatusText = canceled
+                ? Localizer.T("Search.Cancelled")
+                : Localizer.F("Status.LyricsFetched", done, list.Count);
             return done;
         }
         finally

@@ -173,11 +173,19 @@ public static class HealthScanner
         {
             if (list.Count < 2) continue;
 
-            for (var a = 0; a < list.Count; a++)
+            // 大分组按已验证的重复配对限流，避免占位标签（数百首同名）触发 O(k²) 问题爆炸。
+            const int maxComparisons = 2000;
+            const int maxReportsPerRow = 8;
+            var comparisons = 0;
+            for (var a = 0; a < list.Count && comparisons < maxComparisons; a++)
             {
-                for (var b = a + 1; b < list.Count; b++)
+                for (var b = a + 1; b < list.Count && comparisons < maxComparisons; b++)
                 {
+                    comparisons++;
                     if (!AreDuplicates(tracks[list[a]], tracks[list[b]])) continue;
+                    if (issues[list[a]].Count(i => i.Kind == HealthIssueKind.SuspectedDuplicate) >= maxReportsPerRow ||
+                        issues[list[b]].Count(i => i.Kind == HealthIssueKind.SuspectedDuplicate) >= maxReportsPerRow)
+                        continue;
 
                     issues[list[a]].Add(new HealthIssue(
                         HealthIssueKind.SuspectedDuplicate, Detail: tracks[list[b]].FileName));

@@ -1606,4 +1606,10 @@
   <data name="MatchReview.ApplyFailed" xml:space="preserve">
     <value>候補の適用に失敗しました：{0}</value>
   </data>
+  <data name="History.LoadFailed" xml:space="preserve">
+    <value>履歴の読み込みに失敗しました：{0}</value>
+  </data>
+  <data name="History.ClearFailed" xml:space="preserve">
+    <value>履歴のクリアに失敗しました：{0}</value>
+  </data>
 </root>

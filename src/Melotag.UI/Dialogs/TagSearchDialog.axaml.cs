@@ -288,13 +288,13 @@ public partial class TagSearchDialog : ModalView
 
     private void OnApply(object? sender, RoutedEventArgs e)
     {
-        _searchVersion++;
-        _cts?.Cancel();
         if (ResultsList.SelectedItem is not TagSearchResultRow row)
         {
             Status.Text = Localizer.T("Search.SelectCandidate");
             return;
         }
+        _searchVersion++;
+        _cts?.Cancel();
 
         Selected = row.Candidate;
         Close(true);

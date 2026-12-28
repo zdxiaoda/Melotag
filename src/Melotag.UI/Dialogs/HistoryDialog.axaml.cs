@@ -42,9 +42,9 @@ public partial class HistoryDialog : ModalView
         Loaded += (_, _) => _ = ReloadAsync();
     }
 
-    private async Task ReloadAsync()
+    private async Task<bool> ReloadAsync()
     {
-        if (_store is null || _path is null) return;
+        if (_store is null || _path is null) return false;
 
         try
         {
@@ -56,10 +56,12 @@ public partial class HistoryDialog : ModalView
             Status.Text = rows.Count == 0
                 ? Localizer.T("History.NoRecords")
                 : Localizer.F("History.Count", rows.Count);
+            return true;
         }
         catch (Exception ex)
         {
-            Status.Text = Localizer.F("History.RestoreFailed", ex.Message);
+            Status.Text = Localizer.F("History.LoadFailed", ex.Message);
+            return false;
         }
     }
 
@@ -97,12 +99,12 @@ public partial class HistoryDialog : ModalView
         try
         {
             await Task.Run(_store.ClearAll);
-            await ReloadAsync();
-            Status.Text = Localizer.T("History.Cleared");
+            if (await ReloadAsync())
+                Status.Text = Localizer.T("History.Cleared");
         }
         catch (Exception ex)
         {
-            Status.Text = Localizer.F("History.RestoreFailed", ex.Message);
+            Status.Text = Localizer.F("History.ClearFailed", ex.Message);
         }
         finally
         {
