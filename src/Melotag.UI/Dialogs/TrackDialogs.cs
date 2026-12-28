@@ -109,6 +109,10 @@ public static class TrackDialogs
         vm.Settings.Search.AutoApplyThreshold = options.Threshold;
         vm.SaveSettings();
         await vm.AutoMatchAsync(rows, options);
+
+        // 有低置信度候选时直接把确认队列弹出来，避免用户只看到状态栏「待确认」却不知道去哪确认。
+        if (vm.HasReviewQueue)
+            await ShowMatchReviewAsync(owner, vm);
     }
 
     /// <summary>打开低置信度候选的确认队列。</summary>

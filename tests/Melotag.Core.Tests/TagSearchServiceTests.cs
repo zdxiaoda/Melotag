@@ -118,6 +118,25 @@ public class TagSearchServiceTests
     }
 
     [Fact]
+    public async Task Search_TextSourceWithoutServerScore_GetsHeuristicConfidence()
+    {
+        var source = new FakeSource("netease", isConfigured: true);
+        var service = new TagSearchService([source], TimeSpan.FromSeconds(2), attempts: 1);
+
+        var results = await service.SearchAsync(
+            new TagQuery { Title = "netease title" },
+            SourceCapability.Tags,
+            ["netease"],
+            perSource: 10,
+            threads: 1,
+            CancellationToken.None);
+
+        var candidate = Assert.Single(results);
+        Assert.NotNull(candidate.Score);
+        Assert.Equal(1, candidate.EffectiveScore, 6);
+    }
+
+    [Fact]
     public void Proxy_RejectsInvalidSchemeAndAcceptsHostPort()
     {
         try

@@ -32,6 +32,28 @@ public class MatchScoreTests
     }
 
     [Fact]
+    public void Evaluate_FileNameWithArtistAndTitle_IsParsedBeforeComparing()
+    {
+        var query = new TagQuery { FileName = "ChiliChill - 恋爱困难少男" };
+        var candidate = new TagCandidate(
+            "netease", "恋爱困难少男", Artist: "ChiliChill乐团", Album: "每到夜里我就很饿");
+
+        var score = MatchScore.Evaluate(query, candidate);
+
+        // 歌名完全一致 + 歌手仅多出「乐团」后缀，应达到自动应用阈值，而不是整段文件名比对后被丢弃。
+        Assert.True(score >= 0.85, $"score was {score}");
+    }
+
+    [Fact]
+    public void Evaluate_FileNameWithTrackNumber_IgnoresNumericArtist()
+    {
+        var query = new TagQuery { FileName = "01 - 晴天" };
+        var candidate = new TagCandidate("src", "晴天");
+
+        Assert.Equal(1, MatchScore.Evaluate(query, candidate), 6);
+    }
+
+    [Fact]
     public void Evaluate_OnlyUsesFieldsPresentOnBothSides()
     {
         // 查询没有专辑：专辑权重不参与，标题 + 艺术家完全一致即满分

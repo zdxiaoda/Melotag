@@ -16,10 +16,18 @@ public static class MatchScore
     /// </summary>
     public static double Evaluate(TagQuery query, TagCandidate candidate)
     {
-        double total = 0;
-        double weight = 0;
-        Add(string.IsNullOrWhiteSpace(query.Title) ? query.FileName : query.Title, candidate.Title, 0.5);
-        Add(query.Artist, candidate.Artist, 0.3);
+        var total = 0.0;
+        var weight = 0.0;
+
+        // 没有标题时回落到文件名；常见的「歌手 - 歌名」「音轨号 - 歌手 - 歌名」拆开比对，
+        // 否则整段文件名和纯歌名做编辑距离会把其实完全匹配的候选压到阈值以下。
+        var useFileName = string.IsNullOrWhiteSpace(query.Title);
+        var (fileTitle, fileArtist) = useFileName ? SplitFileName(query.FileName) : (null, null);
+        var title = useFileName ? fileTitle : query.Title;
+        var artist = string.IsNullOrWhiteSpace(query.Artist) ? fileArtist : query.Artist;
+
+        Add(title, candidate.Title, 0.5);
+        Add(artist, candidate.Artist, 0.3);
         Add(query.Album, candidate.Album, 0.2);
         return weight == 0 ? 0.5 : total / weight;
 
@@ -29,6 +37,19 @@ public static class MatchScore
             total += w * Similarity(left, right);
             weight += w;
         }
+    }
+
+    private static (string? Title, string? Artist) SplitFileName(string? fileName)
+    {
+        if (string.IsNullOrWhiteSpace(fileName)) return (null, null);
+        var parts = fileName.Split(
+            [" - ", " – ", " — ", "－"],
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length < 2) return (fileName.Trim(), null);
+
+        var title = parts[^1];
+        var artist = parts[^2];
+        return (title, artist.All(char.IsDigit) ? null : artist);
     }
 
     /// <summary>

@@ -249,7 +249,7 @@ public partial class TagSearchDialog : ModalView
                 .Where(r => string.Equals(r.SourceId, filter, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-        var rows = visible.Select(ToRow).ToList();
+        var rows = visible.Select(ToRow).OrderByDescending(r => r.Candidate.EffectiveScore).ToList();
         ResultsList.ItemsSource = rows;
         // 搜索后无结果由状态行统一说明，列表区不再重复显示“输入关键词开始搜索”。
         EmptyHint.IsVisible = rows.Count == 0 && !_searched;
@@ -283,7 +283,14 @@ public partial class TagSearchDialog : ModalView
             ? name
             : candidate.SourceId;
 
-        return new TagSearchResultRow(candidate, candidate.Title, meta, source, candidate.Detail ?? "");
+        // 所有来源都展示置信度：指纹源有服务端真实分数，文本源是 MatchScore 的启发分。
+        var confidence = $"{Math.Round(candidate.EffectiveScore * 100)}%";
+        var detail = candidate.Detail;
+        var detailText = string.IsNullOrWhiteSpace(detail) || detail == confidence
+            ? confidence
+            : $"{confidence} · {detail}";
+
+        return new TagSearchResultRow(candidate, candidate.Title, meta, source, detailText);
     }
 
     private void OnApply(object? sender, RoutedEventArgs e)
