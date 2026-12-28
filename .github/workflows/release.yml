@@ -304,6 +304,30 @@ jobs:
         run: |
           echo "APP_VERSION=${RELEASE_TAG#v}" >> "$GITHUB_ENV"
 
+      - name: Resolve release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re
+          version = os.environ["APP_VERSION"]
+          text = open("CHANGELOG.md", encoding="utf-8").read()
+          match = re.search(
+              r"^## " + re.escape(version) + r"\s*$(.*?)(?=^## |\Z)",
+              text,
+              re.M | re.S,
+          )
+          if match and match.group(1).strip():
+              notes = "## " + version + "\n" + match.group(1).strip() + "\n"
+              open("release-notes.md", "w", encoding="utf-8").write(notes)
+              print("Release notes generated from CHANGELOG.md")
+          else:
+              print("No CHANGELOG section for " + version + "; using generated notes")
+          PY
+          if [ -f release-notes.md ]; then
+            echo "RELEASE_NOTES_FILE=release-notes.md" >> "$GITHUB_ENV"
+          fi
+
       - name: Package
         shell: bash
         run: |
@@ -662,6 +686,14 @@ jobs:
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG 已存在，覆盖上传附件"
             gh release upload "$RELEASE_TAG" out/* --repo "$GITHUB_REPOSITORY" --clobber
+            if [ -n "${RELEASE_NOTES_FILE:-}" ]; then
+              gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RELEASE_NOTES_FILE"
+            fi
+          elif [ -n "${RELEASE_NOTES_FILE:-}" ]; then
+            gh release create "$RELEASE_TAG" out/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "音签 Melotag ${RELEASE_TAG#v}" \
+              --notes-file "$RELEASE_NOTES_FILE"
           else
             gh release create "$RELEASE_TAG" out/* \
               --repo "$GITHUB_REPOSITORY" \
