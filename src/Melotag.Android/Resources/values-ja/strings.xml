@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
   <string name="app_name">Melotag</string>
+  <string name="notification_channel_default">操作通知</string>
+  <string name="notification_channel_warning">警告通知</string>
+  <string name="notification_channel_error">エラー通知</string>
+  <string name="notification_channel_progress">タスクの進捗</string>
 </resources>

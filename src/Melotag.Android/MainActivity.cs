@@ -3,6 +3,7 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Avalonia.Android;
+using Avalonia.Labs.Notifications;
 using Melotag.UI.Platform;
 using AndroidUri = Android.Net.Uri;
 
@@ -32,6 +33,7 @@ public class MainActivity : AvaloniaMainActivity
 
         // App 在 base.OnCreate 里初始化，文件选择器必须先就位。
         PlatformServices.FilePicker = SafDocumentPicker.Instance;
+        PlatformServices.Notifications = new AndroidNotifications(this);
         PlatformServices.ExitApp = () =>
         {
             try { FinishAffinity(); }
@@ -39,6 +41,9 @@ public class MainActivity : AvaloniaMainActivity
         };
 
         base.OnCreate(savedInstanceState);
+
+        // Avalonia.Labs.Notifications 在启动时检查并请求 Android 13+ 通知权限。
+        NativeNotificationManager.Current?.SetPermissionActivity(this);
     }
 
     protected override void OnDestroy()
@@ -46,6 +51,9 @@ public class MainActivity : AvaloniaMainActivity
         if (ReferenceEquals(Current, this))
         {
             Current = null;
+            if (PlatformServices.Notifications is AndroidNotifications notifications)
+                notifications.CancelProgressNotification();
+            PlatformServices.Notifications = null;
             PlatformServices.ExitApp = null;
         }
         base.OnDestroy();

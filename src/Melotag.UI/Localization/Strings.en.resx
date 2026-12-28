@@ -370,9 +370,6 @@
   <data name="Exit.UnsavedMessage" xml:space="preserve">
     <value>{0} files have unsaved changes. Save before exiting?</value>
   </data>
-  <data name="Exit.Hint" xml:space="preserve">
-    <value>You have unsaved changes.</value>
-  </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
     <value>Save and exit</value>
   </data>
@@ -1611,5 +1608,71 @@
   </data>
   <data name="History.ClearFailed" xml:space="preserve">
     <value>Could not clear history: {0}</value>
+  </data>
+  <data name="Progress.AutoMatchTitle" xml:space="preserve">
+    <value>Auto-match</value>
+  </data>
+  <data name="Progress.FetchCoversTitle" xml:space="preserve">
+    <value>Fetch covers</value>
+  </data>
+  <data name="Progress.FetchLyricsTitle" xml:space="preserve">
+    <value>Fetch lyrics</value>
+  </data>
+  <data name="Progress.Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Progress.BackgroundPill" xml:space="preserve">
+    <value>{0} {1}/{2} · View progress</value>
+  </data>
+  <data name="Progress.BackgroundButton" xml:space="preserve">
+    <value>Run in background</value>
+  </data>
+  <data name="Progress.BackgroundHint" xml:space="preserve">
+    <value>The task keeps running in the background and will notify you when finished. Click the status-bar indicator to reopen progress.</value>
+  </data>
+  <data name="Progress.AutoMatchStats" xml:space="preserve">
+    <value>Applied {0} · Pending review {1} · Failed {2}</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedTitle" xml:space="preserve">
+    <value>Task moved to background</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedMessage" xml:space="preserve">
+    <value>The task continues in the background and will notify you when finished.</value>
+  </data>
+  <data name="Notify.CoversTitle" xml:space="preserve">
+    <value>Fetch covers</value>
+  </data>
+  <data name="Notify.LyricsTitle" xml:space="preserve">
+    <value>Fetch lyrics</value>
+  </data>
+  <data name="Notify.SaveTitle" xml:space="preserve">
+    <value>Save files</value>
+  </data>
+  <data name="Notify.ImportTitle" xml:space="preserve">
+    <value>Import files</value>
+  </data>
+  <data name="Notify.ReloadTitle" xml:space="preserve">
+    <value>Reload files</value>
+  </data>
+  <data name="Notify.RenameTitle" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="Notify.ConversionTitle" xml:space="preserve">
+    <value>Chinese conversion</value>
+  </data>
+  <data name="Notify.UpdateTitle" xml:space="preserve">
+    <value>Update available</value>
+  </data>
+  <data name="Progress.ViewProgress" xml:space="preserve">
+    <value>View progress</value>
+  </data>
+  <data name="Exit.SaveHint" xml:space="preserve">
+    <value>Save your changes first to avoid losing edits.</value>
+  </data>
+  <data name="Settings.Notifications" xml:space="preserve">
+    <value>System notifications</value>
+  </data>
+  <data name="Settings.NotificationsHint" xml:space="preserve">
+    <value>Show task completion, errors and Android task progress as system notifications. When disabled, progress and results remain visible in the app.</value>
   </data>
 </root>

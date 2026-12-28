@@ -20,6 +20,7 @@ using Melotag.Core.Text;
 using Melotag.Storage;
 using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.Views;
 
 public partial class MainWindowViewModel : ObservableObject, IDisposable
@@ -84,6 +85,14 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         _sortField = ParseSortField(settings.Ui.SortColumn);
         SortOptions = BuildSortOptions();
+        Progress.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(OperationProgressViewModel.IsActive))
+            {
+                OnPropertyChanged(nameof(StatusBarText));
+                OnPropertyChanged(nameof(HasStatusBarText));
+            }
+        };
 
         Localizer.Instance.LanguageChanged += OnLanguageChanged;
         StatusText = Localizer.T("Status.Ready");
@@ -135,6 +144,93 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>状态栏版本号，避免在 XAML 里硬编码。</summary>
     public string AppVersionText => UI.AppInfo.VersionLine();
 
+    /// <summary>批量操作进度；前台弹窗与状态栏胶囊共用这一份状态。</summary>
+    public OperationProgressViewModel Progress { get; } = new();
+
+    private IPlatformProgressNotification? _platformProgress;
+
+    /// <summary>直接把通知交给系统通知组件；平台未注入时静默降级。</summary>
+    public void Notify(
+        string title,
+        string message,
+        PlatformNotificationSeverity severity = PlatformNotificationSeverity.Info)
+    {
+        if (!Settings.Ui.NotificationsEnabled) return;
+        if (PlatformServices.Notifications is not { } system) return;
+
+        var statusAtSend = StatusText;
+        var matchesStatus = string.Equals(message, statusAtSend, StringComparison.Ordinal);
+        _ = SendSystemNotificationAsync(system, title, message, severity, statusAtSend, matchesStatus);
+    }
+
+    private async Task SendSystemNotificationAsync(
+        IPlatformNotifications system, string title, string message,
+        PlatformNotificationSeverity severity, string statusAtSend, bool matchesStatus)
+    {
+        try
+        {
+            var shown = await system.ShowAsync(title, message, severity).ConfigureAwait(false);
+            if (!shown || !matchesStatus) return;
+            if (!string.Equals(StatusText, statusAtSend, StringComparison.Ordinal)) return;
+
+            // 只有系统通知真正发送成功后才隐藏重复的状态文本；权限被拒/平台不可用等仍保留状态栏提示。
+            _statusCoveredByNotification = true;
+            OnPropertyChanged(nameof(StatusBarText));
+            OnPropertyChanged(nameof(HasStatusBarText));
+        }
+        catch
+        {
+            // 系统通知是增强能力，失败不能影响主流程。
+        }
+    }
+
+    private void StartProgress(string title, int total)
+    {
+        DisposePlatformProgress();
+        Progress.Start(title, total, CancelAutoMatch);
+        _platformProgress = Settings.Ui.NotificationsEnabled
+            ? PlatformServices.Notifications?.CreateProgressNotification()
+            : null;
+        UpdatePlatformProgress();
+    }
+
+    private void ReportProgress(int completed, string detail, string? secondary = null)
+    {
+        Progress.Report(completed, detail, secondary);
+        UpdatePlatformProgress();
+    }
+
+    private void UpdatePlatformProgress()
+    {
+        _platformProgress?.Update(
+            Progress.Title, Progress.Detail, Progress.Secondary,
+            Progress.Completed, Progress.Total, Progress.Percent, Progress.IsIndeterminate);
+    }
+
+    private void FinishProgress()
+    {
+        if (Progress.IsActive)
+            Progress.Finish();
+        var platform = _platformProgress;
+        _platformProgress = null;
+        if (platform is null) return;
+        try
+        {
+            platform.Finish();
+        }
+        finally
+        {
+            platform.Dispose();
+        }
+    }
+
+    private void DisposePlatformProgress()
+    {
+        var platform = _platformProgress;
+        _platformProgress = null;
+        platform?.Dispose();
+    }
+
     /// <summary>移动端排序面板的字段列表（标签随语言刷新）。</summary>
     public IReadOnlyList<SortOption> SortOptions { get; private set; } = [];
 
@@ -165,6 +261,24 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string countText = "";
     [ObservableProperty] private string filterText = "";
     [ObservableProperty] private bool isLoading;
+
+    private bool _statusCoveredByNotification;
+
+    /// <summary>
+    /// 底部状态栏文案：进度进行中由进度胶囊/弹窗/系统通知展示，操作结果已交给系统通知时不再重复显示，
+    /// 只保留尚未被进度或系统通知覆盖的加载进度、选择提示等状态。
+    /// </summary>
+    public string StatusBarText => Progress.IsActive || _statusCoveredByNotification ? "" : StatusText;
+
+    public bool HasStatusBarText => StatusBarText.Length > 0;
+
+    partial void OnStatusTextChanged(string value)
+    {
+        _statusCoveredByNotification = string.IsNullOrWhiteSpace(value) ||
+            string.Equals(value, Localizer.T("Status.Ready"), StringComparison.Ordinal);
+        OnPropertyChanged(nameof(StatusBarText));
+        OnPropertyChanged(nameof(HasStatusBarText));
+    }
 
     partial void OnFilterTextChanged(string value) => ApplyFilter();
 
@@ -245,6 +359,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         CancelActiveLoad();
         CancelAutoMatch();
         CancelConvert();
+        DisposePlatformProgress();
 
         foreach (var row in _all)
             row.Dispose();
@@ -290,6 +405,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
                 IsLoading = false;
                 StatusText = Localizer.F("Status.FolderScanFailed", ex.Message);
+                Notify(Localizer.T("Notify.ImportTitle"), StatusText, PlatformNotificationSeverity.Error);
                 return;
             }
 
@@ -338,6 +454,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 IsLoading = false;
                 StatusText = Localizer.F("Status.ImportFailed", ex.Message);
+                Notify(Localizer.T("Notify.ImportTitle"), StatusText, PlatformNotificationSeverity.Error);
             }
         }
     }
@@ -368,7 +485,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             current = version == _operationVersion;
             if (current)
+            {
                 StatusText = Localizer.F("Status.ImportFailed", ex.Message);
+                Notify(Localizer.T("Notify.ImportTitle"), StatusText, PlatformNotificationSeverity.Error);
+            }
         }
         finally
         {
@@ -473,6 +593,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         StatusText = canceled
             ? Localizer.T("Status.LoadingCanceled")
             : Localizer.F("Status.LoadedFiles", loaded, failed);
+        Notify(
+            Localizer.T("Notify.ImportTitle"),
+            StatusText,
+            canceled ? PlatformNotificationSeverity.Warning : failed > 0 ? PlatformNotificationSeverity.Warning : PlatformNotificationSeverity.Success);
     }
 
     [RelayCommand]
@@ -569,6 +693,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         ReapplyView();
 
         StatusText = canceled ? Localizer.T("Status.LoadingCanceled") : Localizer.T("Status.Reloaded");
+        Notify(
+            Localizer.T("Notify.ReloadTitle"),
+            StatusText,
+            canceled ? PlatformNotificationSeverity.Warning : PlatformNotificationSeverity.Success);
     }
 
     [RelayCommand]
@@ -744,6 +872,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         StatusText = failed == 0
             ? Localizer.F("Status.Saved", ok)
             : Localizer.F("Status.SavedPartial", ok, failed);
+        Notify(
+            Localizer.T("Notify.SaveTitle"),
+            StatusText,
+            failed == 0
+                ? PlatformNotificationSeverity.Success
+                : ok == 0 ? PlatformNotificationSeverity.Error : PlatformNotificationSeverity.Warning);
     }
 
     public Task ClearTagsAsync() => ClearTagsAsync(_all);
@@ -990,6 +1124,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 return;
             }
 
+            StartProgress(Localizer.T("Progress.AutoMatchTitle"), rows.Count);
+
             var overwrite = new OverwriteOptions { Default = options.Rule, PicturesRule = options.Rule };
             foreach (var key in Enum.GetValues<FieldKey>())
                 if (!options.Fields.Contains(key))
@@ -1030,50 +1166,60 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
                 processed++;
                 StatusText = Localizer.F("Status.AutoMatching", processed, rows.Count, item.Row.FileName);
-                if (item.Row.IsDisposed) continue;
-
-                if (item.Error is { } error)
-                {
-                    failed++;
-                    item.Row.ErrorText = error.Message;
-                    continue;
-                }
-
-                var best = item.Results?
-                    .Where(candidate => CarriesRequestedData(candidate, options))
-                    .OrderByDescending(candidate => candidate.EffectiveScore)
-                    .FirstOrDefault();
-                if (best is null)
-                {
-                    miss++;
-                    continue;
-                }
-
                 try
                 {
-                    var score = best.EffectiveScore;
-                    if (options.AutoApply && score >= options.Threshold)
+                    if (item.Row.IsDisposed) continue;
+
+                    if (item.Error is { } error)
                     {
-                        await ApplyCandidateAsync(
-                            item.Row, best, overwrite, options.IncludeCover,
-                            resort: false, spoolCoverToDisk: true, cancellationToken: token);
-                        applied++;
+                        failed++;
+                        item.Row.ErrorText = error.Message;
+                        continue;
                     }
-                    else
+
+                    var best = item.Results?
+                        .Where(candidate => CarriesRequestedData(candidate, options))
+                        .OrderByDescending(candidate => candidate.EffectiveScore)
+                        .FirstOrDefault();
+                    if (best is null)
                     {
-                        _reviewQueue.Add(new MatchResult(item.Row, best, score, overwrite, options.IncludeCover));
-                        queued++;
+                        miss++;
+                        continue;
+                    }
+
+                    try
+                    {
+                        var score = best.EffectiveScore;
+                        if (options.AutoApply && score >= options.Threshold)
+                        {
+                            await ApplyCandidateAsync(
+                                item.Row, best, overwrite, options.IncludeCover,
+                                resort: false, spoolCoverToDisk: true, cancellationToken: token);
+                            applied++;
+                        }
+                        else
+                        {
+                            _reviewQueue.Add(new MatchResult(item.Row, best, score, overwrite, options.IncludeCover));
+                            queued++;
+                        }
+                    }
+                    catch (OperationCanceledException) when (token.IsCancellationRequested)
+                    {
+                        if (!canceled) await cts.CancelAsync();
+                        canceled = true;
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        item.Row.ErrorText = ex.Message;
                     }
                 }
-                catch (OperationCanceledException) when (token.IsCancellationRequested)
+                finally
                 {
-                    if (!canceled) await cts.CancelAsync();
-                    canceled = true;
-                }
-                catch (Exception ex)
-                {
-                    failed++;
-                    item.Row.ErrorText = ex.Message;
+                    ReportProgress(
+                        processed,
+                        item.Row.FileName,
+                        Localizer.F("Progress.AutoMatchStats", applied, queued, failed));
                 }
             }
 
@@ -1104,6 +1250,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (canceled)
             {
                 StatusText = Localizer.T("Search.Cancelled");
+                Notify(Localizer.T("Progress.AutoMatchTitle"), StatusText, PlatformNotificationSeverity.Warning);
                 return;
             }
 
@@ -1115,9 +1262,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             var sourceStatus = SourceStatusUi.Describe(_search, capability, options.SourceOrder, alwaysShow: false);
             if (sourceStatus.Length > 0)
                 StatusText = $"{StatusText} · {sourceStatus}";
+
+            var severity = failed > 0 || sourceStatus.Length > 0
+                ? PlatformNotificationSeverity.Warning
+                : PlatformNotificationSeverity.Success;
+            Notify(Localizer.T("Progress.AutoMatchTitle"), StatusText, severity);
         }
         finally
         {
+            FinishProgress();
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
             IsAutoMatching = false;
@@ -1265,10 +1418,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
             ReapplyView();
             StatusText = Localizer.T(toTraditional ? "Status.TagsToTraditional" : "Status.TagsToSimplified");
+            Notify(Localizer.T("Notify.ConversionTitle"), StatusText, PlatformNotificationSeverity.Success);
         }
         catch (OperationCanceledException)
         {
             StatusText = Localizer.T("Search.Cancelled");
+            Notify(Localizer.T("Notify.ConversionTitle"), StatusText, PlatformNotificationSeverity.Warning);
         }
         finally
         {
@@ -1365,12 +1520,17 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (outcome.Canceled)
             {
                 StatusText = Localizer.T("Search.Cancelled");
+                Notify(Localizer.T("Notify.RenameTitle"), StatusText, PlatformNotificationSeverity.Warning);
                 return;
             }
 
             StatusText = outcome.Failed > 0
                 ? Localizer.F("Status.FileNameConvertedPartial", outcome.Renamed, outcome.Failed)
                 : Localizer.F("Status.FileNameConverted", outcome.Renamed);
+            Notify(
+                Localizer.T("Notify.RenameTitle"),
+                StatusText,
+                outcome.Failed > 0 ? PlatformNotificationSeverity.Warning : PlatformNotificationSeverity.Success);
         }
         catch (OperationCanceledException)
         {
@@ -1495,7 +1655,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void SaveSettings() => _settingsStore.Save(Settings);
+    public void SaveSettings()
+    {
+        if (!Settings.Ui.NotificationsEnabled)
+            DisposePlatformProgress();
+        _settingsStore.Save(Settings);
+    }
 
     private static TagQuery QueryOf(TrackRowViewModel row) => new()
     {
@@ -1654,6 +1819,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _autoMatchCts = cts;
         var token = cts.Token;
         var done = 0;
+        StartProgress(Localizer.T("Progress.FetchCoversTitle"), list.Count);
 
         try
         {
@@ -1672,17 +1838,27 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
                 processed++;
                 StatusText = Localizer.F("Status.FetchingCovers", processed, list.Count, item.Row.FileName);
-                if (item.Row.IsDisposed) continue;
-
-                if (item.Error is { } error)
+                try
                 {
-                    item.Row.ErrorText = error.Message;
-                    continue;
-                }
+                    if (item.Row.IsDisposed) continue;
 
-                if (item.Bytes is not null && item.Mime is not null &&
-                    item.Row.SetCover(item.Bytes, item.Mime, spoolToDisk: true))
-                    done++;
+                    if (item.Error is { } error)
+                    {
+                        item.Row.ErrorText = error.Message;
+                        continue;
+                    }
+
+                    if (item.Bytes is not null && item.Mime is not null &&
+                        item.Row.SetCover(item.Bytes, item.Mime, spoolToDisk: true))
+                        done++;
+                }
+                finally
+                {
+                    ReportProgress(
+                        processed,
+                        item.Row.FileName,
+                        Localizer.F("Status.CoversFetched", done, list.Count));
+                }
             }
 
             async Task<(TrackRowViewModel Row, byte[]? Bytes, string? Mime, Exception? Error, bool Canceled)> FetchCoverAsync(
@@ -1718,10 +1894,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             StatusText = canceled
                 ? Localizer.T("Search.Cancelled")
                 : Localizer.F("Status.CoversFetched", done, list.Count);
+            Notify(
+                Localizer.T("Notify.CoversTitle"),
+                StatusText,
+                canceled ? PlatformNotificationSeverity.Warning : done > 0 ? PlatformNotificationSeverity.Success : PlatformNotificationSeverity.Info);
             return done;
         }
         finally
         {
+            FinishProgress();
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
             IsAutoMatching = false;
@@ -1741,6 +1922,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _autoMatchCts = cts;
         var token = cts.Token;
         var done = 0;
+        StartProgress(Localizer.T("Progress.FetchLyricsTitle"), list.Count);
 
         try
         {
@@ -1759,18 +1941,28 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
                 processed++;
                 StatusText = Localizer.F("Status.FetchingLyrics", processed, list.Count, item.Row.FileName);
-                if (item.Row.IsDisposed) continue;
-
-                if (item.Error is { } error)
+                try
                 {
-                    item.Row.ErrorText = error.Message;
-                    continue;
+                    if (item.Row.IsDisposed) continue;
+
+                    if (item.Error is { } error)
+                    {
+                        item.Row.ErrorText = error.Message;
+                        continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(item.Lyrics) && string.IsNullOrWhiteSpace(item.Row.Lyrics))
+                    {
+                        item.Row.Lyrics = item.Lyrics;
+                        done++;
+                    }
                 }
-
-                if (!string.IsNullOrWhiteSpace(item.Lyrics) && string.IsNullOrWhiteSpace(item.Row.Lyrics))
+                finally
                 {
-                    item.Row.Lyrics = item.Lyrics;
-                    done++;
+                    ReportProgress(
+                        processed,
+                        item.Row.FileName,
+                        Localizer.F("Status.LyricsFetched", done, list.Count));
                 }
             }
 
@@ -1802,10 +1994,15 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             StatusText = canceled
                 ? Localizer.T("Search.Cancelled")
                 : Localizer.F("Status.LyricsFetched", done, list.Count);
+            Notify(
+                Localizer.T("Notify.LyricsTitle"),
+                StatusText,
+                canceled ? PlatformNotificationSeverity.Warning : done > 0 ? PlatformNotificationSeverity.Success : PlatformNotificationSeverity.Info);
             return done;
         }
         finally
         {
+            FinishProgress();
             if (ReferenceEquals(_autoMatchCts, cts))
                 _autoMatchCts = null;
             IsAutoMatching = false;

@@ -350,6 +350,10 @@
                       <CheckBox x:Name="TrayBox" Content="{loc:Tr Key=Settings.CloseToTray}" />
                       <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.CloseToTrayHint}" />
                     </StackPanel>
+                    <StackPanel Spacing="4">
+                      <CheckBox x:Name="NotificationsBox" Content="{loc:Tr Key=Settings.Notifications}" />
+                      <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.NotificationsHint}" />
+                    </StackPanel>
                   </StackPanel>
                 </Border>
 

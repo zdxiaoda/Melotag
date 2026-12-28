@@ -93,6 +93,9 @@ public sealed class UiSettings
 
     /// <summary>关闭窗口时隐藏到托盘而不是退出（仅桌面端）。</summary>
     public bool CloseToTray { get; set; }
+
+    /// <summary>是否发送系统通知（任务完成、错误和 Android 任务进度）；默认开启。</summary>
+    public bool NotificationsEnabled { get; set; } = true;
 }
 
 public sealed class AppSettings

@@ -5,6 +5,7 @@ using Melotag.Core.Models;
 using Melotag.Core.Services;
 using Melotag.Core.Sources;
 using Melotag.Storage;
+using Melotag.UI.Platform;
 using Melotag.UI.ViewModels;
 
 public class MainWindowViewModelTests
@@ -80,10 +81,168 @@ public class MainWindowViewModelTests
         Assert.False(vm.HasUnsavedChanges);
     }
 
-    private static (MainWindowViewModel Vm, FakeTagStore Store) CreateVm()
+    [Fact]
+    public void Notify_UsesPlatformSystemNotification()
+    {
+        var (vm, _) = CreateVm();
+        var fake = new FakeNotifications();
+        var previous = PlatformServices.Notifications;
+        PlatformServices.Notifications = fake;
+        try
+        {
+            vm.Notify("title", "message", PlatformNotificationSeverity.Warning);
+
+            Assert.Equal("title", fake.LastTitle);
+            Assert.Equal("message", fake.LastMessage);
+            Assert.Equal(PlatformNotificationSeverity.Warning, fake.LastSeverity);
+        }
+        finally
+        {
+            PlatformServices.Notifications = previous;
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void Notify_Disabled_DoesNotSendSystemNotification_AndKeepsStatusBarText()
+    {
+        var (vm, _) = CreateVm(settings => settings.Ui.NotificationsEnabled = false);
+        var fake = new FakeNotifications();
+        var previous = PlatformServices.Notifications;
+        PlatformServices.Notifications = fake;
+        try
+        {
+            vm.StatusText = "已保存 2 个文件";
+            vm.Notify("title", vm.StatusText, PlatformNotificationSeverity.Success);
+
+            Assert.Null(fake.LastTitle);
+            Assert.True(vm.HasStatusBarText);
+            Assert.Equal("已保存 2 个文件", vm.StatusBarText);
+        }
+        finally
+        {
+            PlatformServices.Notifications = previous;
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void Notify_EnabledByDefault()
+    {
+        Assert.True(new AppSettings().Ui.NotificationsEnabled);
+    }
+
+    [Fact]
+    public void Notify_WithoutPlatformNotification_IsNoOp()
+    {
+        var (vm, _) = CreateVm();
+        var previous = PlatformServices.Notifications;
+        PlatformServices.Notifications = null;
+        try
+        {
+            vm.Notify("title", "message");
+        }
+        finally
+        {
+            PlatformServices.Notifications = previous;
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void StatusBarText_HidesReadyAndNotifiedStatus_ButKeepsUncoveredHints()
+    {
+        var (vm, _) = CreateVm();
+        var fake = new FakeNotifications();
+        var previous = PlatformServices.Notifications;
+        PlatformServices.Notifications = fake;
+        try
+        {
+            Assert.False(vm.HasStatusBarText);
+
+            vm.StatusText = "请先选择文件";
+            Assert.True(vm.HasStatusBarText);
+            Assert.Equal("请先选择文件", vm.StatusBarText);
+
+            vm.Notify("title", "请先选择文件");
+            Assert.False(vm.HasStatusBarText);
+        }
+        finally
+        {
+            PlatformServices.Notifications = previous;
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void StatusBarText_KeptWhenSystemNotificationFails()
+    {
+        var (vm, _) = CreateVm();
+        var fake = new FakeNotifications { Result = false };
+        var previous = PlatformServices.Notifications;
+        PlatformServices.Notifications = fake;
+        try
+        {
+            vm.StatusText = "保存失败";
+            vm.Notify("title", "保存失败", PlatformNotificationSeverity.Error);
+
+            Assert.True(vm.HasStatusBarText);
+            Assert.Equal("保存失败", vm.StatusBarText);
+        }
+        finally
+        {
+            PlatformServices.Notifications = previous;
+            vm.Dispose();
+        }
+    }
+
+    [Fact]
+    public void StatusBarText_HiddenWhileProgressIsActive()
+    {
+        var (vm, _) = CreateVm();
+        vm.Progress.Start("title", 2, () => { });
+        vm.StatusText = "加载中";
+
+        Assert.False(vm.HasStatusBarText);
+
+        vm.Progress.Finish();
+        Assert.True(vm.HasStatusBarText);
+        Assert.Equal("加载中", vm.StatusBarText);
+        vm.Dispose();
+    }
+
+    [Fact]
+    public void Progress_TracksCountsAndBackgroundPill()
+    {
+        var progress = new OperationProgressViewModel();
+        progress.Start("Auto-match", 4, () => { });
+
+        Assert.True(progress.IsActive);
+        Assert.True(progress.ShowPill);
+        Assert.Equal(0, progress.Percent);
+
+        progress.IsDialogOpen = true;
+        Assert.False(progress.ShowPill);
+
+        progress.Report(1, "a.flac");
+        Assert.Equal(25d, progress.Percent);
+        Assert.Equal(1, progress.Completed);
+        Assert.Equal(4, progress.Total);
+
+        progress.IsDialogOpen = false;
+        Assert.True(progress.ShowPill);
+
+        progress.Finish();
+        Assert.False(progress.IsActive);
+        Assert.False(progress.ShowPill);
+        Assert.False(progress.CanCancel);
+    }
+
+    private static (MainWindowViewModel Vm, FakeTagStore Store) CreateVm(Action<AppSettings>? configure = null)
     {
         var store = new FakeTagStore();
         var settings = new AppSettings();
+        configure?.Invoke(settings);
         var vm = new MainWindowViewModel(
             store,
             new TagSearchService([]),
@@ -162,5 +321,22 @@ public class MainWindowViewModelTests
         public string SettingsPath => "";
         public AppSettings Load() => new();
         public void Save(AppSettings settings) { }
+    }
+
+    private sealed class FakeNotifications : IPlatformNotifications
+    {
+        public string? LastTitle { get; private set; }
+        public string? LastMessage { get; private set; }
+        public PlatformNotificationSeverity LastSeverity { get; private set; }
+        public bool Result { get; init; } = true;
+
+        public Task<bool> ShowAsync(string title, string message,
+            PlatformNotificationSeverity severity = PlatformNotificationSeverity.Info)
+        {
+            LastTitle = title;
+            LastMessage = message;
+            LastSeverity = severity;
+            return Task.FromResult(Result);
+        }
     }
 }

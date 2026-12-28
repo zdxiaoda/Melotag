@@ -1,6 +1,5 @@
 namespace Melotag.UI.Dialogs;
 
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -16,7 +15,6 @@ public partial class SettingsDialog : ModalView
 {
     public sealed record LanguageOption(string Code, string Label);
     public sealed record ThemeOption(string Code, string Label);
-    public sealed record CountryOption(string Code, string Display);
     public sealed record SourceIntroRow(string Name, string Description);
 
     private static readonly string[] SourceIntroIds =
@@ -53,7 +51,7 @@ public partial class SettingsDialog : ModalView
         var countryCode = string.IsNullOrWhiteSpace(settings.Sources.ITunesCountry)
             ? "CN"
             : settings.Sources.ITunesCountry.Trim().ToUpperInvariant();
-        var countries = CreateCountryOptions(countryCode);
+        var countries = ITunesRegionOptions.Create(countryCode);
         CountryBox.ItemsSource = countries;
         CountryBox.SelectedItem = countries.FirstOrDefault(o =>
             string.Equals(o.Code, countryCode, StringComparison.OrdinalIgnoreCase)) ?? countries[0];
@@ -132,6 +130,8 @@ public partial class SettingsDialog : ModalView
         TrayBox.IsChecked = settings.Ui.CloseToTray;
         var desktop = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime;
         TrayRow.IsVisible = desktop;
+
+        NotificationsBox.IsChecked = settings.Ui.NotificationsEnabled;
     }
 
     /// <summary>窄屏（手机）下标签页改放顶部，并且标签头只保留图标。</summary>
@@ -163,35 +163,6 @@ public partial class SettingsDialog : ModalView
         }
     }
 
-    private static List<CountryOption> CreateCountryOptions(string currentCode)
-    {
-        var options = CultureInfo.GetCultures(CultureTypes.SpecificCultures)
-            .Select(culture =>
-            {
-                try
-                {
-                    return new RegionInfo(culture.Name);
-                }
-                catch (ArgumentException)
-                {
-                    return null;
-                }
-            })
-            .Where(region => region is not null && region.TwoLetterISORegionName.Length == 2)
-            .GroupBy(region => region!.TwoLetterISORegionName, StringComparer.OrdinalIgnoreCase)
-            .Select(group => new CountryOption(
-                group.Key,
-                $"{group.Key} — {(string.IsNullOrWhiteSpace(group.First()!.DisplayName) ? group.First()!.EnglishName : group.First()!.DisplayName)}"))
-            .OrderBy(option => option.Code, StringComparer.Ordinal)
-            .ToList();
-
-        if (options.All(option =>
-                !string.Equals(option.Code, currentCode, StringComparison.OrdinalIgnoreCase)))
-            options.Insert(0, new CountryOption(currentCode, currentCode));
-
-        return options;
-    }
-
     private void OnOriginalCoverChanged(object? sender, RoutedEventArgs e) => UpdatePictureLimitsEnabled();
 
     /// <summary>保留原图时，缩放/体积上限不生效。</summary>
@@ -218,7 +189,7 @@ public partial class SettingsDialog : ModalView
 
         _settings.Sources.LastFmApiKey = LastFmKeyBox.Text?.Trim() ?? "";
         _settings.Sources.ProxyUrl = proxy;
-        _settings.Sources.ITunesCountry = (CountryBox.SelectedItem as CountryOption)?.Code ?? "CN";
+        _settings.Sources.ITunesCountry = (CountryBox.SelectedItem as ITunesRegionOption)?.Code ?? "CN";
 
         _settings.Sources.Tags = TagSources.GetOrderedIds();
         _settings.Sources.Pictures = CoverSources.GetOrderedIds();
@@ -246,6 +217,7 @@ public partial class SettingsDialog : ModalView
 
         _settings.Ui.UseCompactRows = CompactBox.IsChecked == true;
         _settings.Ui.CloseToTray = TrayBox.IsChecked == true;
+        _settings.Ui.NotificationsEnabled = NotificationsBox.IsChecked == true;
 
         _settings.Ui.Theme = (ThemeBox.SelectedItem as ThemeOption)?.Code ?? "System";
         if (Application.Current is { } app)

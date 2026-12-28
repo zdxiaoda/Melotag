@@ -1,0 +1,132 @@
+<UserControl
+             xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Melotag.UI.Localization"
+             x:Class="Melotag.UI.Dialogs.ProgressDialog">
+
+  <UserControl.Styles>
+    <Style Selector="UserControl.narrow Grid.pad">
+      <Setter Property="Margin" Value="10" />
+    </Style>
+    <Style Selector="Grid.body">
+      <Setter Property="Margin" Value="24,20,24,22" />
+    </Style>
+    <Style Selector="UserControl.narrow Grid.body">
+      <Setter Property="Margin" Value="18,16,18,18" />
+    </Style>
+    <Style Selector="TextBlock.heroTitle">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="UserControl.narrow TextBlock.heroTitle">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="TextBlock.percent">
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="UserControl.narrow TextBlock.percent">
+      <Setter Property="FontSize" Value="24" />
+    </Style>
+    <Style Selector="Border.heroIcon">
+      <Setter Property="Width" Value="62" />
+      <Setter Property="Height" Value="62" />
+      <Setter Property="CornerRadius" Value="18" />
+    </Style>
+    <Style Selector="UserControl.narrow Border.heroIcon">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <Style Selector="Border.heroIcon icons|IconGlyph">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+    </Style>
+    <Style Selector="UserControl.narrow Border.heroIcon icons|IconGlyph">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+  </UserControl.Styles>
+
+  <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
+          BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+          BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+    <Grid RowDefinitions="Auto,*">
+
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10,12,6"
+              BorderThickness="0,0,0,1"
+              BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconAutoMatch}" /></Border>
+          <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="16" FontWeight="SemiBold"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="2" Classes="dialogClose" Click="OnBackground"
+                  ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
+            <icons:IconGlyph Data="{StaticResource IconClose}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                    VerticalScrollBarVisibility="Auto">
+        <Grid Classes="pad body"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="18">
+
+          <!-- 图标 + 标题 + 当前文件 + 大号百分比 -->
+          <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+            <Border Classes="heroIcon"
+                    Background="{DynamicResource AccentSurfaceBrush}"
+                    BorderBrush="{DynamicResource AccentSurfaceHoverBrush}" BorderThickness="1"
+                    VerticalAlignment="Center">
+              <icons:IconGlyph Stretch="Uniform"
+                               Stroke="{DynamicResource AccentTextBrush}"
+                               StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                               Data="{StaticResource IconAutoMatch}" />
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+              <TextBlock Classes="heroTitle" Text="{Binding Title}"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" FontSize="13" Opacity="0.68"
+                         TextTrimming="CharacterEllipsis" TextWrapping="Wrap"
+                         MinHeight="18" IsVisible="{Binding HasDetail}" />
+            </StackPanel>
+
+            <TextBlock Grid.Column="2" Classes="percent" Text="{Binding PercentText}"
+                       Foreground="{DynamicResource AccentTextBrush}"
+                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+          </Grid>
+
+          <ProgressBar Grid.Row="1" Minimum="0" Maximum="100" Value="{Binding Percent}"
+                       IsIndeterminate="{Binding IsIndeterminate}"
+                       Height="12" MinHeight="12" CornerRadius="6" />
+
+          <Border Grid.Row="2" Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
+                  BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                  CornerRadius="10" Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Text="{Binding Secondary}" FontSize="12" Opacity="0.78"
+                         VerticalAlignment="Center" TextWrapping="Wrap"
+                         IsVisible="{Binding HasSecondary}" />
+              <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="13" FontWeight="SemiBold"
+                         VerticalAlignment="Center" HorizontalAlignment="Right" />
+            </Grid>
+          </Border>
+
+          <TextBlock Grid.Row="3" Classes="hint" TextWrapping="Wrap"
+                     Text="{loc:Tr Key=Progress.BackgroundHint}" />
+
+          <Grid Grid.Row="4" x:Name="ButtonsGrid"
+                ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Button Grid.Column="1" x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}"
+                    Command="{Binding CancelCommand}" IsEnabled="{Binding CanCancel}"
+                    MinWidth="88" Padding="14,7" />
+            <Button Grid.Column="2" x:Name="BackgroundButton" Content="{loc:Tr Key=Progress.BackgroundButton}"
+                    Click="OnBackground" Classes="accent"
+                    MinWidth="116" Padding="14,7" />
+          </Grid>
+        </Grid>
+      </ScrollViewer>
+    </Grid>
+  </Border>
+</UserControl>

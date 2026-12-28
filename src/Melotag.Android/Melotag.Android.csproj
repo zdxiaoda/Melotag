@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Labs.Notifications" Version="12.2.0" />
   </ItemGroup>
 
   <ItemGroup>

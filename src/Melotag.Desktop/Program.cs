@@ -3,6 +3,7 @@ namespace Melotag.Desktop;
 using System.Runtime.InteropServices;
 using System.Text;
 using Avalonia;
+using Avalonia.Labs.Notifications;
 using Melotag.UI.Platform;
 
 internal static class Program
@@ -19,6 +20,7 @@ internal static class Program
         UI.App.StartupPaths = args;
         // 指纹解码是平台差异（Windows Media Foundation / Linux GStreamer），必须在 App 装配源之前注入。
         PlatformServices.Fingerprinter = new Audio.DesktopFingerprinter();
+        PlatformServices.Notifications = new DesktopNotifications();
         PlatformServices.UpdatesDisabledByStore = IsPackagedWindowsApp();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }
@@ -41,7 +43,14 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp()
     {
         var builder = AppBuilder.Configure<UI.App>()
-            .UsePlatformDetect();
+            .UsePlatformDetect()
+            .WithAppNotifications(new AppNotificationOptions
+            {
+                AppName = "Melotag",
+                AppUserModelId = "io.melotag.app",
+                AppId = "io.melotag.app",
+                Channels = DesktopNotifications.CreateChannels(),
+            });
 
         // Linux 用应用自绘标题栏（GNOME 默认标题栏与应用配色割裂）。这是 Avalonia 12 的实验特性，
         // 只在 Linux 下开启，Windows / macOS 仍由系统绘制。

@@ -3,6 +3,7 @@ namespace Melotag.UI.Dialogs;
 using Avalonia.Controls;
 using Melotag.Core.Models;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.ViewModels;
 
 /// <summary>桌面与移动端共用的对话框流程，避免两个 Shell 各写一份。</summary>
@@ -108,12 +109,59 @@ public static class TrackDialogs
 
         vm.Settings.Search.AutoApplyThreshold = options.Threshold;
         vm.SaveSettings();
-        await vm.AutoMatchAsync(rows, options);
+
+        var runTask = vm.AutoMatchAsync(rows, options);
+        var backgrounded = false;
+        if (vm.Progress.IsActive)
+        {
+            var result = await ShowProgressDialogAsync(owner, vm);
+            if (vm.Progress.IsActive && result is not ProgressDialogResult.Completed)
+            {
+                backgrounded = true;
+                NotifyMovedToBackground(vm);
+            }
+        }
+
+        await runTask;
 
         // 有低置信度候选时直接把确认队列弹出来，避免用户只看到状态栏「待确认」却不知道去哪确认。
-        if (vm.HasReviewQueue)
+        // 已转入后台的任务不强行打断用户，完成时发系统通知，待确认项可稍后从状态栏打开。
+        if (!backgrounded && vm.HasReviewQueue)
             await ShowMatchReviewAsync(owner, vm);
     }
+
+    /// <summary>从状态栏进度胶囊重新打开前台进度弹窗。</summary>
+    public static async Task ShowProgressAsync(TopLevel? owner, MainWindowViewModel vm)
+    {
+        if (!vm.Progress.IsActive) return;
+
+        var result = await ShowProgressDialogAsync(owner, vm);
+        if (vm.Progress.IsActive && result is not ProgressDialogResult.Completed)
+            NotifyMovedToBackground(vm);
+    }
+
+    private static async Task<object?> ShowProgressDialogAsync(TopLevel? owner, MainWindowViewModel vm)
+    {
+        if (!vm.Progress.IsActive || vm.Progress.IsDialogOpen) return ProgressDialogResult.Completed;
+
+        vm.Progress.IsDialogOpen = true;
+        var dialog = new ProgressDialog(vm.Progress);
+        try
+        {
+            return await ModalHost.ShowAsync(owner, dialog, vm.Progress.Title, 580, 400);
+        }
+        finally
+        {
+            if (vm.Progress.IsActive)
+                vm.Progress.IsDialogOpen = false;
+        }
+    }
+
+    private static void NotifyMovedToBackground(MainWindowViewModel vm) =>
+        vm.Notify(
+            Localizer.T("Notify.AutoMatchBackgroundedTitle"),
+            Localizer.T("Notify.AutoMatchBackgroundedMessage"),
+            PlatformNotificationSeverity.Info);
 
     /// <summary>打开低置信度候选的确认队列。</summary>
     public static async Task ShowMatchReviewAsync(TopLevel? owner, MainWindowViewModel vm)

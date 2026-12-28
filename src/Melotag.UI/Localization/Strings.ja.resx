@@ -370,9 +370,6 @@
   <data name="Exit.UnsavedMessage" xml:space="preserve">
     <value>{0} 件のファイルに未保存の変更があります。保存して終了しますか？</value>
   </data>
-  <data name="Exit.Hint" xml:space="preserve">
-    <value>未保存の変更があります。</value>
-  </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
     <value>保存して終了</value>
   </data>
@@ -1611,5 +1608,71 @@
   </data>
   <data name="History.ClearFailed" xml:space="preserve">
     <value>履歴のクリアに失敗しました：{0}</value>
+  </data>
+  <data name="Progress.AutoMatchTitle" xml:space="preserve">
+    <value>自動マッチ</value>
+  </data>
+  <data name="Progress.FetchCoversTitle" xml:space="preserve">
+    <value>カバー取得</value>
+  </data>
+  <data name="Progress.FetchLyricsTitle" xml:space="preserve">
+    <value>歌詞取得</value>
+  </data>
+  <data name="Progress.Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Progress.BackgroundPill" xml:space="preserve">
+    <value>{0} {1}/{2} · 進捗を表示</value>
+  </data>
+  <data name="Progress.BackgroundButton" xml:space="preserve">
+    <value>バックグラウンドで実行</value>
+  </data>
+  <data name="Progress.BackgroundHint" xml:space="preserve">
+    <value>バックグラウンドに移行してもタスクは継続し、完了時に通知します。ステータスバーからいつでも進捗を開けます。</value>
+  </data>
+  <data name="Progress.AutoMatchStats" xml:space="preserve">
+    <value>適用 {0} · 要確認 {1} · 失敗 {2}</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedTitle" xml:space="preserve">
+    <value>タスクをバックグラウンドへ</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedMessage" xml:space="preserve">
+    <value>タスクはバックグラウンドで継続中です。完了時に通知します。</value>
+  </data>
+  <data name="Notify.CoversTitle" xml:space="preserve">
+    <value>カバー取得</value>
+  </data>
+  <data name="Notify.LyricsTitle" xml:space="preserve">
+    <value>歌詞取得</value>
+  </data>
+  <data name="Notify.SaveTitle" xml:space="preserve">
+    <value>ファイル保存</value>
+  </data>
+  <data name="Notify.ImportTitle" xml:space="preserve">
+    <value>ファイル読み込み</value>
+  </data>
+  <data name="Notify.ReloadTitle" xml:space="preserve">
+    <value>再読み込み</value>
+  </data>
+  <data name="Notify.RenameTitle" xml:space="preserve">
+    <value>名前変更</value>
+  </data>
+  <data name="Notify.ConversionTitle" xml:space="preserve">
+    <value>簡繁変換</value>
+  </data>
+  <data name="Notify.UpdateTitle" xml:space="preserve">
+    <value>新しいバージョンがあります</value>
+  </data>
+  <data name="Progress.ViewProgress" xml:space="preserve">
+    <value>進捗を表示</value>
+  </data>
+  <data name="Exit.SaveHint" xml:space="preserve">
+    <value>編集内容を失わないよう、先に保存することをおすすめします。</value>
+  </data>
+  <data name="Settings.Notifications" xml:space="preserve">
+    <value>システム通知</value>
+  </data>
+  <data name="Settings.NotificationsHint" xml:space="preserve">
+    <value>タスク完了・エラー・Android の進捗をシステム通知で表示します。オフにしてもアプリ内で進捗と結果を確認できます。</value>
   </data>
 </root>

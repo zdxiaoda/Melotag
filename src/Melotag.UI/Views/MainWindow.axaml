@@ -413,8 +413,12 @@
             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
       <Grid ColumnDefinitions="Auto,*,Auto">
         <TextBlock Grid.Column="0" Text="{Binding CountText}" Opacity="0.8" />
-        <TextBlock Grid.Column="1" Text="{Binding StatusText}" Margin="16,0" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Text="{Binding StatusBarText}" IsVisible="{Binding HasStatusBarText}"
+                   Margin="16,0" TextTrimming="CharacterEllipsis" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Content="{Binding Progress.PillText}" Click="OnShowProgress"
+                  IsVisible="{Binding Progress.ShowPill}" Padding="8,2" FontSize="11"
+                  ToolTip.Tip="{loc:Tr Key=Progress.ViewProgress}" />
           <Button Content="{loc:Tr Key=Status.ReviewQueue}" Click="OnReviewQueue"
                   IsVisible="{Binding HasReviewQueue}" Padding="8,2" FontSize="11" />
           <Button Content="{loc:Tr Key=Button.Cancel}" Command="{Binding CancelAutoMatchCommand}"

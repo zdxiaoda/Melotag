@@ -2,25 +2,57 @@
              xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Melotag.UI.Localization"
-              x:Class="Melotag.UI.Dialogs.ExitConfirmDialog">
+             x:Class="Melotag.UI.Dialogs.ExitConfirmDialog">
 
   <UserControl.Styles>
     <Style Selector="UserControl.narrow Grid.pad">
-      <Setter Property="Margin" Value="8" />
+      <Setter Property="Margin" Value="10" />
+    </Style>
+    <Style Selector="Grid.body">
+      <Setter Property="Margin" Value="24,20,24,22" />
+    </Style>
+    <Style Selector="UserControl.narrow Grid.body">
+      <Setter Property="Margin" Value="18,16,18,18" />
+    </Style>
+    <Style Selector="Border.heroIcon">
+      <Setter Property="Width" Value="62" />
+      <Setter Property="Height" Value="62" />
+      <Setter Property="CornerRadius" Value="18" />
+    </Style>
+    <Style Selector="UserControl.narrow Border.heroIcon">
+      <Setter Property="Width" Value="48" />
+      <Setter Property="Height" Value="48" />
+      <Setter Property="CornerRadius" Value="14" />
+    </Style>
+    <Style Selector="Border.heroIcon icons|IconGlyph">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+    </Style>
+    <Style Selector="UserControl.narrow Border.heroIcon icons|IconGlyph">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+    <Style Selector="TextBlock.heroMessage">
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="UserControl.narrow TextBlock.heroMessage">
+      <Setter Property="FontSize" Value="16" />
     </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
           BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
-          BorderThickness="1" CornerRadius="10" ClipToBounds="True">
+          BorderThickness="1" CornerRadius="14" ClipToBounds="True">
     <Grid RowDefinitions="Auto,*">
 
-      <Border x:Name="HeaderBar" Grid.Row="0" Padding="14,10"
+      <Border x:Name="HeaderBar" Grid.Row="0" Padding="16,10,12,6"
               BorderThickness="0,0,0,1"
               BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
           <Border Classes="dialogIcon"><icons:IconGlyph Data="{StaticResource IconExit}" /></Border>
-          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.ExitConfirm}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{loc:Tr Key=Dialog.ExitConfirm}" FontSize="16" FontWeight="SemiBold"
+                     VerticalAlignment="Center" />
           <Button Grid.Column="2" Classes="dialogClose" Click="OnCancel"
                   ToolTip.Tip="{loc:Tr Key=Button.Close}" AutomationProperties.Name="{loc:Tr Key=Button.Close}">
             <icons:IconGlyph Data="{StaticResource IconClose}" />
@@ -28,16 +60,47 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="*,Auto" RowSpacing="18">
-        <StackPanel Grid.Row="0" Spacing="8">
-          <TextBlock x:Name="MessageText" TextWrapping="Wrap" FontSize="14" />
-          <TextBlock Text="{loc:Tr Key=Exit.Hint}" Opacity="0.7" FontSize="12" TextWrapping="Wrap" />
-        </StackPanel>
+      <Grid Grid.Row="1" Classes="pad body"
+            RowDefinitions="Auto,Auto,Auto" RowSpacing="18">
 
-        <Grid Grid.Row="1" x:Name="ButtonsGrid" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
-          <Button Grid.Column="1" x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
-          <Button Grid.Column="2" x:Name="WithoutSaveButton" Content="{loc:Tr Key=Exit.ExitWithoutSave}" Click="OnExitWithoutSave" />
-          <Button Grid.Column="3" x:Name="SaveButton" Content="{loc:Tr Key=Exit.SaveAndExit}" Click="OnSaveAndExit" Classes="accent" />
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="16">
+          <Border Classes="heroIcon"
+                  Background="{DynamicResource AccentSurfaceBrush}"
+                  BorderBrush="{DynamicResource AccentSurfaceHoverBrush}" BorderThickness="1"
+                  VerticalAlignment="Center">
+            <icons:IconGlyph Stretch="Uniform"
+                             Stroke="{DynamicResource AccentTextBrush}"
+                             StrokeThickness="1.9" StrokeLineCap="Round" StrokeJoin="Round"
+                             Data="{StaticResource IconExit}" />
+          </Border>
+
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+            <TextBlock Classes="heroMessage" x:Name="MessageText" TextWrapping="Wrap" />
+          </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                CornerRadius="10" Padding="14,10">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <icons:IconGlyph Width="18" Height="18" Stretch="Uniform"
+                             Stroke="{DynamicResource AccentTextBrush}"
+                             StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round"
+                             Data="{StaticResource IconInfo}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{loc:Tr Key=Exit.SaveHint}" FontSize="12" Opacity="0.78"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" x:Name="ButtonsGrid" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+          <Button Grid.Column="1" x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}"
+                  Click="OnCancel" MinWidth="88" Padding="14,7" />
+          <Button Grid.Column="2" x:Name="WithoutSaveButton" Content="{loc:Tr Key=Exit.ExitWithoutSave}"
+                  Click="OnExitWithoutSave" Foreground="{DynamicResource StatusFailedBrush}"
+                  MinWidth="116" Padding="14,7" />
+          <Button Grid.Column="3" x:Name="SaveButton" Content="{loc:Tr Key=Exit.SaveAndExit}"
+                  Click="OnSaveAndExit" Classes="accent"
+                  MinWidth="116" Padding="14,7" />
         </Grid>
       </Grid>
     </Grid>

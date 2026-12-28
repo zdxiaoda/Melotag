@@ -370,9 +370,6 @@
   <data name="Exit.UnsavedMessage" xml:space="preserve">
     <value>有 {0} 个文件的修改尚未保存。要保存后退出吗？</value>
   </data>
-  <data name="Exit.Hint" xml:space="preserve">
-    <value>有未保存的修改。</value>
-  </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
     <value>保存并退出</value>
   </data>
@@ -1611,5 +1608,71 @@
   </data>
   <data name="History.ClearFailed" xml:space="preserve">
     <value>清空历史记录失败：{0}</value>
+  </data>
+  <data name="Progress.AutoMatchTitle" xml:space="preserve">
+    <value>自动匹配</value>
+  </data>
+  <data name="Progress.FetchCoversTitle" xml:space="preserve">
+    <value>获取封面</value>
+  </data>
+  <data name="Progress.FetchLyricsTitle" xml:space="preserve">
+    <value>获取歌词</value>
+  </data>
+  <data name="Progress.Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Progress.BackgroundPill" xml:space="preserve">
+    <value>{0} {1}/{2} · 查看进度</value>
+  </data>
+  <data name="Progress.BackgroundButton" xml:space="preserve">
+    <value>后台运行</value>
+  </data>
+  <data name="Progress.BackgroundHint" xml:space="preserve">
+    <value>转入后台后任务会继续运行，完成时会通知你；也可随时点击状态栏查看进度。</value>
+  </data>
+  <data name="Progress.AutoMatchStats" xml:space="preserve">
+    <value>已应用 {0} · 待确认 {1} · 失败 {2}</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedTitle" xml:space="preserve">
+    <value>任务已转入后台</value>
+  </data>
+  <data name="Notify.AutoMatchBackgroundedMessage" xml:space="preserve">
+    <value>任务仍在后台继续，完成时会通知你。</value>
+  </data>
+  <data name="Notify.CoversTitle" xml:space="preserve">
+    <value>获取封面</value>
+  </data>
+  <data name="Notify.LyricsTitle" xml:space="preserve">
+    <value>获取歌词</value>
+  </data>
+  <data name="Notify.SaveTitle" xml:space="preserve">
+    <value>保存文件</value>
+  </data>
+  <data name="Notify.ImportTitle" xml:space="preserve">
+    <value>导入文件</value>
+  </data>
+  <data name="Notify.ReloadTitle" xml:space="preserve">
+    <value>重新读取</value>
+  </data>
+  <data name="Notify.RenameTitle" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="Notify.ConversionTitle" xml:space="preserve">
+    <value>简繁转换</value>
+  </data>
+  <data name="Notify.UpdateTitle" xml:space="preserve">
+    <value>发现新版本</value>
+  </data>
+  <data name="Progress.ViewProgress" xml:space="preserve">
+    <value>查看进度</value>
+  </data>
+  <data name="Exit.SaveHint" xml:space="preserve">
+    <value>建议先保存修改，避免丢失编辑内容。</value>
+  </data>
+  <data name="Settings.Notifications" xml:space="preserve">
+    <value>系统通知</value>
+  </data>
+  <data name="Settings.NotificationsHint" xml:space="preserve">
+    <value>任务完成、出错和 Android 任务进度通过系统通知提醒；关闭后仍可在应用内查看进度和结果。</value>
   </data>
 </root>

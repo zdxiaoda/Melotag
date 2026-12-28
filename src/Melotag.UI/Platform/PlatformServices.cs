@@ -14,10 +14,48 @@ public interface IFilePickerPlatform
     Task<IReadOnlyList<IFileHandle>> PickFolderAsync(TopLevel top, Func<string, bool>? filter = null);
 }
 
+public enum PlatformNotificationSeverity
+{
+    Info,
+    Success,
+    Warning,
+    Error,
+}
+
+/// <summary>各平台通知渠道 ID；由桌面与 Android 启动时注册到 Avalonia.Labs.Notifications。</summary>
+public static class PlatformNotificationChannels
+{
+    public const string Default = "melotag_default";
+    public const string Warning = "melotag_warning";
+    public const string Error = "melotag_error";
+    public const string Progress = "melotag_progress";
+}
+
+/// <summary>系统通知里的进行中任务（Android 8+ 进度通知 / Android 16 Live Update）。</summary>
+public interface IPlatformProgressNotification : IDisposable
+{
+    void Update(string title, string detail, string secondary,
+        int completed, int total, double percent, bool indeterminate);
+
+    void Finish();
+}
+
+/// <summary>系统通知能力；由各平台头在启动时注入，未注入时通知静默降级。</summary>
+public interface IPlatformNotifications
+{
+    Task<bool> ShowAsync(string title, string message,
+        PlatformNotificationSeverity severity = PlatformNotificationSeverity.Info);
+
+    IPlatformProgressNotification? CreateProgressNotification() => null;
+}
+
 public static class PlatformServices
 {
     /// <summary>平台能力；桌面默认由 Melotag.Storage.FileSystemPlatformHost 提供。</summary>
     public static IPlatformHost Host { get; set; } = new Storage.FileSystemPlatformHost();
+
+    /// <summary>系统通知；各平台头在启动时注入，未注入时通知静默降级。</summary>
+    public static IPlatformNotifications? Notifications { get; set; }
 
     public static IFilePickerPlatform FilePicker { get; set; } = new StorageProviderFilePicker();
 

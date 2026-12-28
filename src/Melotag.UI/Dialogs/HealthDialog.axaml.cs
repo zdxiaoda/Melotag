@@ -175,12 +175,22 @@ public partial class HealthDialog : ModalView
         {
             case HealthIssueKind.MissingCover:
             case HealthIssueKind.SmallCover:
-                await _vm.FetchCoversAsync(rows);
+            {
+                var task = _vm.FetchCoversAsync(rows);
+                if (_vm.Progress.IsActive)
+                    await TrackDialogs.ShowProgressAsync(TopLevel.GetTopLevel(this), _vm);
+                await task;
                 break;
+            }
 
             case HealthIssueKind.MissingLyrics:
-                await _vm.FetchLyricsAsync(rows);
+            {
+                var task = _vm.FetchLyricsAsync(rows);
+                if (_vm.Progress.IsActive)
+                    await TrackDialogs.ShowProgressAsync(TopLevel.GetTopLevel(this), _vm);
+                await task;
                 break;
+            }
 
             case HealthIssueKind.TrackNumberGap:
                 _vm.RenumberTracks(TrackGapGroups(rows));

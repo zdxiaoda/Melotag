@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <resources>
   <string name="app_name">Melotag</string>
+  <string name="notification_channel_default">Activity notifications</string>
+  <string name="notification_channel_warning">Warning notifications</string>
+  <string name="notification_channel_error">Error notifications</string>
+  <string name="notification_channel_progress">Task progress</string>
 </resources>

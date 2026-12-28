@@ -73,6 +73,11 @@ public partial class MainWindow : Window
         RestoreSort();
     }
 
+    private void OnShowProgress(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) _ = TrackDialogs.ShowProgressAsync(this, vm);
+    }
+
     private void LocalizeColumns()
     {
         foreach (var column in TracksGrid.Columns)
@@ -538,6 +543,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             vm.StatusText = Localizer.F("Status.ImportFailed", ex.Message);
+            vm.Notify(Localizer.T("Notify.ImportTitle"), vm.StatusText, PlatformNotificationSeverity.Error);
         }
     }
 
@@ -552,6 +558,7 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             vm.StatusText = Localizer.F("Status.FolderScanFailed", ex.Message);
+            vm.Notify(Localizer.T("Notify.ImportTitle"), vm.StatusText, PlatformNotificationSeverity.Error);
         }
     }
 
@@ -625,7 +632,10 @@ public partial class MainWindow : Window
         var dialog = new RenameDialog(Vm.AllTracks.ToList(), PlatformSafeNamePolicy(), Vm.HistoryStore);
         var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.Rename"), 780, 640);
         if (result is true && dialog.ResultMessage is { Length: > 0 } message)
+        {
             Vm.StatusText = message;
+            Vm.Notify(Localizer.T("Notify.RenameTitle"), message, PlatformNotificationSeverity.Success);
+        }
         Vm.RefreshSort();
     }
 
@@ -934,7 +944,7 @@ public partial class MainWindow : Window
         try
         {
             var dialog = new ExitConfirmDialog(vm.UnsavedCount);
-            var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ExitConfirm"), 480, 280);
+            var result = await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ExitConfirm"), 520, 340);
 
             if (result is not ExitChoice choice || choice == ExitChoice.Cancel)
             {
@@ -954,6 +964,9 @@ public partial class MainWindow : Window
             }
 
             _forceClose = true;
+            // 必须先释放确认框占位，否则 Close() 触发的 OnClosing 会把本次退出当成
+            // “确认框仍打开时再次关闭”而取消，导致保存并退出/不保存退出都没反应。
+            _exitPromptOpen = false;
             Close();
         }
         finally

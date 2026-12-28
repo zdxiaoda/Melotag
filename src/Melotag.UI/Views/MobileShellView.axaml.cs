@@ -146,7 +146,7 @@ public partial class MobileShellView : UserControl
         try
         {
             var dialog = new ExitConfirmDialog(vm.UnsavedCount);
-            var result = await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.ExitConfirm"), 480, 280);
+            var result = await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.ExitConfirm"), 520, 340);
             if (result is not ExitChoice choice || choice == ExitChoice.Cancel) return;
 
             if (choice == ExitChoice.SaveAndExit)
@@ -454,6 +454,7 @@ public partial class MobileShellView : UserControl
         catch (Exception ex)
         {
             Vm.StatusText = Localizer.F("Status.ImportFailed", ex.Message);
+            Vm.Notify(Localizer.T("Notify.ImportTitle"), Vm.StatusText, PlatformNotificationSeverity.Error);
         }
         UpdateEmptyHint();
     }
@@ -472,6 +473,7 @@ public partial class MobileShellView : UserControl
         catch (Exception)
         {
             Vm.StatusText = Localizer.T("Status.FolderPickUnsupported");
+            Vm.Notify(Localizer.T("Notify.ImportTitle"), Vm.StatusText, PlatformNotificationSeverity.Error);
         }
 
         UpdateEmptyHint();
@@ -541,6 +543,11 @@ public partial class MobileShellView : UserControl
         await TrackDialogs.ShowMatchReviewAsync(Top, Vm);
     }
 
+    private void OnShowProgress(object? sender, RoutedEventArgs e)
+    {
+        if (Vm is { } vm) _ = TrackDialogs.ShowProgressAsync(Top, vm);
+    }
+
     private async void OnExtractCovers(object? sender, RoutedEventArgs e)
     {
         if (Vm is not null) await Vm.ExtractCoversAsync();
@@ -576,7 +583,10 @@ public partial class MobileShellView : UserControl
         var dialog = new RenameDialog(Vm.AllTracks.ToList(), new PortableSafeNamePolicy(), Vm.HistoryStore);
         var result = await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.Rename"), 780, 640);
         if (result is true && dialog.ResultMessage is { Length: > 0 } message)
+        {
             Vm.StatusText = message;
+            Vm.Notify(Localizer.T("Notify.RenameTitle"), message, PlatformNotificationSeverity.Success);
+        }
         Vm.RefreshSort();
     }
 

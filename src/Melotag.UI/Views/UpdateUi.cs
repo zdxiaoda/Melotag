@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using Melotag.Core.Services;
 using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
+using Melotag.UI.Platform;
 using Melotag.UI.ViewModels;
 
 /// <summary>GitHub Releases 更新检查：启动静默提示 + 手动检查对话框。</summary>
@@ -27,7 +28,11 @@ public sealed class UpdateUi
         if (info is not { IsNewer: true }) return;
 
         await Dispatcher.UIThread.InvokeAsync(() =>
-            viewModel.StatusText = Localizer.F("Update.AvailableStatus", info.Version));
+        {
+            var message = Localizer.F("Update.AvailableStatus", info.Version);
+            viewModel.StatusText = message;
+            viewModel.Notify(Localizer.T("Notify.UpdateTitle"), message, PlatformNotificationSeverity.Info);
+        });
     }
 
     public async Task ShowManualAsync(TopLevel? owner)

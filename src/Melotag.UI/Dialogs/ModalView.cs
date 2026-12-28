@@ -54,7 +54,11 @@ public abstract class ModalView : UserControl
     protected void HookNarrowMode() =>
         SizeChanged += (_, _) =>
         {
-            var narrow = Bounds.Width is > 0 and < ModalHost.NarrowWidth;
+            // 桌面小对话框按窗口显示时，内容区宽度（例如 480 宽的对话框约 448）仍应保持横向布局；
+            // 只有手机单视图浮层才沿用 600 的窄屏阈值。
+            var narrowThreshold = TopLevel.GetTopLevel(this) is Window ? 440 : ModalHost.NarrowWidth;
+            var width = Bounds.Width;
+            var narrow = width > 0 && width < narrowThreshold;
             if (narrow == Classes.Contains("narrow")) return;
 
             if (narrow) Classes.Add("narrow");
