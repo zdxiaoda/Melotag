@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
@@ -14,6 +15,7 @@ using Avalonia.VisualTree;
 using Melotag.Core.Merge;
 using Melotag.Core.Models;
 using Melotag.Core.Rename;
+using Melotag.UI.Controls;
 using Melotag.UI.Dialogs;
 using Melotag.UI.Localization;
 using Melotag.UI.Platform;
@@ -24,7 +26,6 @@ public partial class MainWindow : Window
     private readonly UpdateUi _updates = new();
     private readonly DispatcherTimer _filterTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private string _pendingFilter = "";
-    private bool _applyingLayout;
     private bool _forceClose;
     private bool _exitPromptOpen;
     private bool _closingForExit;
@@ -54,11 +55,8 @@ public partial class MainWindow : Window
         Localizer.Instance.LanguageChanged += LocalizeColumns;
         Localizer.Instance.LanguageChanged += LocalizeTray;
 
-        foreach (var column in TracksGrid.Columns)
-            column.HeaderPointerPressed += (_, e) => OnColumnHeaderPointerPressed(e);
-
-        TracksGrid.Sorting += OnGridSorting;
-        TracksGrid.ColumnReordered += (_, _) => OnColumnReordered();
+        TracksGrid.AddHandler(PointerPressedEvent, OnTracksGridPointerPressed, RoutingStrategies.Bubble);
+        TracksGrid.AddHandler(KeyDownEvent, OnTracksKeyDown);
         TracksGrid.ContextRequested += OnTracksContextRequested;
     }
 
@@ -70,7 +68,7 @@ public partial class MainWindow : Window
             vm.SortRefreshRequested += OnSortRefreshRequested;
 
         ApplyColumnLayout();
-        RestoreSort();
+        UpdateColumnHeaders();
     }
 
     private void OnShowProgress(object? sender, RoutedEventArgs e)
@@ -78,37 +76,77 @@ public partial class MainWindow : Window
         if (Vm is { } vm) _ = TrackDialogs.ShowProgressAsync(this, vm);
     }
 
-    private void LocalizeColumns()
+    private void LocalizeColumns() => UpdateColumnHeaders();
+
+    private void UpdateColumnHeaders()
     {
         foreach (var column in TracksGrid.Columns)
         {
-            if (column.Tag is string id)
-                column.Header = Localizer.T(TrackColumns.LabelKey(id));
+            if (TableViewColumnTag.GetId(column) is not { } id) continue;
+            var label = Localizer.T(TrackColumns.LabelKey(id));
+            if (Vm is { } vm &&
+                TrackColumns.TryParseSortField(id, out var field) &&
+                vm.SortField == field)
+            {
+                label = $"{label} {(vm.SortDescending ? "▼" : "▲")}";
+            }
+            column.Header = label;
         }
     }
 
-    /// <summary>按列目录顺序给表头右键菜单提供勾选项；右键任意表头即可打开。</summary>
-    private void OnColumnHeaderPointerPressed(PointerPressedEventArgs e)
+    private void OnTracksGridPointerPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (!e.GetCurrentPoint(TracksGrid).Properties.IsRightButtonPressed) return;
+        if (e.Source is not Visual source) return;
+        var header = source.FindAncestorOfType<TableViewColumnHeader>(includeSelf: true);
+        if (header?.Column is not { } column) return;
 
-        e.Handled = true;
-
-        var items = new List<object>();
-        foreach (var entry in TracksGrid.Columns.OrderBy(c => c.DisplayIndex))
+        var point = e.GetCurrentPoint(TracksGrid);
+        if (point.Properties.IsRightButtonPressed)
         {
-            if (entry.Tag is not string id) continue;
+            e.Handled = true;
+            ShowColumnMenu();
+            return;
+        }
+
+        if (!point.Properties.IsLeftButtonPressed) return;
+        if (source.FindAncestorOfType<Thumb>(includeSelf: true) is not null) return;
+        if (TableViewColumnTag.GetId(column) is not { } id ||
+            !TrackColumns.TryParseSortField(id, out var field))
+            return;
+
+        if (Vm is not { } vm) return;
+        e.Handled = true;
+        if (e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            vm.SetSort(null, false);
+        }
+        else
+        {
+            var descending = vm.SortField == field && !vm.SortDescending;
+            vm.SetSort(field, descending);
+        }
+        UpdateColumnHeaders();
+    }
+
+    /// <summary>按列目录顺序给表头右键菜单提供勾选项；右键任意表头即可打开。</summary>
+    private void ShowColumnMenu()
+    {
+        var items = new List<object>();
+        foreach (var column in TracksGrid.Columns)
+        {
+            var id = TableViewColumnTag.GetId(column);
+            if (id is null) continue;
 
             var item = new MenuItem
             {
                 Header = Localizer.T(TrackColumns.LabelKey(id)),
                 ToggleType = MenuItemToggleType.CheckBox,
-                IsChecked = entry.IsVisible,
+                IsChecked = column.IsVisible,
                 StaysOpenOnClick = true,
                 // 文件名是列表的锚点，不允许隐藏。
                 IsEnabled = id != TrackColumns.FileName,
             };
-            item.Click += (_, _) => ToggleColumn(entry, item);
+            item.Click += (_, _) => ToggleColumn(column, item);
             items.Add(item);
         }
 
@@ -126,9 +164,9 @@ public partial class MainWindow : Window
         flyout.ShowAt(TracksGrid);
     }
 
-    private void ToggleColumn(DataGridColumn column, MenuItem item)
+    private void ToggleColumn(TableViewColumn column, MenuItem item)
     {
-        var id = column.Tag as string;
+        var id = TableViewColumnTag.GetId(column);
         if (id == TrackColumns.FileName && item.IsChecked != true)
         {
             item.IsChecked = true;
@@ -140,35 +178,18 @@ public partial class MainWindow : Window
         if (!column.IsVisible && Vm is { } vm && IsColumnSorted(column))
         {
             // 被隐藏的列如果正在参与排序，列表会变成“看不到排序键”的状态，直接清除排序。
-            TracksGrid.CollectionView?.SortDescriptions.Clear();
             vm.SetSort(null, false);
-            RefreshNativeView(force: true);
+            UpdateColumnHeaders();
         }
 
         SaveColumnLayout();
         Vm?.SaveSettings();
     }
 
-    private bool IsColumnSorted(DataGridColumn column)
-    {
-        if (Vm is null) return false;
-
-        if (column.Tag is string id &&
-            string.Equals(Vm.Settings.Ui.SortColumn, id, StringComparison.Ordinal))
-            return true;
-
-        var descriptions = TracksGrid.CollectionView?.SortDescriptions;
-        if (descriptions is null || string.IsNullOrEmpty(column.SortMemberPath))
-            return false;
-
-        foreach (var description in descriptions)
-        {
-            if (string.Equals(description.PropertyPath, column.SortMemberPath, StringComparison.Ordinal))
-                return true;
-        }
-
-        return false;
-    }
+    private bool IsColumnSorted(TableViewColumn column) =>
+        Vm is { } vm &&
+        TableViewColumnTag.GetId(column) is { } id &&
+        string.Equals(vm.Settings.Ui.SortColumn, id, StringComparison.Ordinal);
 
     private void ApplyColumnLayout()
     {
@@ -183,43 +204,33 @@ public partial class MainWindow : Window
             visible.Insert(0, TrackColumns.FileName);
 
         var byId = TracksGrid.Columns
-            .Where(c => c.Tag is string)
-            .ToDictionary(c => (string)c.Tag!, c => c);
+            .Select(c => (Id: TableViewColumnTag.GetId(c), Column: c))
+            .Where(entry => entry.Id is not null)
+            .ToDictionary(entry => entry.Id!, entry => entry.Column);
 
         var visibleSet = visible.ToHashSet(StringComparer.Ordinal);
+        var ordered = visible
+            .Where(byId.ContainsKey)
+            .Select(id => byId[id])
+            .Concat(TrackColumns.All.Where(id => !visibleSet.Contains(id) && byId.ContainsKey(id)).Select(id => byId[id]))
+            .ToList();
 
-        _applyingLayout = true;
-        try
+        foreach (var (id, column) in byId)
+            column.IsVisible = visibleSet.Contains(id);
+
+        if (ordered.Count == TracksGrid.Columns.Count &&
+            !TracksGrid.Columns.SequenceEqual(ordered))
         {
-            // 先统一切换可见性，再排 DisplayIndex；穿插执行会被 IsVisible 的重新索引覆盖。
-            foreach (var (id, column) in byId)
-                column.IsVisible = visibleSet.Contains(id);
-
-            var index = 0;
-            foreach (var id in visible)
-            {
-                if (byId.TryGetValue(id, out var column))
-                    column.DisplayIndex = index++;
-            }
-
-            foreach (var id in TrackColumns.All)
-            {
-                if (visibleSet.Contains(id)) continue;
-                if (byId.TryGetValue(id, out var column))
-                    column.DisplayIndex = index++;
-            }
-        }
-        finally
-        {
-            _applyingLayout = false;
+            TracksGrid.Columns.Clear();
+            foreach (var column in ordered)
+                TracksGrid.Columns.Add(column);
         }
 
         // 配置里保存的排序键被隐藏（或重置列时被隐藏）时，不要留下不可见的排序。
         if (byId.Values.Any(column => !column.IsVisible && IsColumnSorted(column)))
         {
-            TracksGrid.CollectionView?.SortDescriptions.Clear();
             Vm.SetSort(null, false);
-            RefreshNativeView(force: true);
+            UpdateColumnHeaders();
         }
     }
 
@@ -229,6 +240,7 @@ public partial class MainWindow : Window
 
         Vm.Settings.Ui.VisibleColumns = [];
         ApplyColumnLayout();
+        UpdateColumnHeaders();
         Vm.SaveSettings();
     }
 
@@ -237,9 +249,10 @@ public partial class MainWindow : Window
         if (Vm is null || TracksGrid.Columns.Count == 0) return;
 
         var visible = TracksGrid.Columns
-            .OrderBy(c => c.DisplayIndex)
-            .Where(c => c.IsVisible && c.Tag is string)
-            .Select(c => (string)c.Tag!)
+            .Where(c => c.IsVisible)
+            .Select(TableViewColumnTag.GetId)
+            .Where(id => id is not null)
+            .Select(id => id!)
             .ToList();
 
         // 布局尚未就绪时不要把配置写成空列表。
@@ -247,109 +260,7 @@ public partial class MainWindow : Window
             Vm.Settings.Ui.VisibleColumns = visible;
     }
 
-    private void OnColumnReordered()
-    {
-        if (_applyingLayout || Vm is null) return;
-
-        SaveColumnLayout();
-        Vm.SaveSettings();
-    }
-
-    private void OnGridSorting(object? sender, DataGridColumnEventArgs e)
-    {
-        if (Vm is null) return;
-        if (e.Column.Tag is not string) return;
-
-        // Sorting 在 DataGrid 真正修改 SortDescriptions 之前触发，推迟到下一轮读取实际状态，
-        // 才能正确区分升/降序、Ctrl/Cmd 清除排序和 Shift 多列排序；程序化恢复排序也能安全复用。
-        Dispatcher.UIThread.Post(SyncSortFromGrid);
-    }
-
-    private void SyncSortFromGrid()
-    {
-        if (Vm is null) return;
-
-        var descriptions = TracksGrid.CollectionView?.SortDescriptions;
-        if (descriptions is null) return;
-
-        if (descriptions.Count == 0)
-        {
-            Vm.SetSort(null, false);
-            // 清除排序后 DataGridCollectionView 已按旧源顺序刷新过一次，再按 VM 恢复的导入顺序重建。
-            RefreshNativeView(force: true);
-            return;
-        }
-
-        var description = descriptions[0];
-        var column = TracksGrid.Columns.FirstOrDefault(c =>
-            string.Equals(c.SortMemberPath, description.PropertyPath, StringComparison.Ordinal));
-
-        if (column?.Tag is not string id) return;
-        if (!TrackColumns.TryParseSortField(id, out var field)) return;
-
-        Vm.SetSort(field, description.Direction == ListSortDirection.Descending);
-    }
-
-    private void OnSortRefreshRequested()
-    {
-        // 保存/重读/重命名/自动匹配等修改了排序键，原生排序视图不会自动重排。
-        RefreshNativeView(force: Vm?.SortField is not null);
-    }
-
-    private void RefreshNativeView(bool force = false)
-    {
-        var view = TracksGrid.CollectionView;
-        if (view is null) return;
-        if (!force && view.SortDescriptions.Count == 0) return;
-
-        var selectedItems = TracksGrid.SelectedItems;
-        if (selectedItems is null) return;
-
-        var previous = selectedItems.Cast<object>().ToList();
-        var current = TracksGrid.SelectedItem as TrackRowViewModel ?? Vm?.SelectedTrack;
-
-        // 恢复期间让 VM 忽略绑定的临时 null，避免选中项闪断触发封面反复解码。
-        Vm?.BeginSelectionRestore();
-        try
-        {
-            view.Refresh();
-
-            // Refresh 可能替换 SelectedItems 实例，重新取一次。
-            var items = TracksGrid.SelectedItems;
-            if (items is null) return;
-
-            // 只补回仍在列表里的行；不再无条件 Clear 整个选中集合。
-            foreach (var item in previous)
-            {
-                if (item is TrackRowViewModel row && Vm?.Tracks.Contains(row) != true) continue;
-                if (!items.Contains(item))
-                    items.Add(item);
-            }
-
-            if (current is not null &&
-                Vm?.Tracks.Contains(current) == true &&
-                !ReferenceEquals(TracksGrid.SelectedItem, current))
-                TracksGrid.SelectedItem = current;
-        }
-        finally
-        {
-            Vm?.EndSelectionRestore();
-        }
-    }
-
-    private void RestoreSort()
-    {
-        if (Vm is null) return;
-        if (!TrackColumns.TryParseSortField(Vm.Settings.Ui.SortColumn, out _)) return;
-
-        var column = TracksGrid.Columns
-            .FirstOrDefault(c => string.Equals(c.Tag as string, Vm.Settings.Ui.SortColumn, StringComparison.Ordinal));
-        if (column is null) return;
-
-        column.Sort(Vm.Settings.Ui.SortDescending
-            ? ListSortDirection.Descending
-            : ListSortDirection.Ascending);
-    }
+    private void OnSortRefreshRequested() => UpdateColumnHeaders();
 
     private void OnDragOver(object? sender, DragEventArgs e)
     {
@@ -403,21 +314,23 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>列表右键：单选与多选分别给出菜单；右键未选中的行时先切换为单行选中。</summary>
     private void OnTracksContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (Vm is not { } vm) return;
 
-        var row = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true);
-        if (row?.DataContext is TrackRowViewModel track && !TracksGrid.SelectedItems.Contains(track))
+        var selectedItems = TracksGrid.SelectedItems;
+        if (selectedItems is null) return;
+
+        var row = (e.Source as Visual)?.FindAncestorOfType<TableViewRow>(includeSelf: true);
+        if (row?.DataContext is TrackRowViewModel track && !selectedItems.Contains(track))
         {
-            TracksGrid.SelectedItems.Clear();
-            TracksGrid.SelectedItems.Add(track);
+            selectedItems.Clear();
+            selectedItems.Add(track);
             TracksGrid.SelectedItem = track;
             vm.SelectedTrack = track;
         }
 
-        var selected = TracksGrid.SelectedItems?.OfType<TrackRowViewModel>().ToList() ?? [];
+        var selected = selectedItems.OfType<TrackRowViewModel>().ToList();
         if (selected.Count == 0) return;
 
         var items = selected.Count > 1 ? BuildMultiTrackMenu(selected) : BuildSingleTrackMenu(selected[0]);
@@ -491,9 +404,10 @@ public partial class MainWindow : Window
         }
 
         var ids = TracksGrid.Columns
-            .OrderBy(c => c.DisplayIndex)
-            .Where(c => c.IsVisible && c.Tag is string)
-            .Select(c => (string)c.Tag!)
+            .Where(c => c.IsVisible)
+            .Select(TableViewColumnTag.GetId)
+            .Where(id => id is not null)
+            .Select(id => id!)
             .ToList();
 
         var builder = new StringBuilder();

@@ -5,6 +5,7 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -141,8 +142,14 @@ public static class ModalHost
             view.Transitions = CreateOverlayTransitions(duration);
         }
 
+        var decorator = new InputPaneAwareDecorator
+        {
+            Behavior = InputPaneAwareBehavior.Resize,
+            Child = view,
+        };
+
         host.Children.Add(backdrop);
-        host.Children.Add(view);
+        host.Children.Add(decorator);
         layer.Children.Add(host);
         Overlays.Add(view);
 
@@ -163,11 +170,15 @@ public static class ModalHost
             var safe = owner.InsetsManager?.SafeAreaPadding ?? default;
 
             // 窄屏（手机）铺满安全区的宽度；长页面按黄金比例限制高度并居中留白。
+            // 软键盘弹出时同样扣除遮挡高度，避免输入框被键盘盖住。
             var outer = area.Width < NarrowWidth ? 0 : 24;
+            var keyboardHeight = owner.InputPane is { State: InputPaneState.Open } inputPane
+                ? inputPane.OccludedRect.Height
+                : 0;
             var width = Math.Min(requestedWidth,
                 Math.Max(280, area.Width - safe.Left - safe.Right - outer));
             var height = Math.Min(requestedHeight,
-                Math.Max(200, area.Height - safe.Top - safe.Bottom - outer));
+                Math.Max(200, area.Height - safe.Top - safe.Bottom - outer - keyboardHeight));
 
             if (view.LimitHeightToGoldenRatio && area.Width < NarrowWidth)
                 height = Math.Min(height, width * GoldenRatio);
@@ -182,11 +193,16 @@ public static class ModalHost
         ApplySize();
         owner.SizeChanged += OnOwnerSizeChanged;
         owner.InsetsManager?.SafeAreaChanged += OnInsetsChanged;
+        var inputPane = owner.InputPane;
+        if (inputPane is not null)
+            inputPane.StateChanged += OnInputPaneChanged;
 
         void Cleanup()
         {
             owner.SizeChanged -= OnOwnerSizeChanged;
             owner.InsetsManager?.SafeAreaChanged -= OnInsetsChanged;
+            if (inputPane is not null)
+                inputPane.StateChanged -= OnInputPaneChanged;
             view.CloseRequested -= OnCloseRequested;
             Overlays.Remove(view);
             layer.Children.Remove(host);
@@ -215,6 +231,7 @@ public static class ModalHost
 
         void OnOwnerSizeChanged(object? sender, SizeChangedEventArgs e) => ApplySize();
         void OnInsetsChanged(object? sender, EventArgs e) => ApplySize();
+        void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e) => ApplySize();
     }
 
     private static double AnimationScale()

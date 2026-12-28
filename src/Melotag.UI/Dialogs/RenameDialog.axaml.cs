@@ -9,9 +9,10 @@ using Melotag.Core.Rename;
 using Melotag.UI.Localization;
 using Melotag.UI.ViewModels;
 
+public sealed record RenamePreviewRow(string Source, string Target, string Note);
+
 public partial class RenameDialog : ModalView
 {
-    private sealed record PreviewRow(string Source, string Target, string Note);
     private sealed record FieldOption(string Name, FieldKey? Field);
 
     private static FieldOption[] CreateFieldOptions() =>
@@ -111,7 +112,7 @@ public partial class RenameDialog : ModalView
     {
         if (PreviewList is null || Message is null) return;
 
-        var rows = new List<PreviewRow>();
+        var rows = new List<RenamePreviewRow>();
 
         if (ModeRename.IsChecked != false)
         {
@@ -129,7 +130,7 @@ public partial class RenameDialog : ModalView
             {
                 if (row.Source is not { } source)
                 {
-                    rows.Add(new PreviewRow(row.FileName, "—", Localizer.T("Rename.NotRenameable")));
+                    rows.Add(new RenamePreviewRow(row.FileName, "—", Localizer.T("Rename.NotRenameable")));
                     continue;
                 }
 
@@ -142,7 +143,7 @@ public partial class RenameDialog : ModalView
                     null => preview.IsValid ? Localizer.T("Rename.Ready") : Localizer.T("Rename.NoChange"),
                     _ => preview.Error,
                 };
-                rows.Add(new PreviewRow(preview.SourceName, preview.TargetName, note));
+                rows.Add(new RenamePreviewRow(preview.SourceName, preview.TargetName, note));
             }
 
             Message.Text = Localizer.F("Rename.FileCount", rows.Count, ready);
@@ -164,12 +165,12 @@ public partial class RenameDialog : ModalView
                 var tags = plan.Map(fileName);
                 if (tags is null)
                 {
-                    rows.Add(new PreviewRow(row.FileName, "—", Localizer.T("Rename.NoMatch")));
+                    rows.Add(new RenamePreviewRow(row.FileName, "—", Localizer.T("Rename.NoMatch")));
                     continue;
                 }
 
                 matched++;
-                rows.Add(new PreviewRow(row.FileName, DescribeTags(tags), Localizer.T("Rename.Parsed")));
+                rows.Add(new RenamePreviewRow(row.FileName, DescribeTags(tags), Localizer.T("Rename.Parsed")));
             }
 
             Message.Text = Localizer.F("Rename.MatchCount", rows.Count, matched);

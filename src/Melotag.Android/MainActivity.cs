@@ -3,7 +3,6 @@ using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Avalonia.Android;
-using Avalonia.Labs.Notifications;
 using Melotag.UI.Platform;
 using AndroidUri = Android.Net.Uri;
 
@@ -41,9 +40,6 @@ public class MainActivity : AvaloniaMainActivity
         };
 
         base.OnCreate(savedInstanceState);
-
-        // Avalonia.Labs.Notifications 在启动时检查并请求 Android 13+ 通知权限。
-        NativeNotificationManager.Current?.SetPermissionActivity(this);
     }
 
     protected override void OnDestroy()

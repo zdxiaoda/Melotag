@@ -11,12 +11,12 @@ using Melotag.Storage;
 using Melotag.UI.Localization;
 using Melotag.UI.Views;
 
+public sealed record LanguageOption(string Code, string Label);
+public sealed record ThemeOption(string Code, string Label);
+public sealed record SourceIntroRow(string Name, string Description);
+
 public partial class SettingsDialog : ModalView
 {
-    public sealed record LanguageOption(string Code, string Label);
-    public sealed record ThemeOption(string Code, string Label);
-    public sealed record SourceIntroRow(string Name, string Description);
-
     private static readonly string[] SourceIntroIds =
     [
         "netease", "qq", "kugou", "kuwo", "musicbrainz", "acoustid",

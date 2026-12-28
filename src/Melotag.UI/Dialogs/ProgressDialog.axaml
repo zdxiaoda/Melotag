@@ -2,6 +2,8 @@
              xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:vm="using:Melotag.UI.ViewModels"
+             x:DataType="vm:OperationProgressViewModel"
              x:Class="Melotag.UI.Dialogs.ProgressDialog">
 
   <UserControl.Styles>

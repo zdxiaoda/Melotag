@@ -1,7 +1,7 @@
 namespace Melotag.UI.ViewModels;
 
 /// <summary>
-/// 列表列目录：DataGrid 列的 Tag、本地化键（Column.*）、可见性持久化与排序字段共用这一份 id。
+/// 列表列目录：TableView 列的附加 id、本地化键（Column.*）、可见性持久化与排序字段共用这一份 id。
 /// </summary>
 public static class TrackColumns
 {

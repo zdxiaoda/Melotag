@@ -2,15 +2,11 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Melotag.UI</RootNamespace>
-    <!-- DataGrid 列模板难以逐列声明 x:DataType，先使用反射绑定 -->
-    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <NeutralResourcesLanguage>zh-Hans</NeutralResourcesLanguage>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
-    <PackageReference Include="FluentAvaloniaUI" Version="3.1.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>

@@ -4,9 +4,7 @@ using Android.Provider;
 using Android.Runtime;
 using Avalonia;
 using Avalonia.Android;
-using Avalonia.Labs.Notifications;
 using Melotag.UI.Platform;
-using LabsNotificationChannel = Avalonia.Labs.Notifications.NotificationChannel;
 
 namespace Melotag.Droid;
 
@@ -41,29 +39,4 @@ public class MelotagAndroidApplication : AvaloniaAndroidApplication<Melotag.UI.A
     {
         base.OnCreate();
     }
-
-    protected override AppBuilder CustomizeAppBuilder(AppBuilder builder) =>
-        base.CustomizeAppBuilder(builder)
-            .WithAppNotifications(this, new AppNotificationOptions
-            {
-                Channels =
-                [
-                    new LabsNotificationChannel(
-                        PlatformNotificationChannels.Default,
-                        GetString(Resource.String.notification_channel_default) ?? "Melotag",
-                        Avalonia.Labs.Notifications.NotificationPriority.Default),
-                    new LabsNotificationChannel(
-                        PlatformNotificationChannels.Warning,
-                        GetString(Resource.String.notification_channel_warning) ?? "Melotag",
-                        Avalonia.Labs.Notifications.NotificationPriority.High),
-                    new LabsNotificationChannel(
-                        PlatformNotificationChannels.Error,
-                        GetString(Resource.String.notification_channel_error) ?? "Melotag",
-                        Avalonia.Labs.Notifications.NotificationPriority.High),
-                    new LabsNotificationChannel(
-                        PlatformNotificationChannels.Progress,
-                        GetString(Resource.String.notification_channel_progress) ?? "Melotag",
-                        Avalonia.Labs.Notifications.NotificationPriority.Low),
-                ],
-            });
 }

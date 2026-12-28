@@ -57,9 +57,9 @@
 
           <WindowDrawnDecorationsContent.Overlay>
             <!--
-              整条标题栏既是拖动区（ElementRole=TitleBar），也是品牌标识与窗口标题的载体。
-              Background 必须非 null：Avalonia 按渲染内容边界做命中测试，没有背景的 Panel
-              不会参与命中，平台的装饰命中检测就拿不到 TitleBar 角色，窗口便无法拖动。
+              品牌标识与窗口标题的自定义内容面板；拖动、双击最大化与按钮命中由 WindowChrome
+              挂在标题栏面板上处理（装饰内容位于独立视觉层，不能依赖窗口事件路由）。
+              Background 必须非 null 才能稳定参与指针命中测试。
             -->
             <Panel x:Name="MelotagTitleBar"
                    Margin="{TemplateBinding ShadowThickness}"

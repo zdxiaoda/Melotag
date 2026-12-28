@@ -58,12 +58,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly List<MatchResult> _reviewQueue = [];
     private OverwriteRule _reviewRule = OverwriteRule.Replace;
 
-    // 恢复 DataGrid 原生选中项期间，忽略绑定回写的临时 null，避免封面反复解码。
-    private int _selectionRestoreDepth;
     private TrackRowViewModel? _previewRow;
     private bool _disposed;
 
-    /// <summary>列表数据变化后请求桌面 DataGrid 重新应用当前原生排序（移动端不订阅）。</summary>
+    /// <summary>列表数据变化后请求桌面刷新表头排序箭头（移动端不订阅）。</summary>
     public event Action? SortRefreshRequested;
 
     public MainWindowViewModel(
@@ -295,9 +293,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     partial void OnSelectedTrackChanged(TrackRowViewModel? oldValue, TrackRowViewModel? newValue)
     {
-        // 恢复原生选中项（DataGrid.Refresh）期间的临时 null 不触发释放/重解码。
-        if (_selectionRestoreDepth > 0) return;
-
         SyncCoverPreview(newValue);
     }
 
@@ -309,20 +304,6 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _previewRow?.ReleaseCoverPreview();
         target?.RequestCoverPreview();
         _previewRow = target;
-    }
-
-    /// <summary>
-    /// 开始恢复 DataGrid 原生选中项：期间选中项变化（含 Refresh 造成的临时 null）不驱动封面预览，
-    /// 结束时会按最终选中项补一次同步，避免选中项闪断导致封面重复解码。
-    /// </summary>
-    public void BeginSelectionRestore() => _selectionRestoreDepth++;
-
-    public void EndSelectionRestore()
-    {
-        if (_selectionRestoreDepth == 0) return;
-        if (--_selectionRestoreDepth > 0) return;
-
-        SyncCoverPreview(SelectedTrack);
     }
 
     [RelayCommand]
@@ -1670,6 +1651,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         if (!Settings.Ui.NotificationsEnabled)
             DisposePlatformProgress();
+        else
+            PlatformServices.Notifications?.RequestPermission();
         _settingsStore.Save(Settings);
     }
 

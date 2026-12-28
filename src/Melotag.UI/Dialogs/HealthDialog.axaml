@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:dialogs="using:Melotag.UI.Dialogs"
              x:Class="Melotag.UI.Dialogs.HealthDialog">
 
   <UserControl.Styles>
@@ -47,7 +48,7 @@
         <Border Grid.Row="3" Classes="card">
           <ListBox x:Name="RowList">
             <ListBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="dialogs:HealthRowItem">
                 <StackPanel Spacing="2" Margin="0,3">
                   <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{Binding Detail}" Classes="hint" />

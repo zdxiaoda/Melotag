@@ -14,8 +14,8 @@ using Melotag.Core.Lyrics;
 /// <summary>在歌词编辑器上叠加半透明底色，标出 LRC 时间戳位置。</summary>
 public sealed partial class LyricsHighlightOverlay : Control
 {
-    public static readonly StyledProperty<TextBox?> TargetProperty =
-        AvaloniaProperty.Register<LyricsHighlightOverlay, TextBox?>(nameof(Target));
+    [GeneratedStyledProperty]
+    public partial TextBox? Target { get; set; }
 
     [GeneratedRegex(LrcDocument.TimeTokenPattern)]
     private static partial Regex TimestampRegex();
@@ -30,12 +30,6 @@ public sealed partial class LyricsHighlightOverlay : Control
     {
         IsHitTestVisible = false;
         ClipToBounds = true;
-    }
-
-    public TextBox? Target
-    {
-        get => GetValue(TargetProperty);
-        set => SetValue(TargetProperty, value);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

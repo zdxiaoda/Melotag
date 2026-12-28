@@ -4,23 +4,24 @@ using Android.App;
 using Android.Content;
 using Android.Content.PM;
 using Android.OS;
+using AndroidX.Core.App;
 using Melotag.UI.Platform;
 using AndroidManifest = Android.Manifest;
 
 /// <summary>
 /// Android 系统通知：
-/// 普通通知与实时进度通知都直接使用 Android 原生 NotificationManager；
-/// 批量任务进度在 Android 8+ 使用进度通知，Android 16（API 36）及以上使用
-/// Notification.ProgressStyle + Live Update 提升为持续通知。
-/// 点击通知统一通过 PendingIntent 打开 MainActivity。
+/// 普通通知与实时进度通知统一使用 AndroidX NotificationCompat / NotificationManagerCompat；
+/// 批量任务进度在 Android 8+ 使用进度通知，Android 16（API 36）及以上通过
+/// NotificationCompat.ProgressStyle + RequestPromotedOngoing 请求 Live Update 提升。
 /// </summary>
 public sealed class AndroidNotifications : IPlatformNotifications
 {
     private const int ProgressNotificationId = 0x4D5401;
-    private const int ApiLevel36 = 36;
+    private const int NotificationPermissionRequestCode = 0x4D56;
 
     private readonly Context _context;
     private bool _channelsReady;
+    private bool _permissionRequested;
 
     public AndroidNotifications(Context context)
     {
@@ -33,12 +34,13 @@ public sealed class AndroidNotifications : IPlatformNotifications
     {
         try
         {
-            if (!HasNotificationPermission()) return Task.FromResult(false);
+            if (!HasNotificationPermission())
+            {
+                RequestPermission();
+                return Task.FromResult(false);
+            }
+
             EnsureChannels();
-
-            var manager = GetManager();
-            if (manager is null) return Task.FromResult(false);
-
             var category = severity switch
             {
                 PlatformNotificationSeverity.Error => PlatformNotificationChannels.Error,
@@ -46,20 +48,19 @@ public sealed class AndroidNotifications : IPlatformNotifications
                 _ => PlatformNotificationChannels.Default,
             };
 
-            var builder = CreateBuilder(category);
-            var notification = builder
+            var builder = new NotificationCompat.Builder(_context, category)
                 .SetContentTitle(title)
                 .SetContentText(message)
                 .SetSmallIcon(Resource.Drawable.IconNotification)
                 .SetAutoCancel(true)
                 .SetContentIntent(CreateContentIntent())
-                .SetCategory(severity is PlatformNotificationSeverity.Error or PlatformNotificationSeverity.Warning
-                    ? Notification.CategoryStatus
-                    : Notification.CategoryProgress)
-                .Build();
+                .SetCategory(NotificationCompat.CategoryStatus!)
+                .SetPriority(severity is PlatformNotificationSeverity.Error or PlatformNotificationSeverity.Warning
+                    ? NotificationCompat.PriorityHigh
+                    : NotificationCompat.PriorityDefault);
 
             var id = (int)(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() & 0x7FFFFFFF);
-            manager.Notify(id, notification);
+            NotificationManagerCompat.From(_context).Notify(id, builder.Build());
             return Task.FromResult(true);
         }
         catch
@@ -69,6 +70,19 @@ public sealed class AndroidNotifications : IPlatformNotifications
     }
 
     public IPlatformProgressNotification? CreateProgressNotification() => new AndroidProgressNotification(this);
+
+    public void RequestPermission()
+    {
+        if (Build.VERSION.SdkInt < BuildVersionCodes.Tiramisu) return;
+        if (HasNotificationPermission()) return;
+        if (_permissionRequested) return;
+        if (_context is not Activity activity) return;
+
+        _permissionRequested = true;
+        activity.RequestPermissions(
+            new[] { AndroidManifest.Permission.PostNotifications! },
+            NotificationPermissionRequestCode);
+    }
 
     internal void CancelProgressNotification() => CancelProgress();
 
@@ -101,31 +115,27 @@ public sealed class AndroidNotifications : IPlatformNotifications
         manager.CreateNotificationChannel(channel);
     }
 
-    private Notification.Builder CreateBuilder(string channelId) =>
-        Build.VERSION.SdkInt >= BuildVersionCodes.O
-            ? new Notification.Builder(_context, channelId)
-            : new Notification.Builder(_context);
-
     private PendingIntent CreateContentIntent()
     {
         var intent = new Intent(_context, typeof(MainActivity));
         intent.AddFlags(ActivityFlags.SingleTop | ActivityFlags.ClearTop);
         return PendingIntent.GetActivity(
             _context, 0, intent,
-            PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
+            PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
     }
 
     private void PostProgress(string title, string detail, string secondary,
         int completed, int total, double percent, bool indeterminate)
     {
-        if (!HasNotificationPermission()) return;
+        if (!HasNotificationPermission())
+        {
+            RequestPermission();
+            return;
+        }
 
         EnsureChannels();
-        var manager = GetManager();
-        if (manager is null) return;
-
-        var builder = CreateBuilder(PlatformNotificationChannels.Progress);
-        builder
+        var percentInt = (int)Math.Round(Math.Clamp(percent, 0, 100));
+        var builder = new NotificationCompat.Builder(_context, PlatformNotificationChannels.Progress)
             .SetContentTitle(title)
             .SetContentText(string.IsNullOrWhiteSpace(detail) ? secondary : detail)
             .SetSubText(secondary)
@@ -134,30 +144,24 @@ public sealed class AndroidNotifications : IPlatformNotifications
             .SetOngoing(true)
             .SetOnlyAlertOnce(true)
             .SetAutoCancel(false)
-            .SetShowWhen(false);
+            .SetShowWhen(false)
+            .SetCategory(NotificationCompat.CategoryProgress!)
+            .SetPriority(NotificationCompat.PriorityLow);
 
-        var percentInt = (int)Math.Round(Math.Clamp(percent, 0, 100));
-        if ((int)Build.VERSION.SdkInt >= ApiLevel36)
-        {
-            var style = new Notification.ProgressStyle()
-                .SetProgress(percentInt)
-                .SetProgressIndeterminate(indeterminate)
-                .SetStyledByProgress(true);
-            builder.SetStyle(style);
-            // 与 Notification.Builder#setRequestPromotedOngoing(true) 等价；直接写 extras 兼容当前绑定。
-            builder.Extras?.PutBoolean("android.requestPromotedOngoing", true);
-            builder.SetShortCriticalText(indeterminate ? null : $"{percentInt}%");
-        }
-        else
-        {
-            var max = Math.Max(total, 1);
-            builder.SetProgress(max, Math.Clamp(completed, 0, max), indeterminate);
-        }
+        var style = new NotificationCompat.ProgressStyle()
+            .SetProgress(percentInt)
+            .SetProgressIndeterminate(indeterminate)
+            .SetStyledByProgress(true);
+        builder
+            .SetStyle(style)
+            .SetRequestPromotedOngoing(true)
+            .SetShortCriticalText(indeterminate ? null : $"{percentInt}%");
 
-        manager.Notify(ProgressNotificationId, builder.Build());
+        NotificationManagerCompat.From(_context).Notify(ProgressNotificationId, builder.Build());
     }
 
-    private void CancelProgress() => GetManager()?.Cancel(ProgressNotificationId);
+    private void CancelProgress() =>
+        NotificationManagerCompat.From(_context).Cancel(ProgressNotificationId);
 
     private bool HasNotificationPermission()
     {

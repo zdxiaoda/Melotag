@@ -1,7 +1,7 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:icons="using:Melotag.UI.Controls"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:favl="using:FluentAvalonia.Styling"
+             xmlns:f2="using:Avalonia.Themes.Fluent2"
              xmlns:st="using:Avalonia.Styling"
              x:Class="Melotag.UI.App"
              RequestedThemeVariant="Default">
@@ -103,9 +103,7 @@
     </ResourceDictionary>
   </Application.Resources>
   <Application.Styles>
-    <FluentTheme />
-    <favl:FluentAvaloniaTheme />
-    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <f2:Fluent2Theme />
     <!-- 所有窗口（含对话框）默认带品牌图标 -->
     <Style Selector="Window">
       <Setter Property="Icon" Value="avares://Melotag.UI/Assets/melotag-logo.png" />

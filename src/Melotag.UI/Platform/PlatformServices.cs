@@ -22,7 +22,7 @@ public enum PlatformNotificationSeverity
     Error,
 }
 
-/// <summary>各平台通知渠道 ID；由桌面与 Android 启动时注册到 Avalonia.Labs.Notifications。</summary>
+/// <summary>各平台通知渠道 ID；桌面通过 Avalonia.Labs.Notifications 注册，Android 直接创建 NotificationChannel。</summary>
 public static class PlatformNotificationChannels
 {
     public const string Default = "melotag_default";
@@ -47,6 +47,9 @@ public interface IPlatformNotifications
         PlatformNotificationSeverity severity = PlatformNotificationSeverity.Info);
 
     IPlatformProgressNotification? CreateProgressNotification() => null;
+
+    /// <summary>在合适的上下文（首次发送或用户打开通知开关）请求系统通知权限；桌面平台默认无需请求。</summary>
+    void RequestPermission() { }
 }
 
 public static class PlatformServices

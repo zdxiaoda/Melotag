@@ -11,9 +11,6 @@ using Melotag.UI.Localization;
 /// <summary>单个类别（标签 / 封面 / 歌词）的在线源启用与排序。列表顺序即查询优先级。</summary>
 public partial class SourceOrderPanel : UserControl
 {
-    public static readonly StyledProperty<SourceCapability> CapabilityProperty =
-        AvaloniaProperty.Register<SourceOrderPanel, SourceCapability>(nameof(Capability));
-
     private readonly ObservableCollection<SourceOrderItem> _items = [];
     private IReadOnlyList<string> _defaults = [];
 
@@ -24,11 +21,8 @@ public partial class SourceOrderPanel : UserControl
     }
 
     /// <summary>本面板负责的能力；只列出支持该能力的源。</summary>
-    public SourceCapability Capability
-    {
-        get => GetValue(CapabilityProperty);
-        set => SetValue(CapabilityProperty, value);
-    }
+    [GeneratedStyledProperty]
+    public partial SourceCapability Capability { get; set; }
 
     /// <summary>按配置顺序载入；不在配置里的源排在末尾并处于未启用状态。</summary>
     public void Load(IEnumerable<ITagSource> sources, IReadOnlyList<string> order, IReadOnlyList<string> defaults)
@@ -98,34 +92,34 @@ public partial class SourceOrderPanel : UserControl
         foreach (var item in ordered)
             _items.Add(item);
     }
+}
 
-    public sealed class SourceOrderItem : INotifyPropertyChanged
+public sealed class SourceOrderItem : INotifyPropertyChanged
+{
+    private bool _enabled;
+
+    public SourceOrderItem(string id, string name, string capabilityText, bool enabled)
     {
-        private bool _enabled;
-
-        public SourceOrderItem(string id, string name, string capabilityText, bool enabled)
-        {
-            Id = id;
-            Name = name;
-            CapabilityText = capabilityText;
-            _enabled = enabled;
-        }
-
-        public string Id { get; }
-        public string Name { get; }
-        public string CapabilityText { get; }
-
-        public bool Enabled
-        {
-            get => _enabled;
-            set
-            {
-                if (_enabled == value) return;
-                _enabled = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
-            }
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
+        Id = id;
+        Name = name;
+        CapabilityText = capabilityText;
+        _enabled = enabled;
     }
+
+    public string Id { get; }
+    public string Name { get; }
+    public string CapabilityText { get; }
+
+    public bool Enabled
+    {
+        get => _enabled;
+        set
+        {
+            if (_enabled == value) return;
+            _enabled = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Enabled)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }

@@ -6,17 +6,17 @@ using Melotag.Core.Abstractions;
 using Melotag.Core.Models;
 using Melotag.UI.Localization;
 
+public sealed record HistoryRow(HistoryEntry Entry)
+{
+    public string CreatedText => Entry.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss");
+    public string Title => Entry.Tags.Title ?? "";
+    public string Artist => Entry.Tags.Artist ?? "";
+    public string Album => Entry.Tags.Album ?? "";
+    public string Serial => Entry.Serial;
+}
+
 public partial class HistoryDialog : ModalView
 {
-    private sealed record HistoryRow(HistoryEntry Entry)
-    {
-        public string CreatedText => Entry.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss");
-        public string Title => Entry.Tags.Title ?? "";
-        public string Artist => Entry.Tags.Artist ?? "";
-        public string Album => Entry.Tags.Album ?? "";
-        public string Serial => Entry.Serial;
-    }
-
     private readonly IHistoryStore? _store;
     private readonly string? _path;
     private readonly Func<HistoryEntry, Task<string?>>? _restore;

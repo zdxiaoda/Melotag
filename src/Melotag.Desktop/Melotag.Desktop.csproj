@@ -17,7 +17,7 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Labs.Notifications" Version="12.2.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <PackageReference Include="AcoustID.NET" Version="1.3.3" />
     <PackageReference Include="NAudio" Version="3.4.0" />
     <!-- 显式引用 SkiaSharp 4 的 Linux 原生库，避免与 Avalonia.Skia 传递的 3.x 原生库版本不一致。 -->

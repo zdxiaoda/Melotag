@@ -9,82 +9,34 @@ using Avalonia.Media;
 /// 不用 Shape/Path 的 Stretch（它按各自几何包围盒缩放，会让不同图标大小和垂直位置不一致），
 /// 而是固定把 24×24 视口等比缩放并居中绘制；描边粗细保持样式里指定的最终像素值。
 /// </summary>
-public sealed class IconGlyph : Control
+public sealed partial class IconGlyph : Control
 {
     private const double ViewBoxSize = 24;
 
-    public static readonly StyledProperty<Geometry?> DataProperty =
-        AvaloniaProperty.Register<IconGlyph, Geometry?>(nameof(Data));
+    [GeneratedStyledProperty]
+    public partial Geometry? Data { get; set; }
 
-    public static readonly StyledProperty<IBrush?> StrokeProperty =
-        AvaloniaProperty.Register<IconGlyph, IBrush?>(nameof(Stroke));
+    [GeneratedStyledProperty]
+    public partial IBrush? Stroke { get; set; }
 
-    public static readonly StyledProperty<double> StrokeThicknessProperty =
-        AvaloniaProperty.Register<IconGlyph, double>(nameof(StrokeThickness), 1d);
+    [GeneratedStyledProperty(DefaultValue = 1d)]
+    public partial double StrokeThickness { get; set; }
 
-    public static readonly StyledProperty<PenLineCap> StrokeLineCapProperty =
-        AvaloniaProperty.Register<IconGlyph, PenLineCap>(nameof(StrokeLineCap));
+    [GeneratedStyledProperty]
+    public partial PenLineCap StrokeLineCap { get; set; }
 
-    public static readonly StyledProperty<PenLineJoin> StrokeJoinProperty =
-        AvaloniaProperty.Register<IconGlyph, PenLineJoin>(nameof(StrokeJoin));
+    [GeneratedStyledProperty]
+    public partial PenLineJoin StrokeJoin { get; set; }
 
-    public static readonly StyledProperty<double> StrokeMiterLimitProperty =
-        AvaloniaProperty.Register<IconGlyph, double>(nameof(StrokeMiterLimit), 10d);
+    [GeneratedStyledProperty(DefaultValue = 10d)]
+    public partial double StrokeMiterLimit { get; set; }
 
-    public static readonly StyledProperty<IBrush?> FillProperty =
-        AvaloniaProperty.Register<IconGlyph, IBrush?>(nameof(Fill));
+    [GeneratedStyledProperty]
+    public partial IBrush? Fill { get; set; }
 
     /// <summary>保留给历史 XAML/样式里的 Setter；图标始终按 24×24 视口等比缩放。</summary>
-    public static readonly StyledProperty<Stretch> StretchProperty =
-        AvaloniaProperty.Register<IconGlyph, Stretch>(nameof(Stretch), Stretch.Uniform);
-
-    public Geometry? Data
-    {
-        get => GetValue(DataProperty);
-        set => SetValue(DataProperty, value);
-    }
-
-    public IBrush? Stroke
-    {
-        get => GetValue(StrokeProperty);
-        set => SetValue(StrokeProperty, value);
-    }
-
-    public double StrokeThickness
-    {
-        get => GetValue(StrokeThicknessProperty);
-        set => SetValue(StrokeThicknessProperty, value);
-    }
-
-    public PenLineCap StrokeLineCap
-    {
-        get => GetValue(StrokeLineCapProperty);
-        set => SetValue(StrokeLineCapProperty, value);
-    }
-
-    public PenLineJoin StrokeJoin
-    {
-        get => GetValue(StrokeJoinProperty);
-        set => SetValue(StrokeJoinProperty, value);
-    }
-
-    public double StrokeMiterLimit
-    {
-        get => GetValue(StrokeMiterLimitProperty);
-        set => SetValue(StrokeMiterLimitProperty, value);
-    }
-
-    public IBrush? Fill
-    {
-        get => GetValue(FillProperty);
-        set => SetValue(FillProperty, value);
-    }
-
-    public Stretch Stretch
-    {
-        get => GetValue(StretchProperty);
-        set => SetValue(StretchProperty, value);
-    }
+    [GeneratedStyledProperty(DefaultValue = Stretch.Uniform)]
+    public partial Stretch Stretch { get; set; }
 
     protected override Size MeasureOverride(Size availableSize)
     {

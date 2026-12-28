@@ -4,6 +4,7 @@
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:c="using:Melotag.UI.Controls"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:dialogs="using:Melotag.UI.Dialogs"
              x:Class="Melotag.UI.Dialogs.SettingsDialog">
 
   <UserControl.Styles>
@@ -155,7 +156,7 @@
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.ITunesCountry}" />
                       <ComboBox x:Name="CountryBox">
                         <ComboBox.ItemTemplate>
-                          <DataTemplate>
+                          <DataTemplate x:DataType="dialogs:ITunesRegionOption">
                             <TextBlock Text="{Binding Display}" TextTrimming="CharacterEllipsis" />
                           </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -173,7 +174,7 @@
                     <TextBlock Classes="hint" Text="{loc:Tr Key=Settings.SourceIntroHint}" />
                     <ItemsControl x:Name="SourceIntroList">
                       <ItemsControl.ItemTemplate>
-                        <DataTemplate>
+                        <DataTemplate x:DataType="dialogs:SourceIntroRow">
                           <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3">
                             <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
@@ -329,7 +330,7 @@
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Language}" />
                       <ComboBox x:Name="LanguageBox">
                         <ComboBox.ItemTemplate>
-                          <DataTemplate>
+                          <DataTemplate x:DataType="dialogs:LanguageOption">
                             <TextBlock Text="{Binding Label}" />
                           </DataTemplate>
                         </ComboBox.ItemTemplate>
@@ -339,7 +340,7 @@
                       <TextBlock Classes="settingLabel" Text="{loc:Tr Key=Settings.Theme}" />
                       <ComboBox x:Name="ThemeBox">
                         <ComboBox.ItemTemplate>
-                          <DataTemplate>
+                          <DataTemplate x:DataType="dialogs:ThemeOption">
                             <TextBlock Text="{Binding Label}" />
                           </DataTemplate>
                         </ComboBox.ItemTemplate>

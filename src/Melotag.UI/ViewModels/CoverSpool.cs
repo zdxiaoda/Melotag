@@ -10,7 +10,7 @@ internal static class CoverSpool
 {
     // 放在应用私有数据目录，而不是多用户共享的 /tmp，避免本地用户读取/替换暂存封面。
     private static readonly string DirectoryPath =
-        Path.Combine(AppPaths.DataDirectory, "cover-spool");
+        Path.Combine(AppPaths.CacheDirectory, "cover-spool");
 
     private static readonly object Sync = new();
     private static readonly HashSet<string> Active = new(StringComparer.Ordinal);

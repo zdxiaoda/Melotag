@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:dialogs="using:Melotag.UI.Dialogs"
               x:Class="Melotag.UI.Dialogs.HistoryDialog">
 
   <UserControl.Styles>
@@ -39,7 +40,7 @@
         <Border Grid.Row="1" Classes="card" Padding="4">
           <ListBox x:Name="HistoryList" SelectionMode="Single" Background="Transparent" BorderThickness="0">
             <ListBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="dialogs:HistoryRow">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="4,3">
                   <Border Width="28" Height="28" CornerRadius="8" VerticalAlignment="Center"
                           Background="{DynamicResource SubtleFillColorSecondaryBrush}">

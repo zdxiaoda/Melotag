@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:dialogs="using:Melotag.UI.Dialogs"
               x:Class="Melotag.UI.Dialogs.TagSearchDialog">
 
   <UserControl.Styles>
@@ -75,7 +76,7 @@
             <ListBox x:Name="ResultsList" SelectionMode="Single"
                      Background="Transparent" BorderThickness="0" Padding="6">
               <ListBox.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="dialogs:TagSearchResultRow">
                   <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="6,4">
                     <StackPanel Spacing="3">
                       <TextBlock Text="{Binding Title}" FontWeight="SemiBold"

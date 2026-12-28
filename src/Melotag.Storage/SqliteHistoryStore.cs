@@ -27,6 +27,10 @@ public sealed class SqliteHistoryStore : IHistoryStore
             if (!existed) StoragePermissions.EnsureDirectory(dir);
         }
 
+        // 旧版本把 history.db 放在配置目录；首次使用新平台数据目录时迁移数据库及其 WAL 文件。
+        if (databasePath is null)
+            MigrateLegacyDatabase(path);
+
         _connectionString = new SqliteConnectionStringBuilder
         {
             DataSource = path,
@@ -34,6 +38,29 @@ public sealed class SqliteHistoryStore : IHistoryStore
             // WAL 与 Shared 缓存组合不推荐，单进程桌面应用用 Private 即可
             Cache = SqliteCacheMode.Private,
         }.ToString();
+    }
+
+    private static void MigrateLegacyDatabase(string newPath)
+    {
+        try
+        {
+            var legacyPath = Path.Combine(AppPaths.ConfigDirectory, "history.db");
+            if (string.Equals(Path.GetFullPath(legacyPath), Path.GetFullPath(newPath), StringComparison.Ordinal))
+                return;
+            if (File.Exists(newPath) || !File.Exists(legacyPath)) return;
+
+            foreach (var suffix in new[] { "", "-wal", "-shm" })
+            {
+                var source = legacyPath + suffix;
+                if (!File.Exists(source)) continue;
+                try { File.Move(source, newPath + suffix); }
+                catch (IOException) { File.Copy(source, newPath + suffix, overwrite: true); }
+            }
+        }
+        catch
+        {
+            // 迁移失败时继续使用新数据库，不阻断启动；旧数据库原样保留。
+        }
     }
 
     public void Initialize()

@@ -25,7 +25,7 @@ public sealed class JsonSettingsStore : ISettingsStore
 
     public JsonSettingsStore(string? path = null)
     {
-        SettingsPath = path ?? Path.Combine(AppPaths.DataDirectory, "settings.json");
+        SettingsPath = path ?? Path.Combine(AppPaths.ConfigDirectory, "settings.json");
     }
 
     public string SettingsPath { get; }
@@ -209,23 +209,69 @@ internal static class StoragePermissions
 
 public static class AppPaths
 {
-    /// <summary>平台头（Android）在启动最早期设置，优先于环境变量。</summary>
+    /// <summary>平台头（Android）在启动最早期设置，优先于环境变量，统一覆盖配置/数据/缓存目录。</summary>
     public static string? OverrideDataDirectory { get; set; }
 
-    public static string DataDirectory
+    /// <summary>配置目录（settings.json）：Linux 遵循 XDG_CONFIG_HOME，Windows/macOS 用 ApplicationData。</summary>
+    public static string ConfigDirectory => Resolve("MELOTAG_CONFIG_DIR", () =>
     {
-        get
+        var root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        if (string.IsNullOrWhiteSpace(root))
+            root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+        return Path.Combine(root, "Melotag");
+    });
+
+    /// <summary>持久数据目录（history.db）：Linux 遵循 XDG_DATA_HOME，Windows 用 LocalApplicationData。</summary>
+    public static string DataDirectory => Resolve("MELOTAG_DATA_DIR", () =>
+    {
+        if (OperatingSystem.IsWindows())
         {
-            if (!string.IsNullOrWhiteSpace(OverrideDataDirectory)) return OverrideDataDirectory;
-
-            var explicitDir = Environment.GetEnvironmentVariable("MELOTAG_DATA_DIR");
-            if (!string.IsNullOrWhiteSpace(explicitDir)) return explicitDir;
-
-            var root = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if (string.IsNullOrWhiteSpace(root))
-                root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
-
-            return Path.Combine(root, "Melotag");
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (!string.IsNullOrWhiteSpace(local)) return Path.Combine(local, "Melotag");
         }
+        if (OperatingSystem.IsMacOS())
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return Path.Combine(profile, "Library", "Application Support", "Melotag");
+        }
+
+        var xdg = Environment.GetEnvironmentVariable("XDG_DATA_HOME");
+        var dataRoot = !string.IsNullOrWhiteSpace(xdg)
+            ? xdg
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".local", "share");
+        return Path.Combine(dataRoot, "Melotag");
+    });
+
+    /// <summary>可重建缓存目录（cover-spool）：Linux 遵循 XDG_CACHE_HOME，Windows/macOS 用系统缓存目录。</summary>
+    public static string CacheDirectory => Resolve("MELOTAG_CACHE_DIR", () =>
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            var xdg = Environment.GetEnvironmentVariable("XDG_CACHE_HOME");
+            var cacheRoot = !string.IsNullOrWhiteSpace(xdg)
+                ? xdg
+                : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".cache");
+            return Path.Combine(cacheRoot, "Melotag");
+        }
+        if (OperatingSystem.IsMacOS())
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return Path.Combine(profile, "Library", "Caches", "Melotag");
+        }
+
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (string.IsNullOrWhiteSpace(local))
+            local = Path.GetTempPath();
+        return Path.Combine(local, "Melotag", "cache");
+    });
+
+    private static string Resolve(string environmentVariable, Func<string> fallback)
+    {
+        if (!string.IsNullOrWhiteSpace(OverrideDataDirectory)) return OverrideDataDirectory;
+        var explicitDir = Environment.GetEnvironmentVariable("MELOTAG_DATA_DIR");
+        if (!string.IsNullOrWhiteSpace(explicitDir)) return explicitDir;
+        var explicitSpecific = Environment.GetEnvironmentVariable(environmentVariable);
+        if (!string.IsNullOrWhiteSpace(explicitSpecific)) return explicitSpecific;
+        return fallback();
     }
 }

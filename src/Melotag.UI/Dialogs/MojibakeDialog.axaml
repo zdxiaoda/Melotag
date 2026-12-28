@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:vm="using:Melotag.UI.ViewModels"
              x:Class="Melotag.UI.Dialogs.MojibakeDialog">
 
   <UserControl.Styles>
@@ -40,7 +41,7 @@
         <Border Grid.Row="2" Classes="card">
           <ListBox x:Name="ItemList">
             <ListBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="vm:MojibakeItemViewModel">
                 <StackPanel Spacing="4" Margin="0,6">
                   <TextBlock Text="{Binding FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock Text="{Binding FieldLabel}" Classes="fieldLabel" />

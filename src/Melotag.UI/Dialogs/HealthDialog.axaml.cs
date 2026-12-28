@@ -116,13 +116,13 @@ public partial class HealthDialog : ModalView
         var index = KindCombo.SelectedIndex;
         var selected = index >= 0 && index < _kinds.Count ? _kinds[index].Kind : null;
 
-        var rows = new List<RowItem>();
+        var rows = new List<HealthRowItem>();
         foreach (var result in _results)
         {
             foreach (var issue in result.Issues)
             {
                 if (selected is not null && issue.Kind != selected) continue;
-                rows.Add(new RowItem(result.Row.FileName, Describe(issue)));
+                rows.Add(new HealthRowItem(result.Row.FileName, Describe(issue)));
             }
         }
 
@@ -273,6 +273,6 @@ public partial class HealthDialog : ModalView
     private void OnClose(object? sender, RoutedEventArgs e) => Close(false);
 
     private sealed record KindItem(HealthIssueKind? Kind, string Label);
-
-    private sealed record RowItem(string FileName, string Detail);
 }
+
+public sealed record HealthRowItem(string FileName, string Detail);

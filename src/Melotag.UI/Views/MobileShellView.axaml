@@ -2,6 +2,9 @@
              xmlns:icons="using:Melotag.UI.Controls" xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:vm="using:Melotag.UI.ViewModels"
+             xmlns:views="using:Melotag.UI.Views"
+             x:DataType="vm:MainWindowViewModel"
              x:Class="Melotag.UI.Views.MobileShellView"
              Background="{DynamicResource ApplicationPageBackgroundThemeBrush}">
 
@@ -38,6 +41,7 @@
     </Style>
   </UserControl.Styles>
 
+  <InputPaneAwareDecorator Behavior="Resize">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
 
     <!-- 顶栏 -->
@@ -133,10 +137,10 @@
                Tapped="OnRowTapped"
                Margin="4,0">
         <ListBox.ItemTemplate>
-          <DataTemplate>
+          <DataTemplate x:DataType="vm:TrackRowViewModel">
             <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10" Margin="0,3">
               <CheckBox Grid.Column="0" VerticalAlignment="Center"
-                        IsVisible="{Binding $parent[UserControl].IsMultiSelectMode}"
+                        IsVisible="{Binding $parent[views:MobileShellView].IsMultiSelectMode}"
                         IsChecked="{Binding IsChecked, Mode=TwoWay}" />
               <Border Grid.Column="1" Width="46" Height="46" CornerRadius="8" ClipToBounds="True"
                       Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
@@ -160,7 +164,7 @@
               </StackPanel>
               <Button Grid.Column="3" Classes="ghostIcon"
                       Command="{Binding RemoveCommand}"
-                      IsVisible="{Binding !$parent[UserControl].IsMultiSelectMode}"
+                      IsVisible="{Binding !$parent[views:MobileShellView].IsMultiSelectMode}"
                       Width="44" Height="44" VerticalAlignment="Center"
                       ToolTip.Tip="{loc:Tr Key=Toolbar.Remove}" AutomationProperties.Name="{loc:Tr Key=Toolbar.Remove}">
                 <icons:IconGlyph Data="{StaticResource IconClose}" />
@@ -406,4 +410,5 @@
       </Grid>
     </Border>
   </Grid>
+  </InputPaneAwareDecorator>
 </UserControl>

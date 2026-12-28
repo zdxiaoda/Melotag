@@ -100,7 +100,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
 
     public string FileNameWithoutExtension => System.IO.Path.GetFileNameWithoutExtension(FileName);
 
-    /// <summary>移动端多选模式的勾选状态；桌面端由 DataGrid 原生选中项负责，不使用它。</summary>
+    /// <summary>移动端多选模式的勾选状态；桌面端由 TableView 原生选中项负责，不使用它。</summary>
     [ObservableProperty] private bool isChecked;
 
     [ObservableProperty] private TrackStatus status = TrackStatus.Pending;
@@ -221,7 +221,7 @@ public partial class TrackRowViewModel : ObservableObject, IDisposable
         return changes;
     }
 
-    /// <summary>供 DataGrid 按数值排序（显示仍用 *Text）。</summary>
+    /// <summary>供列表按数值排序（显示仍用 *Text）。</summary>
     public uint? TrackNumber => ParseUInt(TrackText);
     public uint? DiscNumber => ParseUInt(DiscText);
     public uint? YearNumber => ParseUInt(YearText);

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:conv="using:Avalonia.Data.Converters"
              xmlns:loc="using:Melotag.UI.Localization"
+             xmlns:dialogs="using:Melotag.UI.Dialogs"
               x:Class="Melotag.UI.Dialogs.RenameDialog">
 
   <UserControl.Styles>
@@ -68,7 +69,7 @@
         <Border Grid.Row="1" Classes="card" Padding="4">
           <ListBox x:Name="PreviewList" Background="Transparent" BorderThickness="0">
             <ListBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="dialogs:RenamePreviewRow">
                 <StackPanel Spacing="2" Margin="4,3">
                   <TextBlock Text="{Binding Target}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                   <TextBlock FontSize="12" Opacity="0.65" TextTrimming="CharacterEllipsis" Text="{Binding Source}" />

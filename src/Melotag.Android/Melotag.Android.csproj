@@ -26,7 +26,7 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia.Android" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Labs.Notifications" Version="12.2.0" />
+    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.17.0.2" />
   </ItemGroup>
 
   <ItemGroup>

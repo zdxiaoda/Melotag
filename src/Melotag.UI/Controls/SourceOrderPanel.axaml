@@ -11,7 +11,7 @@
       <ScrollViewer MaxHeight="272" VerticalScrollBarVisibility="Auto">
         <ItemsControl x:Name="SourcesList" Margin="6,4,16,4">
           <ItemsControl.ItemTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="icons:SourceOrderItem">
               <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" Margin="0,1">
                 <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding Name}" />

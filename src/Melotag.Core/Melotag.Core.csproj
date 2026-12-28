@@ -5,7 +5,7 @@
     <NeutralResourcesLanguage>zh-Hans</NeutralResourcesLanguage>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="OpenCC" Version="0.1.12" />
+    <PackageReference Include="OpenCC" Version="0.1.20" />
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
   <ItemGroup>
