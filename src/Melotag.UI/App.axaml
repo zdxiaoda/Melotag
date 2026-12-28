@@ -16,6 +16,10 @@
       <!-- 品牌字体：ZCOOL QingKe HuangYou 的子集（只含「音签」与「Melotag」用到的字形），授权文本见 Assets/Fonts -->
       <FontFamily x:Key="BrandFont">avares://Melotag.UI/Assets/Fonts#ZCOOL QingKe HuangYou</FontFamily>
 
+      <!-- 歌词等宽字体：Maple Mono 的 ASCII 子集（重命名为 Melotag Lyrics Mono），
+           不依赖各平台系统等宽字体，时间戳列在所有平台宽度一致；中文由系统字体自动回落。 -->
+      <FontFamily x:Key="MonoFontFamily">avares://Melotag.UI/Assets/Fonts#Melotag Lyrics Mono</FontFamily>
+
       <!-- 品牌多色渐变（LOGO 同款：粉→橙→黄→绿→青→紫），欢迎横幅、标题徽标与强调线共用 -->
       <LinearGradientBrush x:Key="BrandGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
         <GradientStop Color="#FF4D8D" Offset="0" />
@@ -24,16 +28,6 @@
         <GradientStop Color="#3DDC97" Offset="0.62" />
         <GradientStop Color="#2EC5F5" Offset="0.82" />
         <GradientStop Color="#7B5CFF" Offset="1" />
-      </LinearGradientBrush>
-
-      <!-- 深一档的同色系徽标渐变：28px 图标底板上承载白色图标时保证对比度 ≥ 3:1 -->
-      <LinearGradientBrush x:Key="BrandBadgeGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
-        <GradientStop Color="#B92E62" Offset="0" />
-        <GradientStop Color="#B45216" Offset="0.2" />
-        <GradientStop Color="#806B0A" Offset="0.42" />
-        <GradientStop Color="#117A52" Offset="0.62" />
-        <GradientStop Color="#0F6C86" Offset="0.82" />
-        <GradientStop Color="#4B34B8" Offset="1" />
       </LinearGradientBrush>
 
       <!--
@@ -131,12 +125,12 @@
       <Setter Property="Padding" Value="14" />
     </Style>
 
-    <!-- 对话框标题栏左侧的品牌渐变徽标 -->
+    <!-- 对话框标题栏左侧的品牌强调色徽标：浅色底 + 品牌色图标，比多色渐变更克制 -->
     <Style Selector="Border.dialogIcon">
       <Setter Property="Width" Value="28" />
       <Setter Property="Height" Value="28" />
       <Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Background" Value="{StaticResource BrandBadgeGradientBrush}" />
+      <Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
     <Style Selector="Border.dialogIcon Path">
@@ -146,7 +140,7 @@
       <Setter Property="StrokeThickness" Value="2" />
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
-      <Setter Property="Stroke" Value="White" />
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Center" />
     </Style>

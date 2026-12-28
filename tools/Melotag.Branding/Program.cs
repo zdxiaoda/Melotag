@@ -76,11 +76,6 @@ internal static class Program
             return wave > 0 ? Over(new Shape(1, 1, 1, wave), result) : result;
         }
 
-        // 白色音符条外的深色描边：多色渐变中的黄/绿/青段很亮，描边保证小尺寸也能辨清音符。
-        var edge = BarsCoverage(x, y, 0.015, size);
-        if (edge > 0)
-            result = Over(new Shape(0x1E / 255.0, 0x14 / 255.0, 0x3F / 255.0, edge), result);
-
         var mark = BarsCoverage(x, y, 0, size);
         return mark > 0 ? Over(new Shape(1, 1, 1, mark), result) : result;
     }

@@ -82,7 +82,13 @@
         <Border Grid.Row="2" Classes="card">
           <Grid RowDefinitions="Auto,*" RowSpacing="8">
             <TextBlock x:Name="PreviewHeader" Classes="section" />
-            <ListBox Grid.Row="1" x:Name="PreviewList" />
+            <ListBox Grid.Row="1" x:Name="PreviewList">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding}" TextWrapping="Wrap" Margin="0,2" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </Grid>
         </Border>
 

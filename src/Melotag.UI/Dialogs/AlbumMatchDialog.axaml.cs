@@ -1,6 +1,7 @@
 namespace Melotag.UI.Dialogs;
 
 using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -33,6 +34,30 @@ public partial class AlbumMatchDialog : ModalView
     private bool _detailLoading;
     private bool _detached;
     private int _detailVersion;
+
+    protected override void OnNarrowChanged(bool narrow)
+    {
+        if (narrow)
+        {
+            Footer.ColumnDefinitions = new ColumnDefinitions("*");
+            Footer.RowDefinitions = new RowDefinitions("Auto,Auto");
+            Footer.RowSpacing = 8;
+            Grid.SetColumn(Message, 0);
+            Grid.SetRow(Message, 0);
+            Grid.SetColumn(FooterButtons, 0);
+            Grid.SetRow(FooterButtons, 1);
+        }
+        else
+        {
+            Footer.ColumnDefinitions = new ColumnDefinitions("*,Auto");
+            Footer.RowDefinitions = new RowDefinitions("Auto");
+            Footer.RowSpacing = 0;
+            Grid.SetColumn(Message, 0);
+            Grid.SetRow(Message, 0);
+            Grid.SetColumn(FooterButtons, 1);
+            Grid.SetRow(FooterButtons, 0);
+        }
+    }
 
     public AlbumMatchDialog()
     {

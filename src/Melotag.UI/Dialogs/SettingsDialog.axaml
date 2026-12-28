@@ -9,13 +9,18 @@
     <Style Selector="StackPanel.settingRow">
       <Setter Property="Spacing" Value="6" />
     </Style>
+    <!-- 桌面下设置项固定 320 宽；窄屏由代码去掉固定宽度并铺满可用空间，避免控件溢出卡片。 -->
     <Style Selector="StackPanel.settingRow > TextBox, StackPanel.settingRow > ComboBox, StackPanel.settingRow > NumericUpDown">
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="Width" Value="320" />
     </Style>
-    <Style Selector="UserControl.narrow StackPanel.settingRow > TextBox, UserControl.narrow StackPanel.settingRow > ComboBox, UserControl.narrow StackPanel.settingRow > NumericUpDown">
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="Width" Value="NaN" />
+    <!-- 窄屏标签页只显示图标，避免文字把标签栏挤成多行。 -->
+    <Style Selector="UserControl.narrow StackPanel.tabHeader">
+      <Setter Property="Spacing" Value="0" />
+    </Style>
+    <Style Selector="UserControl.narrow TabItem">
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="MinHeight" Value="40" />
     </Style>
     <Style Selector="TextBlock.settingLabel">
       <Setter Property="FontSize" Value="12" />
@@ -72,7 +77,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconSearch}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Search}" />
+                <TextBlock x:Name="SearchTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Search}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -103,7 +108,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconOnline}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Sources}" />
+                <TextBlock x:Name="SourcesTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Sources}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -168,7 +173,7 @@
                     <ItemsControl x:Name="SourceIntroList">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                          <Grid ColumnDefinitions="150,*" ColumnSpacing="10" Margin="0,3">
+                          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,3">
                             <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
                             <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12"
@@ -188,7 +193,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconLyrics}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Lyrics}" />
+                <TextBlock x:Name="LyricsTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Lyrics}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -240,7 +245,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconCover}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Covers}" />
+                <TextBlock x:Name="CoversTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Covers}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -281,7 +286,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconSave}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Writing}" />
+                <TextBlock x:Name="WritingTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Writing}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
@@ -308,7 +313,7 @@
             <TabItem.Header>
               <StackPanel Classes="tabHeader">
                 <Path Classes="tabIcon" Data="{StaticResource IconPalette}" />
-                <TextBlock Text="{loc:Tr Key=Settings.Ui}" />
+                <TextBlock x:Name="UiTabText" Classes="tabText" Text="{loc:Tr Key=Settings.Ui}" />
               </StackPanel>
             </TabItem.Header>
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">

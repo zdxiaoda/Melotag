@@ -107,6 +107,5 @@ public partial class App : Application
     private void ApplyUiFont()
     {
         Resources["UiFontFamily"] = Platform.PlatformFonts.For(Localizer.Instance.CurrentLanguage);
-        Resources["MonoFontFamily"] = Platform.PlatformFonts.Mono();
     }
 }

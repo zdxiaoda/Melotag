@@ -68,6 +68,9 @@ Android 数据目录是应用私有空间 `files/data`。
   PC 状态栏右下角的版本号。品牌文字改动后要重新子集化：
   `pyftsubset <原字体> --text="音签Melotag 0123456789." --output-file=ZCOOLQingKeHuangYou-Brand.ttf --layout-features='*' --no-hinting`。
   品牌名（`App.Name` / `App.ShortName` / `App.WindowTitle`）不参与简繁转换，见 `Localizer.UnconvertedKeys`。
+- 歌词等宽字体：`src/Melotag.UI/Assets/Fonts/MelotagLyricsMono-Regular.ttf` 是 Maple Mono Regular（SIL OFL 1.1，
+  授权文本 `MapleMono-OFL.txt`）的 ASCII（U+0020–007E）子集，按 OFL 保留字体名要求重命名为 `Melotag Lyrics Mono`；
+  `MonoFontFamily` 指向该字体，供歌词编辑器与详情页歌词框使用，中文由系统字体回落。
 
 ## 发布与打包
 

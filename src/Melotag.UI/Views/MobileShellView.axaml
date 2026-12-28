@@ -70,16 +70,12 @@
           <Path Data="{StaticResource IconMore}" />
           <Button.Flyout>
             <MenuFlyout Placement="BottomEdgeAlignedRight">
-              <MenuItem Header="{loc:Tr Key=Menu.File.AddFolder}" Click="OnAddFolder" />
+              <!-- 顶栏与多选工具条已有图标入口的操作不在这里重复：添加文件/文件夹、保存当前、多选、
+                   在线匹配、批量自动匹配、专辑匹配、批量编辑、标签体检、移除、歌词、封面、历史、清空标签。 -->
               <MenuItem Header="{loc:Tr Key=Menu.Edit.Reload}" Click="OnReload" />
               <MenuItem Header="{loc:Tr Key=Menu.File.SaveAll}" Click="OnSaveAll" />
               <Separator />
-              <MenuItem Header="{loc:Tr Key=Toolbar.AutoMatch}" Click="OnAutoMatch" />
-              <MenuItem Header="{loc:Tr Key=Menu.Tools.AlbumMatch}" Click="OnAlbumMatch" />
               <MenuItem Header="{loc:Tr Key=Toolbar.ExtractCovers}" Click="OnExtractCovers" />
-              <Separator />
-              <MenuItem Header="{loc:Tr Key=Menu.Tools.BatchEdit}" Click="OnBatchEdit" />
-              <MenuItem Header="{loc:Tr Key=Menu.Tools.Health}" Click="OnHealth" />
               <MenuItem Header="{loc:Tr Key=Menu.Tools.Mojibake}" Click="OnMojibake" />
               <Separator />
               <MenuItem Header="{loc:Tr Key=Menu.Tools.TagsToTraditional}" Click="OnTagsToTraditional" />

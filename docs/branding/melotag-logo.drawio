@@ -19,7 +19,7 @@
         <mxCell id="bar3" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=50;fillColor=#FFFFFF;strokeColor=none;" vertex="1" parent="1">
           <mxGeometry x="328.3" y="187.9" width="55.3" height="213" as="geometry" />
         </mxCell>
-        <mxCell id="note" value="左上圆为「标签孔」：导出资源时打穿为透明（SVG 用 mask，工具 Melotag.Branding 用距离场遮罩），draw.io 里用白色圆近似。渐变在 SVG/工具里是左上→右下的六色渐变（粉→橙→黄→绿→青→紫），draw.io 只支持两色单向近似；白色音符条外的深色描边以 SVG/工具输出为准。" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
+        <mxCell id="note" value="左上圆为「标签孔」：导出资源时打穿为透明（SVG 用 mask，工具 Melotag.Branding 用距离场遮罩），draw.io 里用白色圆近似。渐变在 SVG/工具里是左上→右下的六色渐变（粉→橙→黄→绿→青→紫），draw.io 只支持两色单向近似；音符条不描边，以 SVG/工具输出为准。" style="text;html=1;align=left;verticalAlign=top;whiteSpace=wrap;fontSize=11;fontColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="11.3" y="520" width="489.4" height="60" as="geometry" />
         </mxCell>
       </root>

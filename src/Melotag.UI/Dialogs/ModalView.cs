@@ -56,7 +56,13 @@ public abstract class ModalView : UserControl
 
             if (narrow) Classes.Add("narrow");
             else Classes.Remove("narrow");
+            OnNarrowChanged(narrow);
         };
+
+    /// <summary>窄屏/宽屏切换时重排无法只靠样式表达的布局（如把多列改成单列）。</summary>
+    protected virtual void OnNarrowChanged(bool narrow)
+    {
+    }
 }
 
 public static class ModalHost

@@ -1,5 +1,6 @@
 namespace Melotag.UI.Dialogs;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
@@ -47,6 +48,32 @@ public partial class LyricsDialog : ModalView
         Reformat.IsChecked = settings.Lyrics.ReformatTimeTags;
         DeleteBlank.IsChecked = settings.Lyrics.DeleteBlankLines;
         DeleteHead.IsChecked = settings.Lyrics.DeleteHeadTags;
+    }
+
+    protected override void OnNarrowChanged(bool narrow)
+    {
+        if (narrow)
+        {
+            JumpBar.ColumnDefinitions = new ColumnDefinitions("*");
+            JumpBar.RowDefinitions = new RowDefinitions("Auto,Auto");
+            JumpBar.RowSpacing = 6;
+            Grid.SetRow(JumpGroup, 0);
+            Grid.SetColumn(JumpGroup, 0);
+            Grid.SetRow(WrapBox, 1);
+            Grid.SetColumn(WrapBox, 0);
+            WrapBox.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
+        }
+        else
+        {
+            JumpBar.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
+            JumpBar.RowDefinitions = new RowDefinitions("Auto");
+            JumpBar.RowSpacing = 0;
+            Grid.SetRow(JumpGroup, 0);
+            Grid.SetColumn(JumpGroup, 0);
+            Grid.SetRow(WrapBox, 0);
+            Grid.SetColumn(WrapBox, 2);
+            WrapBox.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch;
+        }
     }
 
     public string? ResultLyrics { get; private set; }

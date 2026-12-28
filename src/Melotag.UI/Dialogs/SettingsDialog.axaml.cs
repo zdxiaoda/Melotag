@@ -136,14 +136,33 @@ public partial class SettingsDialog : ModalView
         TrayRow.IsVisible = desktop;
     }
 
-    /// <summary>窄屏（手机）下标签页改放顶部；narrow 类切换由基类完成。</summary>
-    private void HookSettingsNarrowMode()
+    /// <summary>窄屏（手机）下标签页改放顶部，并且标签头只保留图标。</summary>
+    private void HookSettingsNarrowMode() => HookNarrowMode();
+
+    protected override void OnNarrowChanged(bool narrow)
     {
-        HookNarrowMode();
-        SizeChanged += (_, _) =>
-            RootTabs.TabStripPlacement = Bounds.Width is > 0 and < ModalHost.NarrowWidth
-                ? Dock.Top
-                : Dock.Left;
+        RootTabs.TabStripPlacement = narrow ? Dock.Top : Dock.Left;
+        // 窄屏标签页只保留图标；文字仍通过 TabItem 的 AutomationProperties.Name 提供给读屏。
+        SearchTabText.IsVisible = !narrow;
+        SourcesTabText.IsVisible = !narrow;
+        LyricsTabText.IsVisible = !narrow;
+        CoversTabText.IsVisible = !narrow;
+        WritingTabText.IsVisible = !narrow;
+        UiTabText.IsVisible = !narrow;
+
+        // 设置项输入控件：窄屏铺满卡片可用宽度，宽屏恢复固定 320。
+        foreach (var control in new Control[]
+                 {
+                     ThreadsBox, ItemsBox, AutoThreadsBox, LastFmKeyBox, ProxyBox, CountryBox,
+                     EncodingBox, SaveDirBox, LrcNameBox, PicSizeBox, PicWidthBox, PicHeightBox,
+                     Id3Box, LanguageBox, ThemeBox,
+                 })
+        {
+            control.Width = narrow ? double.NaN : 320;
+            control.HorizontalAlignment = narrow
+                ? Avalonia.Layout.HorizontalAlignment.Stretch
+                : Avalonia.Layout.HorizontalAlignment.Left;
+        }
     }
 
     private static List<CountryOption> CreateCountryOptions(string currentCode)

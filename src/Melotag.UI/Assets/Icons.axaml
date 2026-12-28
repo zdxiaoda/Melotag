@@ -48,7 +48,7 @@
   <StreamGeometry x:Key="IconTag">M12.59 2.59A2 2 0 0 0 11.17 2H4a2 2 0 0 0-2 2v7.17a2 2 0 0 0 .59 1.42l8.7 8.7a2.43 2.43 0 0 0 3.42 0l6.58-6.58a2.43 2.43 0 0 0 0-3.42z M7.5 7.5h.01</StreamGeometry>
   <StreamGeometry x:Key="IconClock">M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z M12 6v6l4 2</StreamGeometry>
   <StreamGeometry x:Key="IconSliders">M21 4h-7 M10 4H3 M21 12h-9 M8 12H3 M21 20h-5 M12 20H3 M14 2v4 M8 10v4 M16 18v4</StreamGeometry>
-  <StreamGeometry x:Key="IconMore">M5 12h.01 M12 12h.01 M19 12h.01</StreamGeometry>
+  <StreamGeometry x:Key="IconMore">M5 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M11 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0 M17 12a1 1 0 1 0 2 0a1 1 0 1 0-2 0</StreamGeometry>
   <StreamGeometry x:Key="IconPerson">M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z</StreamGeometry>
   <StreamGeometry x:Key="IconSkip">M5 4l10 8-10 8z M19 5v14</StreamGeometry>
 </ResourceDictionary>

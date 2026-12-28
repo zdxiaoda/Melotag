@@ -1,5 +1,6 @@
 namespace Melotag.UI.Dialogs;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Melotag.Core.Merge;
@@ -70,6 +71,59 @@ public partial class TagSearchDialog : ModalView
             Localizer.T("Merge.KeepExisting"),
         };
         RuleCombo.SelectedIndex = 1;
+    }
+
+    protected override void OnNarrowChanged(bool narrow)
+    {
+        if (narrow)
+        {
+            ConditionsGrid.ColumnDefinitions = new ColumnDefinitions("*");
+            ConditionsGrid.RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto");
+            ConditionsGrid.ColumnSpacing = 0;
+            ConditionsGrid.RowSpacing = 8;
+
+            Place(TitleField, 0, 0);
+            Place(ArtistField, 1, 0);
+            Place(AlbumField, 2, 0);
+            Place(SearchButton, 3, 0);
+            SearchButton.Margin = new Thickness(0, 2, 0, 0);
+
+            BottomBar.ColumnDefinitions = new ColumnDefinitions("*");
+            BottomBar.RowDefinitions = new RowDefinitions("Auto,Auto");
+            BottomBar.RowSpacing = 8;
+            Grid.SetColumn(RuleRow, 0);
+            Grid.SetRow(RuleRow, 0);
+            Grid.SetColumn(BottomButtons, 0);
+            Grid.SetRow(BottomButtons, 1);
+            BottomButtons.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
+        }
+        else
+        {
+            ConditionsGrid.ColumnDefinitions = new ColumnDefinitions("*,*,*,Auto");
+            ConditionsGrid.RowDefinitions = new RowDefinitions("Auto");
+            ConditionsGrid.ColumnSpacing = 12;
+            ConditionsGrid.RowSpacing = 0;
+
+            Place(TitleField, 0, 0);
+            Place(ArtistField, 0, 1);
+            Place(AlbumField, 0, 2);
+            Place(SearchButton, 0, 3);
+            SearchButton.Margin = default;
+
+            BottomBar.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
+            BottomBar.RowDefinitions = new RowDefinitions("Auto");
+            BottomBar.RowSpacing = 0;
+            Grid.SetColumn(RuleRow, 0);
+            Grid.SetRow(RuleRow, 0);
+            Grid.SetColumn(BottomButtons, 2);
+            Grid.SetRow(BottomButtons, 0);
+        }
+
+        static void Place(Control control, int row, int column)
+        {
+            Grid.SetRow(control, row);
+            Grid.SetColumn(control, column);
+        }
     }
 
     public TagCandidate? Selected { get; private set; }

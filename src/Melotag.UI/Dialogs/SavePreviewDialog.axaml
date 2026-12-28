@@ -46,7 +46,9 @@
             <ListBox.ItemTemplate>
               <DataTemplate>
                 <StackPanel Spacing="2" Margin="0,3">
-                  <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding FileName}" />
+                  <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}">
+                    <TextBlock Text="{Binding FileName}" TextWrapping="Wrap" />
+                  </CheckBox>
                   <ItemsControl ItemsSource="{Binding Changes}" Margin="24,0,0,0">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate>

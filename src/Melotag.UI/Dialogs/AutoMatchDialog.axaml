@@ -56,12 +56,14 @@
               <TextBlock Text="{loc:Tr Key=AutoMatch.Rule}" VerticalAlignment="Center" Classes="fieldLabel" />
               <ComboBox x:Name="RuleCombo" Width="190" />
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="10">
-              <TextBlock Text="{loc:Tr Key=AutoMatch.Threshold}" VerticalAlignment="Center" Classes="fieldLabel" />
-              <NumericUpDown x:Name="ThresholdBox" Width="150" Minimum="0.5" Maximum="1" Increment="0.05" FormatString="0.00" />
+            <WrapPanel>
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,12,4" VerticalAlignment="Center">
+                <TextBlock Text="{loc:Tr Key=AutoMatch.Threshold}" VerticalAlignment="Center" Classes="fieldLabel" />
+                <NumericUpDown x:Name="ThresholdBox" Width="150" Minimum="0.5" Maximum="1" Increment="0.05" FormatString="0.00" />
+              </StackPanel>
               <CheckBox x:Name="AutoApplyBox" Content="{loc:Tr Key=AutoMatch.AutoApply}"
-                        VerticalAlignment="Center" IsChecked="True" />
-            </StackPanel>
+                        VerticalAlignment="Center" Margin="0,0,0,4" IsChecked="True" />
+            </WrapPanel>
             <StackPanel Spacing="4">
               <CheckBox x:Name="FingerprintBox" Content="{loc:Tr Key=AutoMatch.FingerprintFirst}" />
               <TextBlock x:Name="FingerprintHint" Classes="hint" TextWrapping="Wrap" IsVisible="False" />
