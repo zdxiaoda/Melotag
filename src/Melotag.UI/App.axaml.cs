@@ -91,11 +91,13 @@ public partial class App : Application
             case ISingleViewApplicationLifetime single:
             {
                 var view = new MobileShellView { DataContext = viewModel };
-                view.Loaded += (_, _) => Dispatcher.UIThread.Post(() =>
+                view.Loaded += (_, _) =>
                 {
                     Platform.PlatformServices.NotifyContentReady?.Invoke();
-                    _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel);
-                }, DispatcherPriority.Background);
+                    Dispatcher.UIThread.Post(
+                        () => _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel),
+                        DispatcherPriority.Background);
+                };
                 single.MainView = view;
                 break;
             }

@@ -54,7 +54,27 @@ public class MainActivity : AvaloniaMainActivity
         base.OnCreate(savedInstanceState);
     }
 
-    private static void ReleaseSplash() => _splashHeld = false;
+    private static void ReleaseSplash()
+    {
+        _splashHeld = false;
+
+        // AndroidX 的保持条件在 OnPreDrawListener 里检查；满足条件后如果界面静止、
+        // 没有新的绘制帧，就不会再次触发检查，只能等超时。这里主动请求一次重绘，
+        // 让启动画面在首屏就绪后立即退出。
+        if (Current is not { } activity) return;
+        try
+        {
+            activity.RunOnUiThread(() =>
+            {
+                try { activity.Window?.DecorView?.Invalidate(); }
+                catch { }
+            });
+        }
+        catch
+        {
+            // 界面已销毁时忽略，超时兜底仍会释放。
+        }
+    }
 
     private static void EnsureSplashTimeout()
     {
@@ -74,14 +94,6 @@ public class MainActivity : AvaloniaMainActivity
         }
 
         ReleaseSplash();
-        if (Current is { } activity)
-        {
-            activity.RunOnUiThread(() =>
-            {
-                try { activity.Window?.DecorView?.Invalidate(); }
-                catch { }
-            });
-        }
     }
 
     private sealed class SplashKeepCondition : Java.Lang.Object, AndroidXSplashScreen.IKeepOnScreenCondition
