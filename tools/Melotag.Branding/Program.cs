@@ -209,6 +209,28 @@ internal static class Program
         return bitmap;
     }
 
+    /// <summary>
+    /// Android 12 启动画面图标：288dp 画布只显示中心 192dp 圆形区域。
+    /// 圆角牌最远点距中心约为自身边长的 0.587，160dp 图形放在 288dp 画布内不会裁切。
+    /// </summary>
+    private static SKBitmap RenderSplashIcon(int size)
+    {
+        var bitmap = new SKBitmap(new SKImageInfo(size, size, SKColorType.Rgba8888, SKAlphaType.Premul));
+        using (var canvas = new SKCanvas(bitmap))
+        {
+            canvas.Clear(SKColors.Transparent);
+            const double logoFraction = 160.0 / 288.0;
+            var logoSize = Math.Max(1, (int)Math.Round(size * logoFraction));
+            using var logo = Render(logoSize, Variant.BarsWithHole);
+            using var image = SKImage.FromBitmap(logo);
+            canvas.DrawImage(image, (size - logoSize) / 2f, (size - logoSize) / 2f,
+                SKSamplingOptions.Default, null);
+            canvas.Flush();
+        }
+
+        return bitmap;
+    }
+
     private static byte[] EncodePng(SKBitmap bitmap)
     {
         using var image = SKImage.FromBitmap(bitmap);
@@ -283,7 +305,16 @@ internal static class Program
             // Android 启动图标与桌面 LOGO 保持同一版本。
             var android = Path.Combine(root, "src", "Melotag.Android");
             if (Directory.Exists(android))
+            {
                 File.WriteAllBytes(Path.Combine(android, "Icon.png"), png);
+
+                // Android 12+ 启动画面图标按 288dp 画布绘制、只显示中心 192dp 圆形安全区；
+                // 按 xxxhdpi（4x）输出，圆角牌完整落在安全圆内。
+                var splashDir = Path.Combine(android, "Resources", "drawable-xxxhdpi");
+                Directory.CreateDirectory(splashDir);
+                using var splash = RenderSplashIcon(1152);
+                File.WriteAllBytes(Path.Combine(splashDir, "splash_icon.png"), EncodePng(splash));
+            }
         }
 
         // 系统托盘图标：只在窗口隐藏时显示，按 32px 渲染即可（高分屏由系统缩放）。

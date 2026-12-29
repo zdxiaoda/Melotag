@@ -5,11 +5,12 @@ using Android.OS;
 using Avalonia.Android;
 using Melotag.UI.Platform;
 using AndroidUri = Android.Net.Uri;
+using AndroidXSplashScreen = AndroidX.Core.SplashScreen.SplashScreen;
 
 namespace Melotag.Droid;
 
 [Activity(
-    Theme = "@style/MelotagTheme.NoActionBar",
+    Theme = "@style/MelotagTheme.Starting",
     Icon = "@drawable/Icon",
     MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
@@ -20,9 +21,13 @@ public class MainActivity : AvaloniaMainActivity
 {
     private const int PickFilesRequestCode = 0x4D54;
     private const int PickFolderRequestCode = 0x4D55;
+    // 首帧迟迟未就绪时最多保留 3 秒启动画面，避免异常情况下一直停在启动页。
+    private const int SplashMaxHoldMs = 3000;
 
     private static TaskCompletionSource<IReadOnlyList<AndroidUri>>? _pickedFiles;
     private static TaskCompletionSource<AndroidUri?>? _pickedFolder;
+    private static volatile bool _splashHeld = true;
+    private static int _splashTimeoutStarted;
 
     internal static MainActivity? Current { get; private set; }
 
@@ -38,8 +43,50 @@ public class MainActivity : AvaloniaMainActivity
             try { FinishAffinity(); }
             catch { Finish(); }
         };
+        PlatformServices.NotifyContentReady = ReleaseSplash;
+
+        // 必须在 base.OnCreate 之前安装：把主题从启动主题切到 postSplashScreenTheme，
+        // 并在 Avalonia 首帧绘制前保持系统启动画面。
+        var splashScreen = AndroidXSplashScreen.InstallSplashScreen(this);
+        splashScreen.SetKeepOnScreenCondition(new SplashKeepCondition());
+        EnsureSplashTimeout();
 
         base.OnCreate(savedInstanceState);
+    }
+
+    private static void ReleaseSplash() => _splashHeld = false;
+
+    private static void EnsureSplashTimeout()
+    {
+        if (Interlocked.Exchange(ref _splashTimeoutStarted, 1) != 0) return;
+        _ = ReleaseSplashAfterTimeoutAsync();
+    }
+
+    private static async Task ReleaseSplashAfterTimeoutAsync()
+    {
+        try
+        {
+            await Task.Delay(SplashMaxHoldMs).ConfigureAwait(false);
+        }
+        catch
+        {
+            // 忽略取消/平台差异，下面仍释放启动画面。
+        }
+
+        ReleaseSplash();
+        if (Current is { } activity)
+        {
+            activity.RunOnUiThread(() =>
+            {
+                try { activity.Window?.DecorView?.Invalidate(); }
+                catch { }
+            });
+        }
+    }
+
+    private sealed class SplashKeepCondition : Java.Lang.Object, AndroidXSplashScreen.IKeepOnScreenCondition
+    {
+        public bool ShouldKeepOnScreen() => _splashHeld;
     }
 
     protected override void OnDestroy()
@@ -51,6 +98,7 @@ public class MainActivity : AvaloniaMainActivity
                 notifications.CancelProgressNotification();
             PlatformServices.Notifications = null;
             PlatformServices.ExitApp = null;
+            PlatformServices.NotifyContentReady = null;
         }
         base.OnDestroy();
     }

@@ -73,4 +73,13 @@ public static class PlatformServices
 
     /// <summary>平台退出应用入口（Android 用于未保存确认后关闭 Activity）；桌面为 null。</summary>
     public static Action? ExitApp { get; set; }
+
+    /// <summary>
+    /// 把界面主题偏好同步给平台（true 深色、false 浅色、null 跟随系统）。
+    /// Android 用来设置应用级夜间模式，让系统启动画面和状态栏在启动前就匹配应用主题。
+    /// </summary>
+    public static Action<bool?>? ApplySystemTheme { get; set; }
+
+    /// <summary>首屏内容已就绪（Android 用于释放系统启动画面）；桌面为 null。</summary>
+    public static Action? NotifyContentReady { get; set; }
 }

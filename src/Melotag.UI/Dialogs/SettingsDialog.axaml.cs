@@ -4,7 +4,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Interactivity;
-using Avalonia.Styling;
 using Melotag.Core.Lyrics;
 using Melotag.Core.Sources;
 using Melotag.Storage;
@@ -220,15 +219,8 @@ public partial class SettingsDialog : ModalView
         _settings.Ui.NotificationsEnabled = NotificationsBox.IsChecked == true;
 
         _settings.Ui.Theme = (ThemeBox.SelectedItem as ThemeOption)?.Code ?? "System";
-        if (Application.Current is { } app)
-        {
-            app.RequestedThemeVariant = _settings.Ui.Theme switch
-            {
-                "Dark" => ThemeVariant.Dark,
-                "Light" => ThemeVariant.Light,
-                _ => ThemeVariant.Default,
-            };
-        }
+        if (Application.Current is App app)
+            app.ApplyTheme(_settings.Ui.Theme);
 
         var language = (LanguageBox.SelectedItem as LanguageOption)?.Code ?? "auto";
         _settings.Ui.Language = language;

@@ -671,14 +671,15 @@ public partial class MobileShellView : UserControl
 
     private void OnToggleTheme(object? sender, RoutedEventArgs e)
     {
-        if (Application.Current is not { } app) return;
+        if (Application.Current is not App app) return;
 
         var next = app.ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark;
-        app.RequestedThemeVariant = next;
+        var code = next == ThemeVariant.Dark ? "Dark" : "Light";
+        app.ApplyTheme(code);
 
         if (Vm is { } vm)
         {
-            vm.Settings.Ui.Theme = next == ThemeVariant.Dark ? "Dark" : "Light";
+            vm.Settings.Ui.Theme = code;
             vm.SaveSettings();
         }
     }

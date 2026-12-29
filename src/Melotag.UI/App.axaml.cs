@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Melotag.Core.Abstractions;
 using Melotag.Storage;
@@ -35,12 +36,7 @@ public partial class App : Application
         ApplyUiFont();
         Localizer.Instance.LanguageChanged += ApplyUiFont;
 
-        RequestedThemeVariant = settings.Ui.Theme switch
-        {
-            "Dark" => Avalonia.Styling.ThemeVariant.Dark,
-            "Light" => Avalonia.Styling.ThemeVariant.Light,
-            _ => Avalonia.Styling.ThemeVariant.Default,
-        };
+        ApplyTheme(settings.Ui.Theme);
 
         var tagStore = new TagLibTagStore();
         IHistoryStore historyStore;
@@ -95,9 +91,11 @@ public partial class App : Application
             case ISingleViewApplicationLifetime single:
             {
                 var view = new MobileShellView { DataContext = viewModel };
-                view.Loaded += (_, _) => Dispatcher.UIThread.Post(
-                    () => _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel),
-                    DispatcherPriority.Background);
+                view.Loaded += (_, _) => Dispatcher.UIThread.Post(() =>
+                {
+                    Platform.PlatformServices.NotifyContentReady?.Invoke();
+                    _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel);
+                }, DispatcherPriority.Background);
                 single.MainView = view;
                 break;
             }
@@ -113,6 +111,24 @@ public partial class App : Application
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    /// <summary>应用界面主题偏好，并同步给平台（Android 据此匹配系统启动画面）。</summary>
+    public void ApplyTheme(string? theme)
+    {
+        RequestedThemeVariant = theme switch
+        {
+            "Dark" => ThemeVariant.Dark,
+            "Light" => ThemeVariant.Light,
+            _ => ThemeVariant.Default,
+        };
+
+        Platform.PlatformServices.ApplySystemTheme?.Invoke(theme switch
+        {
+            "Dark" => true,
+            "Light" => false,
+            _ => null,
+        });
+    }
 
     /// <summary>界面字体随语言切换：中日英各自用当前平台上显示效果最好的系统字体。</summary>
     private void ApplyUiFont()
