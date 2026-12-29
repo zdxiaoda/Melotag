@@ -1,6 +1,7 @@
 namespace Melotag.Core.Sources;
 
 using System.Buffers;
+using System.Text;
 
 /// <summary>
 /// 文本源的匹配置信度启发式：在线搜索没有服务端打分时，用查询词与候选字段的
@@ -67,8 +68,18 @@ public static class MatchScore
         return 1.0 - Levenshtein(a.AsSpan(), b.AsSpan()) / (double)Math.Max(a.Length, b.Length);
     }
 
-    private static string Normalize(string value) =>
-        value.Trim().ToLowerInvariant();
+    private static string Normalize(string value)
+    {
+        try
+        {
+            return value.Normalize(NormalizationForm.FormC).Trim().ToLowerInvariant();
+        }
+        catch (ArgumentException)
+        {
+            // 标签里混入非法 UTF-16 代理项时仍按原文比较，不能让整批评分崩溃。
+            return value.Trim().ToLowerInvariant();
+        }
+    }
 
     /// <summary>经典两行编辑距离；歌词标题长度有限，O(mn) 足够。</summary>
     private static int Levenshtein(ReadOnlySpan<char> a, ReadOnlySpan<char> b)

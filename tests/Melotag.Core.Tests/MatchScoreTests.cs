@@ -1,5 +1,6 @@
 namespace Melotag.Core.Tests;
 
+using System.Text;
 using Melotag.Core.Sources;
 
 public class MatchScoreTests
@@ -100,6 +101,16 @@ public class MatchScoreTests
         Assert.Equal(0, MatchScore.Similarity("晴天", ""), 6);
         Assert.Equal(2.0 / 3.0, MatchScore.Similarity("abc", "abd"), 6);
         Assert.Equal(MatchScore.Similarity("abc", "abd"), MatchScore.Similarity("abd", "abc"), 6);
+    }
+
+    [Fact]
+    public void Similarity_TreatsCanonicallyEquivalentUnicodeAsEqual()
+    {
+        var nfc = "Café が";
+        var nfd = "Cafe\u0301 か\u3099";
+
+        Assert.Equal(nfc.Normalize(NormalizationForm.FormC), nfd.Normalize(NormalizationForm.FormC));
+        Assert.Equal(1, MatchScore.Similarity(nfc, nfd), 6);
     }
 
     [Fact]

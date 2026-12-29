@@ -110,8 +110,8 @@
       <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
     </Style>
 
-    <!-- 界面字体按平台与语言取系统自带字体（见 PlatformFonts）；对话框是 UserControl，也要覆盖 -->
-    <Style Selector="UserControl">
+    <!-- 界面字体按平台与语言取系统自带字体（见 PlatformFonts）；对话框是 UserControl 派生类，也要覆盖 -->
+    <Style Selector=":is(UserControl)">
       <Setter Property="FontFamily" Value="{DynamicResource UiFontFamily}" />
     </Style>
 
@@ -233,11 +233,11 @@
     </Style>
 
     <!-- 窄屏/触屏把图标按钮放大到 44dp 命中区域，避免误触 -->
-    <Style Selector="UserControl.narrow Button.ghostIcon, UserControl.narrow ToggleButton.ghostIcon">
+    <Style Selector=":is(UserControl).narrow Button.ghostIcon, :is(UserControl).narrow ToggleButton.ghostIcon">
       <Setter Property="Width" Value="44" />
       <Setter Property="Height" Value="44" />
     </Style>
-    <Style Selector="UserControl.narrow Button.dialogClose">
+    <Style Selector=":is(UserControl).narrow Button.dialogClose">
       <Setter Property="Width" Value="44" />
       <Setter Property="Height" Value="44" />
     </Style>

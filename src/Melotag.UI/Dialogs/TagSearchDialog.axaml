@@ -7,7 +7,10 @@
               x:Class="Melotag.UI.Dialogs.TagSearchDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
 
@@ -31,7 +34,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
 
         <Border Grid.Row="0" Classes="card">
           <Grid RowDefinitions="Auto,Auto" RowSpacing="10">

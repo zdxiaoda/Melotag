@@ -296,9 +296,13 @@ public static class Http
         }
     }
 
-    private static TimeSpan RetryDelay(HttpResponseMessage response, int attempt)
+    internal static TimeSpan RetryDelay(HttpResponseMessage response, int attempt)
     {
-        var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1.5 * (attempt + 1));
+        var retryAfter = response.Headers.RetryAfter;
+        var delay = retryAfter?.Delta
+            ?? (retryAfter?.Date is { } date
+                ? date - DateTimeOffset.UtcNow
+                : TimeSpan.FromSeconds(1.5 * (attempt + 1)));
         if (delay < TimeSpan.Zero) delay = TimeSpan.Zero;
         return delay > TimeSpan.FromSeconds(5) ? TimeSpan.FromSeconds(5) : delay;
     }

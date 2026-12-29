@@ -14,6 +14,7 @@ namespace Melotag.Droid;
     Icon = "@drawable/Icon",
     MainLauncher = true,
     LaunchMode = LaunchMode.SingleTop,
+    WindowSoftInputMode = Android.Views.SoftInput.AdjustResize,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize |
                           ConfigChanges.SmallestScreenSize | ConfigChanges.UiMode |
                           ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden)]
@@ -103,6 +104,14 @@ public class MainActivity : AvaloniaMainActivity
 
     protected override void OnDestroy()
     {
+        if (!IsChangingConfigurations)
+        {
+            _pickedFiles?.TrySetResult([]);
+            _pickedFiles = null;
+            _pickedFolder?.TrySetResult(null);
+            _pickedFolder = null;
+        }
+
         if (ReferenceEquals(Current, this))
         {
             Current = null;

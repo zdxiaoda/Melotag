@@ -193,6 +193,37 @@ public class RenameServiceTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_dir, "Song.mp3")));
     }
 
+    [Fact]
+    public void Apply_CaseOnlyChange_AlsoRenamesCompanionLyrics()
+    {
+        var path = CreateFile("song.mp3");
+        CreateFile("song.lrc");
+
+        var preview = _service.Preview(
+            new PhysicalFileHandle(path),
+            new TrackTags { Title = "Song" },
+            "@1",
+            new WindowsSafeNamePolicy());
+        var result = _service.Apply(preview, alsoRenameLyrics: true, alsoRenamePictures: false);
+
+        Assert.Equal(new[] { "Song.lrc" }, result.RenamedSiblings);
+        Assert.True(File.Exists(Path.Combine(_dir, "Song.lrc")));
+    }
+
+    [Fact]
+    public void Apply_SiblingNotRenameable_ReportsFailureWithoutAbortingMainRename()
+    {
+        var files = new SortedSet<string>(StringComparer.OrdinalIgnoreCase) { "track.mp3", "track.lrc" };
+        var handle = new MemoryHandle(files, "track.mp3", new int[1], notRenameableOn: "track.lrc");
+
+        var preview = _service.Preview(handle, new TrackTags { Title = "New" }, "@1", new WindowsSafeNamePolicy());
+        var result = _service.Apply(preview, alsoRenameLyrics: true, alsoRenamePictures: false);
+
+        Assert.Equal("New.mp3", result.New.FileName);
+        Assert.Equal(new[] { "track.lrc" }, result.FailedSiblings);
+        Assert.Contains("track.lrc", files);
+    }
+
     /// <summary>
     /// 渲染结果只剩分隔符/括号时（艺术家、标题都是空标签的典型情况）必须报「文件名为空」，
     /// 不能生成 "-"、"()" 这种文件。
@@ -258,14 +289,16 @@ public class RenameServiceTests : IDisposable
 
         /// <summary>改名会抛 <see cref="IOException"/> 的文件名，用来模拟被占用/权限不足的兄弟文件。</summary>
         private readonly string? _failRenameOn;
+        private readonly string? _notRenameableOn;
 
         public MemoryHandle(SortedSet<string> files, string fileName, int[] siblingCalls, bool canRename = true,
-            string? failRenameOn = null)
+            string? failRenameOn = null, string? notRenameableOn = null)
         {
             _files = files;
             _siblingCalls = siblingCalls;
             _canRename = canRename;
             _failRenameOn = failRenameOn;
+            _notRenameableOn = notRenameableOn;
             FileName = fileName;
         }
 
@@ -278,7 +311,7 @@ public class RenameServiceTests : IDisposable
         public DateTime? CreationTimeUtc => null;
         public string Key => FileName;
         public bool IsWritable => true;
-        public bool CanRename => _canRename;
+        public bool CanRename => _canRename && !string.Equals(FileName, _notRenameableOn, StringComparison.Ordinal);
         public string? DirectoryKey => "memory";
 
         public Stream OpenRead() => new MemoryStream();
@@ -288,7 +321,7 @@ public class RenameServiceTests : IDisposable
         {
             _siblingCalls[0]++;
             return _files
-                .Select(name => (IFileHandle)new MemoryHandle(_files, name, _siblingCalls, _canRename, _failRenameOn))
+                .Select(name => (IFileHandle)new MemoryHandle(_files, name, _siblingCalls, _canRename, _failRenameOn, _notRenameableOn))
                 .ToList();
         }
 
@@ -297,9 +330,12 @@ public class RenameServiceTests : IDisposable
             if (string.Equals(FileName, _failRenameOn, StringComparison.Ordinal))
                 throw new IOException($"模拟改名失败：{FileName}");
 
+            if (string.Equals(FileName, _notRenameableOn, StringComparison.Ordinal))
+                throw new InvalidOperationException($"模拟不可改名：{FileName}");
+
             _files.Remove(FileName);
             _files.Add(newFileName);
-            return new MemoryHandle(_files, newFileName, _siblingCalls, _canRename, _failRenameOn);
+            return new MemoryHandle(_files, newFileName, _siblingCalls, _canRename, _failRenameOn, _notRenameableOn);
         }
 
         public void SetLastWriteTimeUtc(DateTime utc)

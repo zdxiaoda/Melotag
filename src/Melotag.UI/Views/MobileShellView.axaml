@@ -41,7 +41,7 @@
     </Style>
   </UserControl.Styles>
 
-  <InputPaneAwareDecorator Behavior="Resize">
+  <Border x:Name="KeyboardAvoider">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
 
     <!-- 顶栏 -->
@@ -410,5 +410,5 @@
       </Grid>
     </Border>
   </Grid>
-  </InputPaneAwareDecorator>
+  </Border>
 </UserControl>

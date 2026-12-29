@@ -14,6 +14,12 @@ on:
       - '.github/workflows/android.yml'
   workflow_dispatch:
   workflow_call:
+    inputs:
+      version:
+        description: 'Release version (optional, with or without leading v)'
+        required: false
+        type: string
+        default: ''
 
 concurrency:
   group: android-${{ github.workflow }}-${{ github.ref }}
@@ -38,6 +44,7 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_VERSION: ${{ inputs.version }}
 
     steps:
       - uses: actions/checkout@v7
@@ -87,6 +94,13 @@ jobs:
         shell: bash
         run: |
           args=()
+          if [ -n "${ANDROID_VERSION:-}" ]; then
+            version="${ANDROID_VERSION#v}"
+            args+=(-p:Version="$version")
+            if [[ "$version" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+              args+=(-p:ApplicationVersion=$((BASH_REMATCH[1] * 1000000 + BASH_REMATCH[2] * 1000 + BASH_REMATCH[3])))
+            fi
+          fi
           if [ -n "${ANDROID_KEYSTORE_PATH:-}" ]; then
             args+=(
               -p:AndroidKeyStore=true

@@ -27,6 +27,7 @@ public partial class MobileShellView : UserControl
     private readonly UpdateUi _updates = new();
     private readonly DispatcherTimer _filterTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
     private string _pendingFilter = "";
+    private bool _syncingFilter;
 
     public MobileShellView()
     {
@@ -37,11 +38,12 @@ public partial class MobileShellView : UserControl
             if (Vm is { } vm) vm.FilterText = _pendingFilter;
         };
 
-        Loaded += HookBackRequested;
         Loaded += (_, _) =>
         {
             SubscribeTracks();
+            SyncFilterFromVm();
             UpdateEmptyHint();
+            Localizer.Instance.LanguageChanged -= OnLanguageChanged;
             Localizer.Instance.LanguageChanged += OnLanguageChanged;
         };
         Unloaded += (_, _) =>
@@ -55,6 +57,7 @@ public partial class MobileShellView : UserControl
             // 切换 DataContext 时先退订旧集合，避免每次变化都叠加一个 lambda 订阅。
             UnsubscribeTracks();
             SubscribeTracks();
+            SyncFilterFromVm();
             UpdateEmptyHint();
         };
     }
@@ -96,15 +99,59 @@ public partial class MobileShellView : UserControl
 
     private TopLevel? Top => TopLevel.GetTopLevel(this);
 
-    private bool _backHooked;
+    private TopLevel? _backTopLevel;
+    private KeyboardInsetObserver? _keyboardObserver;
 
-    /// <summary>TopLevel 在 attach 前拿不到，Loaded 时挂系统返回键。</summary>
-    private void HookBackRequested(object? sender, RoutedEventArgs e)
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        if (_backHooked || Top is not { } top) return;
+        base.OnAttachedToVisualTree(e);
+        HookBackRequested();
+        HookKeyboard();
+    }
 
-        _backHooked = true;
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        UnhookKeyboard();
+        UnhookBackRequested();
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    /// <summary>TopLevel 在 attach 前拿不到，随视图附着到新的 TopLevel 重新挂返回键。</summary>
+    private void HookBackRequested()
+    {
+        if (_backTopLevel is not null || Top is not { } top) return;
+
+        _backTopLevel = top;
         top.BackRequested += OnBackRequested;
+    }
+
+    private void UnhookBackRequested()
+    {
+        if (_backTopLevel is not { } top) return;
+
+        top.BackRequested -= OnBackRequested;
+        _backTopLevel = null;
+    }
+
+    private void HookKeyboard()
+    {
+        if (_keyboardObserver is not null || Top is not { } top) return;
+
+        _keyboardObserver = new KeyboardInsetObserver(top, ApplyKeyboardHeight);
+        ApplyKeyboardHeight();
+    }
+
+    private void UnhookKeyboard()
+    {
+        _keyboardObserver?.Dispose();
+        _keyboardObserver = null;
+        KeyboardAvoider.Padding = default;
+    }
+
+    private void ApplyKeyboardHeight()
+    {
+        var height = _keyboardObserver?.Height ?? 0;
+        KeyboardAvoider.Padding = new Thickness(0, 0, 0, height);
     }
 
     /// <summary>返回键级联：先关最上层浮层，再退多选模式，再退详情页，最后交给系统默认。</summary>
@@ -169,8 +216,27 @@ public partial class MobileShellView : UserControl
         EmptyHint.IsVisible = Vm.Tracks.Count == 0;
     }
 
+    private void SyncFilterFromVm()
+    {
+        if (Vm is not { } vm) return;
+        var text = vm.FilterText ?? "";
+        _pendingFilter = text;
+        if (string.Equals(FilterBox.Text, text, StringComparison.Ordinal)) return;
+
+        _syncingFilter = true;
+        try
+        {
+            FilterBox.Text = text;
+        }
+        finally
+        {
+            _syncingFilter = false;
+        }
+    }
+
     private void OnFilterChanged(object? sender, TextChangedEventArgs e)
     {
+        if (_syncingFilter) return;
         _pendingFilter = FilterBox.Text ?? "";
         _filterTimer.Stop();
         _filterTimer.Start();

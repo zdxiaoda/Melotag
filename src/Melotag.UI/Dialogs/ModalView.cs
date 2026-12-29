@@ -5,7 +5,6 @@ using Avalonia.Animation;
 using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Controls.Platform;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -36,9 +35,6 @@ public abstract class ModalView : UserControl
         }
     }
 
-    /// <summary>设置这类长页面在窄屏上是否按黄金比例限制高度，避免占满整屏。</summary>
-    public bool LimitHeightToGoldenRatio { get; init; }
-
     protected void Close(object? result = null)
     {
         CloseResult = result;
@@ -57,7 +53,7 @@ public abstract class ModalView : UserControl
         {
             // 桌面小对话框按窗口显示时，内容区宽度（例如 480 宽的对话框约 448）仍应保持横向布局；
             // 只有手机单视图浮层才沿用 600 的窄屏阈值。
-            var narrowThreshold = TopLevel.GetTopLevel(this) is Window ? 440 : ModalHost.NarrowWidth;
+            var narrowThreshold = TopLevel.GetTopLevel(this) is Window ? 420 : ModalHost.NarrowWidth;
             var width = Bounds.Width;
             var narrow = width > 0 && width < narrowThreshold;
             if (narrow == Classes.Contains("narrow")) return;
@@ -78,13 +74,13 @@ public static class ModalHost
     /// <summary>窄于此宽度按手机布局处理（浮层启用 narrow 样式）。</summary>
     internal const double NarrowWidth = 600;
 
-    /// <summary>窄屏浮层的最大高宽比，供 <see cref="ModalView.LimitHeightToGoldenRatio"/> 使用。</summary>
+    /// <summary>窄屏浮层的最大高宽比。</summary>
     private const double GoldenRatio = 1.618033988749895;
 
     private static readonly List<ModalView> Overlays = [];
 
     private static bool IsSingleView =>
-        Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime;
+        Application.Current?.ApplicationLifetime is ISingleViewApplicationLifetime or IActivityApplicationLifetime;
 
     /// <summary>显示模态内容，返回关闭结果。</summary>
     public static Task<object?> ShowAsync(TopLevel? owner, ModalView view, string title, double width = 760, double height = 680)
@@ -114,6 +110,7 @@ public static class ModalHost
         }
 
         view.ShowHeader = true;
+        view.Focusable = true;
         view.HorizontalAlignment = HorizontalAlignment.Center;
         view.VerticalAlignment = VerticalAlignment.Center;
 
@@ -142,16 +139,14 @@ public static class ModalHost
             view.Transitions = CreateOverlayTransitions(duration);
         }
 
-        var decorator = new InputPaneAwareDecorator
-        {
-            Behavior = InputPaneAwareBehavior.Resize,
-            Child = view,
-        };
-
         host.Children.Add(backdrop);
-        host.Children.Add(decorator);
+        host.Children.Add(view);
         layer.Children.Add(host);
         Overlays.Add(view);
+
+        var focusManager = owner.FocusManager;
+        var previousFocus = focusManager?.GetFocusedElement();
+        focusManager?.Focus(view, NavigationMethod.Unspecified, KeyModifiers.None);
 
         if (animated)
         {
@@ -163,51 +158,67 @@ public static class ModalHost
 
         const double enterOffset = 16;
         var closing = false;
+        var cleanedUp = false;
+        KeyboardInsetObserver? keyboard = null;
 
         void ApplySize()
         {
             var area = owner.Bounds.Size;
             var safe = owner.InsetsManager?.SafeAreaPadding ?? default;
+            var keyboardHeight = keyboard?.Height ?? 0;
+            var narrow = area.Width < NarrowWidth;
 
-            // 窄屏（手机）铺满安全区的宽度；长页面按黄金比例限制高度并居中留白。
-            // 软键盘弹出时同样扣除遮挡高度，避免输入框被键盘盖住。
-            var outer = area.Width < NarrowWidth ? 0 : 24;
-            var keyboardHeight = owner.InputPane is { State: InputPaneState.Open } inputPane
-                ? inputPane.OccludedRect.Height
-                : 0;
+            // 窄屏（手机）铺满安全区的宽度；内容按实际高度收缩，并以黄金比例限制最大高度。
+            // 软键盘弹出时扣除遮挡高度，避免输入框被键盘盖住。
+            var outer = narrow ? 0 : 24;
             var width = Math.Min(requestedWidth,
                 Math.Max(280, area.Width - safe.Left - safe.Right - outer));
-            var height = Math.Min(requestedHeight,
-                Math.Max(200, area.Height - safe.Top - safe.Bottom - outer - keyboardHeight));
-
-            if (view.LimitHeightToGoldenRatio && area.Width < NarrowWidth)
-                height = Math.Min(height, width * GoldenRatio);
+            var availableHeight = Math.Max(200,
+                area.Height - safe.Top - safe.Bottom - outer - keyboardHeight);
+            var heightLimit = Math.Min(requestedHeight, availableHeight);
+            if (narrow)
+                heightLimit = Math.Min(heightLimit, width * GoldenRatio);
 
             host.Width = area.Width;
             host.Height = area.Height;
-            view.Margin = safe;
             view.Width = width;
-            view.Height = height;
+            view.Height = double.NaN;
+            view.MaxHeight = heightLimit;
+            view.Margin = new Thickness(safe.Left, safe.Top, safe.Right, safe.Bottom + keyboardHeight);
         }
 
         ApplySize();
         owner.SizeChanged += OnOwnerSizeChanged;
         owner.InsetsManager?.SafeAreaChanged += OnInsetsChanged;
-        var inputPane = owner.InputPane;
-        if (inputPane is not null)
-            inputPane.StateChanged += OnInputPaneChanged;
+        keyboard = new KeyboardInsetObserver(owner, ApplySize);
+        ApplySize();
 
         void Cleanup()
         {
+            if (cleanedUp) return;
+            cleanedUp = true;
+
+            keyboard.Dispose();
             owner.SizeChanged -= OnOwnerSizeChanged;
             owner.InsetsManager?.SafeAreaChanged -= OnInsetsChanged;
-            if (inputPane is not null)
-                inputPane.StateChanged -= OnInputPaneChanged;
             view.CloseRequested -= OnCloseRequested;
+            view.DetachedFromVisualTree -= OnViewDetached;
             Overlays.Remove(view);
             layer.Children.Remove(host);
             host.Children.Clear();
+            if (previousFocus is Visual previousVisual && TopLevel.GetTopLevel(previousVisual) == owner)
+                focusManager?.Focus(previousFocus, NavigationMethod.Unspecified, KeyModifiers.None);
         }
+
+        void OnViewDetached(object? sender, VisualTreeAttachmentEventArgs e)
+        {
+            if (closing) return;
+            closing = true;
+            Cleanup();
+            completion.TrySetResult(view.CloseResult);
+        }
+
+        view.DetachedFromVisualTree += OnViewDetached;
 
         async void OnCloseRequested(object? result)
         {
@@ -231,7 +242,6 @@ public static class ModalHost
 
         void OnOwnerSizeChanged(object? sender, SizeChangedEventArgs e) => ApplySize();
         void OnInsetsChanged(object? sender, EventArgs e) => ApplySize();
-        void OnInputPaneChanged(object? sender, InputPaneStateEventArgs e) => ApplySize();
     }
 
     private static double AnimationScale()
@@ -262,10 +272,21 @@ public static class ModalHost
     /// </summary>
     public static bool CloseTopmost()
     {
-        if (Overlays.Count == 0) return false;
+        // Activity 重建后旧浮层会随旧 TopLevel 一起销毁，不能把残留项当成还能关闭的浮层。
+        while (Overlays.Count > 0)
+        {
+            var view = Overlays[^1];
+            if (TopLevel.GetTopLevel(view) is null)
+            {
+                Overlays.RemoveAt(Overlays.Count - 1);
+                continue;
+            }
 
-        Overlays[^1].RequestClose();
-        return true;
+            view.RequestClose();
+            return true;
+        }
+
+        return false;
     }
 
     private static void ShowWindow(Window owner, ModalView view, string title, double width, double height,

@@ -1,5 +1,6 @@
 namespace Melotag.Desktop.Audio;
 
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Melotag.Core.Abstractions;
@@ -56,8 +57,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
             using var reader = new NAudio.Wave.MediaFoundationReader(path);
             var format = reader.WaveFormat;
             var channels = Math.Clamp(format.Channels, 1, 2);
-            var isFloat = format.Encoding == NAudio.Wave.WaveFormatEncoding.IeeeFloat
-                || format.BitsPerSample == 32 && format.Encoding == NAudio.Wave.WaveFormatEncoding.Extensible;
+            var isFloat = format.Encoding == NAudio.Wave.WaveFormatEncoding.IeeeFloat;
 
             // 注：AcoustID.NET 1.3.3 的 AcoustID.ChromaContext 是纯托管实现（只有
             // AcoustID.Native.NativeChromaContext 实现 IDisposable），没有需要释放的
@@ -71,14 +71,13 @@ public sealed class DesktopFingerprinter : IFingerprinter
 
             var fedFrames = 0L;
             var maxFrames = (long)format.SampleRate * MaxSeconds;
-            var bytesPerFrame = format.Channels * format.BitsPerSample / 8;
             var buffer = new byte[64 * 1024];
-            var converter = new ShortConverter(format.Channels, channels);
+            var converter = new ShortConverter(format.Channels, channels, format.BitsPerSample, isFloat);
             int read;
             while ((read = reader.Read(buffer, 0, buffer.Length)) > 0)
             {
                 ct.ThrowIfCancellationRequested();
-                if (converter.Feed(chroma, buffer, read, isFloat, out var frames)) fedFrames += frames;
+                if (converter.Feed(chroma, buffer, read, out var frames)) fedFrames += frames;
                 if (fedFrames >= maxFrames) break;
             }
 
@@ -109,63 +108,92 @@ public sealed class DesktopFingerprinter : IFingerprinter
     {
         private readonly int _sourceChannels;
         private readonly int _targetChannels;
+        private readonly int _bytesPerSample;
+        private readonly int _frameBytes;
+        private readonly bool _isFloat;
+        private byte[] _leftover = [];
 
-        public ShortConverter(int sourceChannels, int targetChannels)
+        public ShortConverter(int sourceChannels, int targetChannels, int bitsPerSample, bool isFloat)
         {
             _sourceChannels = Math.Max(sourceChannels, 1);
             _targetChannels = Math.Clamp(targetChannels, 1, 2);
+            _isFloat = isFloat;
+            if (isFloat && bitsPerSample != 32)
+                throw new NotSupportedException($"Unsupported float PCM width: {bitsPerSample}");
+            if (!isFloat && bitsPerSample is not (8 or 16 or 24 or 32))
+                throw new NotSupportedException($"Unsupported PCM width: {bitsPerSample}");
+
+            _bytesPerSample = bitsPerSample / 8;
+            _frameBytes = _sourceChannels * _bytesPerSample;
         }
 
-        public bool Feed(AcoustID.ChromaContext chroma, byte[] bytes, int length, bool isFloat, out long frames)
+        public bool Feed(AcoustID.ChromaContext chroma, byte[] bytes, int length, out long frames)
         {
             frames = 0;
-            short[] samples;
-            if (isFloat)
-            {
-                var floats = new byte[length & ~3];
-                Array.Copy(bytes, floats, floats.Length);
-                var src = new float[floats.Length / 4];
-                Buffer.BlockCopy(floats, 0, src, 0, floats.Length);
-                samples = new short[src.Length];
-                for (var i = 0; i < src.Length; i++)
-                    samples[i] = (short)Math.Clamp(src[i] * short.MaxValue, short.MinValue, short.MaxValue);
-            }
-            else
-            {
-                var usable = length & ~1;
-                samples = new short[usable / 2];
-                Buffer.BlockCopy(bytes, 0, samples, 0, usable);
-            }
+            if (length <= 0) return false;
 
-            if (_sourceChannels == _targetChannels)
-            {
-                chroma.Feed(samples, samples.Length);
-                frames = samples.Length / _targetChannels;
-                return true;
-            }
+            var total = _leftover.Length + length;
+            var data = new byte[total];
+            if (_leftover.Length > 0) Buffer.BlockCopy(_leftover, 0, data, 0, _leftover.Length);
+            Buffer.BlockCopy(bytes, 0, data, _leftover.Length, length);
 
-            // 多声道缩混为 2 声道（平均）；升声道不出现（目标固定 ≥ 源裁剪值）。
-            var sourceFrames = samples.Length / _sourceChannels;
-            if (sourceFrames == 0) return false;
-            if (_targetChannels == 2)
+            var usable = total - total % _frameBytes;
+            if (usable == 0)
             {
-                var mixed = new short[sourceFrames * 2];
-                for (var f = 0; f < sourceFrames; f++)
+                _leftover = data;
+                return false;
+            }
+            _leftover = usable == total ? [] : data[usable..];
+
+            var frameCount = usable / _frameBytes;
+            var output = new short[frameCount * _targetChannels];
+            for (var f = 0; f < frameCount; f++)
+            {
+                var offset = f * _frameBytes;
+                if (_sourceChannels == _targetChannels)
+                {
+                    for (var c = 0; c < _sourceChannels; c++)
+                        output[f * _targetChannels + c] = ReadSample(data, offset + c * _bytesPerSample);
+                }
+                else
                 {
                     var sum = 0L;
-                    for (var c = 0; c < _sourceChannels; c++) sum += samples[f * _sourceChannels + c];
+                    for (var c = 0; c < _sourceChannels; c++)
+                        sum += ReadSample(data, offset + c * _bytesPerSample);
                     var avg = (short)(sum / _sourceChannels);
-                    mixed[f * 2] = avg;
-                    mixed[f * 2 + 1] = avg;
+                    for (var c = 0; c < _targetChannels; c++)
+                        output[f * _targetChannels + c] = avg;
                 }
-                chroma.Feed(mixed, mixed.Length);
-                frames = sourceFrames;
-                return true;
             }
 
-            chroma.Feed(samples, samples.Length);
-            frames = sourceFrames;
+            chroma.Feed(output, output.Length);
+            frames = frameCount;
             return true;
+        }
+
+        private short ReadSample(byte[] data, int offset)
+        {
+            if (_isFloat)
+            {
+                var sample = BinaryPrimitives.ReadSingleLittleEndian(data.AsSpan(offset, 4));
+                return (short)Math.Clamp(sample * short.MaxValue, short.MinValue, short.MaxValue);
+            }
+
+            return _bytesPerSample switch
+            {
+                1 => (short)((data[offset] - 128) << 8),
+                2 => BinaryPrimitives.ReadInt16LittleEndian(data.AsSpan(offset, 2)),
+                3 => ReadInt24(data, offset),
+                4 => (short)(BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(offset, 4)) >> 16),
+                _ => 0,
+            };
+        }
+
+        private static short ReadInt24(byte[] data, int offset)
+        {
+            var value = data[offset] | data[offset + 1] << 8 | data[offset + 2] << 16;
+            if ((value & 0x800000) != 0) value |= ~0xFFFFFF;
+            return (short)(value >> 8);
         }
     }
 
@@ -234,7 +262,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
         private static readonly PadAddedHandler PadAdded = OnPadAdded;
 
         // gstreamer-1.0
-        [DllImport(Gst)] private static extern void gst_init(nint argc, nint argv);
+        [DllImport(Gst)] private static extern bool gst_init_check(nint argc, nint argv, out nint error);
         [DllImport(Gst)] private static extern nint gst_element_factory_make(string factoryName, string? name);
         [DllImport(Gst)] private static extern bool gst_bin_add(nint bin, nint element);
         [DllImport(Gst)] private static extern bool gst_element_link(nint src, nint sink);
@@ -301,7 +329,12 @@ public sealed class DesktopFingerprinter : IFingerprinter
         {
             try
             {
-                gst_init(nint.Zero, nint.Zero);
+                if (!gst_init_check(nint.Zero, nint.Zero, out var initError))
+                {
+                    if (initError != nint.Zero) g_error_free(initError);
+                    return ProbeStatus.LibsMissing;
+                }
+
                 foreach (var factory in new[] { "filesrc", "decodebin", "audioconvert", "audioresample", "appsink" })
                 {
                     if (!FactoryExists(factory)) return ProbeStatus.ElementsMissing;
@@ -493,7 +526,7 @@ public sealed class DesktopFingerprinter : IFingerprinter
                         return null;
                     }
 
-                    if (gst_element_set_state(bin, StatePlaying) < 0)
+                    if (gst_element_set_state(bin, StatePlaying) == 0)
                     {
                         onError(CoreLocalizer.T("Acoustid.DecodeStartFailed"));
                         return null;

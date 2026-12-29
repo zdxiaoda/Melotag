@@ -7,14 +7,17 @@
               x:Class="Melotag.UI.Dialogs.AlbumMatchDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
     <Style Selector="ComboBox.groupCombo">
       <Setter Property="MinWidth" Value="260" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style Selector="UserControl.narrow ComboBox.groupCombo">
+    <Style Selector=":is(UserControl).narrow ComboBox.groupCombo">
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
@@ -23,7 +26,7 @@
       <Setter Property="Margin" Value="12,0,0,0" />
       <Setter Property="HorizontalAlignment" Value="Left" />
     </Style>
-    <Style Selector="UserControl.narrow ComboBox.mapCombo">
+    <Style Selector=":is(UserControl).narrow ComboBox.mapCombo">
       <Setter Property="MinWidth" Value="0" />
       <Setter Property="Margin" Value="0" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -48,7 +51,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
 
         <Border Grid.Row="0" Classes="card">
           <StackPanel Spacing="10">

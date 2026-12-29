@@ -34,7 +34,10 @@ public sealed class SafDocumentPicker : IFilePickerPlatform
         var uris = await activity.PickDocumentsAsync();
         if (uris.Count == 0) return [];
 
-        return await Task.Run(() => ToHandles(activity, uris));
+        // 句柄生命周期可能长于 Activity；只保留 ApplicationContext，避免销毁的 Activity 与视图树泄漏。
+        var context = activity.ApplicationContext ?? activity;
+        var resolver = context.ContentResolver!;
+        return await Task.Run(() => ToHandles(context, resolver, uris));
     }
 
     public async Task<IReadOnlyList<IFileHandle>> PickFolderAsync(TopLevel top, Func<string, bool>? filter = null)
@@ -45,29 +48,29 @@ public sealed class SafDocumentPicker : IFilePickerPlatform
         var treeUri = await activity.PickFolderAsync();
         if (treeUri is null) return [];
 
-        var resolver = activity.ContentResolver!;
+        var context = activity.ApplicationContext ?? activity;
+        var resolver = context.ContentResolver!;
         return await Task.Run(() => SafTree.Enumerate(resolver, treeUri, filter)
-            .Select(document => (IFileHandle)new SafFileHandle(activity, resolver, document))
+            .Select(document => (IFileHandle)new SafFileHandle(context, resolver, document))
             .ToList());
     }
 
-    private static IReadOnlyList<IFileHandle> ToHandles(Context context, IReadOnlyList<AndroidUri> uris)
+    private static IReadOnlyList<IFileHandle> ToHandles(Context context, ContentResolver resolver,
+        IReadOnlyList<AndroidUri> uris)
     {
-        var resolver = context.ContentResolver!;
         var results = new List<IFileHandle>();
 
         foreach (var uri in uris)
         {
-            if (QueryDocument(context, uri) is { } document)
+            if (QueryDocument(resolver, uri) is { } document)
                 results.Add(new SafFileHandle(context, resolver, document));
         }
 
         return results;
     }
 
-    private static SafDocument? QueryDocument(Context context, AndroidUri uri)
+    private static SafDocument? QueryDocument(ContentResolver resolver, AndroidUri uri)
     {
-        var resolver = context.ContentResolver!;
         string? name = null;
         long size = 0;
         long modified = 0;

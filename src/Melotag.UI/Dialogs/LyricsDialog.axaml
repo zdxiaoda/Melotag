@@ -7,13 +7,16 @@
              x:Class="Melotag.UI.Dialogs.LyricsDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
     <Style Selector="ComboBox.ctl">
       <Setter Property="Width" Value="300" />
     </Style>
-    <Style Selector="UserControl.narrow ComboBox.ctl">
+    <Style Selector=":is(UserControl).narrow ComboBox.ctl">
       <Setter Property="Width" Value="220" />
     </Style>
   </UserControl.Styles>
@@ -36,7 +39,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
 
         <!-- 顶部操作卡：在线搜索 + 图标化的整理/读写操作，减少文字堆叠 -->
         <Border Grid.Row="0" Classes="card" Padding="12">

@@ -40,6 +40,26 @@ internal static class Program
         }
     }
 
+    private static string ResolveLinuxDesktopAppId()
+    {
+        if (!OperatingSystem.IsLinux() || DesktopNotifications.IsSandboxedLinux())
+            return "io.melotag.app";
+
+        var directories = new[]
+        {
+            "/usr/share/applications",
+            "/usr/local/share/applications",
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "applications"),
+        };
+        foreach (var id in new[] { "melotag", "melotag-standalone" })
+        {
+            if (directories.Any(dir => File.Exists(Path.Combine(dir, id + ".desktop"))))
+                return id;
+        }
+
+        return "melotag";
+    }
+
     public static AppBuilder BuildAvaloniaApp()
     {
         var builder = AppBuilder.Configure<UI.App>()
@@ -48,7 +68,7 @@ internal static class Program
             {
                 AppName = "Melotag",
                 AppUserModelId = "io.melotag.app",
-                AppId = "io.melotag.app",
+                AppId = ResolveLinuxDesktopAppId(),
                 Channels = DesktopNotifications.CreateChannels(),
             });
 

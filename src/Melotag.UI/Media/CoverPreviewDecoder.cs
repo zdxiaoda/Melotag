@@ -70,9 +70,12 @@ internal static class CoverPreviewDecoder
             try
             {
                 var source = decoded;
-                if (decoded.Width != targetWidth || decoded.Height != targetHeight)
+                // 安全降档后解码图已经小于目标尺寸：不能为了凑回原尺寸再放大一次（会瞬间分配巨大位图）。
+                var finalWidth = Math.Min(targetWidth, decoded.Width);
+                var finalHeight = Math.Min(targetHeight, decoded.Height);
+                if (decoded.Width != finalWidth || decoded.Height != finalHeight)
                 {
-                    resized = Resize(decoded, targetWidth, targetHeight);
+                    resized = Resize(decoded, finalWidth, finalHeight);
                     if (resized is null) return null;
                     source = resized;
                 }

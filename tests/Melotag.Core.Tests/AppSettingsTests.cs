@@ -59,6 +59,49 @@ public class AppSettingsTests
     }
 
     [Fact]
+    public void Migrate_JsonWithNullCollectionsAndStrings_FillsDefaults()
+    {
+        const string json = """
+        {
+          "SettingsVersion": 7,
+          "Search": null,
+          "Sources": { "LastFmApiKey": null, "ITunesCountry": null, "ProxyUrl": null },
+          "Lyrics": { "SaveDirectory": null, "FileNameFormat": null, "Encoding": null },
+          "Writing": { "Id3v2Version": null },
+          "Ui": {
+            "Language": null,
+            "LastSeenVersion": null,
+            "VisibleColumns": null,
+            "ColumnOrder": null,
+            "SortColumn": null,
+            "Theme": null
+          }
+        }
+        """;
+
+        var settings = JsonSerializer.Deserialize<AppSettings>(json, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+        })!;
+
+        settings.Migrate();
+
+        Assert.Equal("", settings.Sources.LastFmApiKey);
+        Assert.Equal("CN", settings.Sources.ITunesCountry);
+        Assert.Equal("", settings.Sources.ProxyUrl);
+        Assert.Equal("", settings.Lyrics.SaveDirectory);
+        Assert.Equal("{title}", settings.Lyrics.FileNameFormat);
+        Assert.Equal("utf-8", settings.Lyrics.Encoding);
+        Assert.Equal("2.3", settings.Writing.Id3v2Version);
+        Assert.Equal("auto", settings.Ui.Language);
+        Assert.Equal("", settings.Ui.LastSeenVersion);
+        Assert.Empty(settings.Ui.VisibleColumns);
+        Assert.Empty(settings.Ui.ColumnOrder);
+        Assert.Equal("", settings.Ui.SortColumn);
+        Assert.Equal("System", settings.Ui.Theme);
+    }
+
+    [Fact]
     public void Migrate_NullSections_IsIdempotent()
     {
         var settings = new AppSettings

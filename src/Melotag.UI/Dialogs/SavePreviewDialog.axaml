@@ -7,7 +7,10 @@
              x:Class="Melotag.UI.Dialogs.SavePreviewDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
   </UserControl.Styles>
@@ -30,7 +33,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,*,Auto" RowSpacing="12">
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Summary" Grid.Column="0" VerticalAlignment="Center" TextWrapping="Wrap" />
           <Button Grid.Column="1" Classes="ghostIcon" Click="OnSelectAll"

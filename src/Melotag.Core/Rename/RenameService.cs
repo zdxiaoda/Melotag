@@ -133,7 +133,14 @@ public sealed class RenameService
                 if (!isCompanion) continue;
 
                 var target = newBase + suffix;
-                if (siblings.Any(s => string.Equals(s.FileName, target, StringComparison.OrdinalIgnoreCase))) continue;
+                if (siblings.Any(s =>
+                        !string.Equals(s.Key, sibling.Key, StringComparison.Ordinal) &&
+                        string.Equals(s.FileName, target, StringComparison.OrdinalIgnoreCase))) continue;
+                if (!sibling.CanRename)
+                {
+                    failed.Add(name);
+                    continue;
+                }
 
                 try
                 {
@@ -149,6 +156,10 @@ public sealed class RenameService
                     failed.Add(name);
                 }
                 catch (UnauthorizedAccessException)
+                {
+                    failed.Add(name);
+                }
+                catch (InvalidOperationException)
                 {
                     failed.Add(name);
                 }

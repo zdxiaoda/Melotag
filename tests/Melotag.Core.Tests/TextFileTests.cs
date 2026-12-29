@@ -114,10 +114,7 @@ public class TextFileTests
         Assert.Equal("utf-32-be", name);
     }
 
-    /// <summary>
-    /// 落盘路径（File.WriteAllText 会带 BOM）必须能往返 UTF-16BE。
-    /// 注意：写流的重载不带 BOM（GetBytes 不含 preamble），因此无 BOM 的 UTF-16BE 无法自动识别。
-    /// </summary>
+    /// <summary>落盘路径与流路径都必须带编码 BOM，UTF-16BE 才能被重新识别并往返。</summary>
     [Fact]
     public void WriteThenDecode_Utf16Be_RoundTrips()
     {
@@ -135,6 +132,21 @@ public class TextFileTests
         {
             if (File.Exists(path)) File.Delete(path);
         }
+    }
+
+    [Theory]
+    [InlineData("utf-8-bom", "utf-8-bom")]
+    [InlineData("utf-16", "utf-16")]
+    [InlineData("utf-16-be", "utf-16-be")]
+    public void WriteAllText_Stream_PreservesBomAndRoundTrips(string encodingName, string expectedDetected)
+    {
+        using var stream = new MemoryStream();
+
+        TextFile.WriteAllText(stream, "[00:01.00]hello 歌", encodingName);
+
+        var reread = ReadFromStart(stream, out var detected);
+        Assert.Equal("[00:01.00]hello 歌", reread);
+        Assert.Equal(expectedDetected, detected);
     }
 
     /// <summary>没有 BOM 的 UTF-16LE（部分老工具输出）必须靠「奇数位大量 NUL」认出来。</summary>

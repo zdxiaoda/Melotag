@@ -131,10 +131,21 @@ public sealed class AppSettings
         Sources.Tags ??= [];
         Sources.Pictures ??= [];
         Sources.Lyrics ??= [];
+        Sources.LastFmApiKey ??= "";
+        Sources.ITunesCountry ??= "CN";
         Sources.ProxyUrl ??= "";
 
+        Lyrics.SaveDirectory ??= "";
+        Lyrics.FileNameFormat ??= "{title}";
+        Lyrics.Encoding ??= "utf-8";
+        Writing.Id3v2Version ??= "2.3";
+
         Pictures.AllowedFormats ??= ["jpg", "png"];
+        Ui.Language ??= "auto";
+        Ui.LastSeenVersion ??= "";
         Ui.VisibleColumns ??= [];
+        Ui.ColumnOrder ??= [];
+        Ui.SortColumn ??= "";
 
         // 旧配置用 "Default" 表示跟随系统，统一归一为 "System"。
         if (string.IsNullOrWhiteSpace(Ui.Theme) || Ui.Theme == "Default") Ui.Theme = "System";

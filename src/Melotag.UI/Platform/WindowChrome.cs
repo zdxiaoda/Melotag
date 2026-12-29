@@ -156,10 +156,12 @@ internal static class WindowChrome
     private static bool UseRoundedCorners(Window window) =>
         window.WindowState is not (WindowState.Maximized or WindowState.FullScreen);
 
-    private static Thickness ContentPadding(Window window) =>
-        UseRoundedCorners(window)
-            ? window.WindowDecorationMargin
-            : new Thickness(1, TitleBarHeight + 1, 1, 1);
+    private static Thickness ContentPadding(Window window) => window.WindowState switch
+    {
+        WindowState.FullScreen => default,
+        WindowState.Maximized => new Thickness(1, TitleBarHeight + 1, 1, 1),
+        _ => window.WindowDecorationMargin,
+    };
 
     private static void Observe<T>(IObservable<T> source, Action<T> onNext) =>
         source.Subscribe(new CallbackObserver<T>(onNext));

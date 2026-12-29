@@ -193,9 +193,19 @@ public partial class CoverDialog : ModalView
         previous?.Dispose();
     }
 
+    private void InvalidateSearch()
+    {
+        _searchVersion++;
+        _cts?.Cancel();
+        _cts = null;
+        _downloadCts?.Cancel();
+        _downloadCts = null;
+        Progress.IsVisible = false;
+    }
+
     private async void OnSearch(object? sender, RoutedEventArgs e)
     {
-        if (_search is null || _settings is null || _row is null) return;
+        if (_detached || _search is null || _settings is null || _row is null) return;
 
         // 与预览版本号分开：迟到的封面搜索结果不能覆盖新一次搜索的结果。
         var version = ++_searchVersion;
@@ -214,6 +224,8 @@ public partial class CoverDialog : ModalView
             Artist = _row.Artist,
             Album = _row.Album,
             FileName = _row.FileNameWithoutExtension,
+            File = _row.Source,
+            Duration = _row.Info?.Duration,
         };
 
         try
@@ -226,7 +238,7 @@ public partial class CoverDialog : ModalView
                 _settings.Search.Threads,
                 token);
 
-            if (version != _searchVersion) return;
+            if (version != _searchVersion || _detached) return;
 
             _results.AddRange(results.Where(r => !string.IsNullOrWhiteSpace(r.CoverUrl)));
             ResultCombo.ItemsSource = _results
@@ -257,6 +269,8 @@ public partial class CoverDialog : ModalView
 
     private async void OnResultChanged(object? sender, SelectionChangedEventArgs e)
     {
+        if (_detached) return;
+
         var index = ResultCombo.SelectedIndex;
         if (index < 0 || index >= _results.Count || _search is null) return;
 
@@ -302,6 +316,7 @@ public partial class CoverDialog : ModalView
     private async void OnPickLocal(object? sender, RoutedEventArgs e)
     {
         if (Storage is not { } storage) return;
+        InvalidateSearch();
 
         try
         {
@@ -405,8 +420,7 @@ public partial class CoverDialog : ModalView
 
     private void OnRemove(object? sender, RoutedEventArgs e)
     {
-        _downloadCts?.Cancel();
-        Progress.IsVisible = false;
+        InvalidateSearch();
         _previewVersion++;
         DisposePreview();
         Placeholder.IsVisible = true;
@@ -418,6 +432,7 @@ public partial class CoverDialog : ModalView
 
     private void OnOk(object? sender, RoutedEventArgs e)
     {
+        InvalidateSearch();
         // 只有在用户确实改过封面时才把数据交回调用方；未修改时返回 null，避免无意义的 SetCover。
         Result = _dirty && !Removed ? _current : null;
         ResultMime = _mime;
@@ -427,9 +442,7 @@ public partial class CoverDialog : ModalView
 
     private void OnCancel(object? sender, RoutedEventArgs e)
     {
-        _searchVersion++;
-        _cts?.Cancel();
-        _downloadCts?.Cancel();
+        InvalidateSearch();
         Close(false);
         SchedulePreviewDispose();
     }

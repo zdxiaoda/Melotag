@@ -6,7 +6,10 @@
              x:Class="Melotag.UI.Dialogs.BatchEditDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
   </UserControl.Styles>
@@ -29,7 +32,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
         <TextBlock Grid.Row="0" x:Name="ScopeText" Classes="hint" />
 
         <Border Grid.Row="1" Classes="card">

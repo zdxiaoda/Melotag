@@ -15,6 +15,9 @@ public sealed class Localizer : INotifyPropertyChanged
     private static readonly ResourceManager Resources =
         new("Melotag.UI.Localization.Strings", typeof(Localizer).Assembly);
 
+    // 在首次 SetLanguage 改写 CurrentUICulture 之前固化系统语言，供“自动”选项使用。
+    private static readonly string SystemLanguage = DetectSystemLanguage(CultureInfo.CurrentUICulture);
+
     public static Localizer Instance { get; } = new();
 
     private readonly Dictionary<string, LocalizedString> _strings = new(StringComparer.Ordinal);
@@ -122,7 +125,7 @@ public sealed class Localizer : INotifyPropertyChanged
     public static string ResolveLanguage(string? setting)
     {
         if (string.IsNullOrWhiteSpace(setting) || setting.Equals("auto", StringComparison.OrdinalIgnoreCase))
-            return DetectSystemLanguage();
+            return SystemLanguage;
 
         return Normalize(setting);
     }
@@ -157,10 +160,10 @@ public sealed class Localizer : INotifyPropertyChanged
         LanguageChanged?.Invoke();
     }
 
-    private static string DetectSystemLanguage() =>
-        IsHant(CultureInfo.CurrentUICulture.Name)
+    private static string DetectSystemLanguage(CultureInfo culture) =>
+        IsHant(culture.Name)
             ? "zh-Hant"
-            : CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+            : culture.TwoLetterISOLanguageName switch
             {
                 "zh" => "zh-Hans",
                 "ja" => "ja",

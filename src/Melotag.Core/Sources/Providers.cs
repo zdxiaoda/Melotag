@@ -503,11 +503,10 @@ public sealed class LastFmSource : TagSourceBase
 
     public override async Task<IReadOnlyList<TagCandidate>> SearchAsync(TagQuery query, int limit, SourceCapability capability, CancellationToken ct)
     {
-        LastError = null;
         var key = _apiKey();
         if (string.IsNullOrWhiteSpace(key)) return [];
 
-        var track = query.Title ?? query.FileName;
+        var track = string.IsNullOrWhiteSpace(query.Title) ? query.FileName : query.Title;
         if (string.IsNullOrWhiteSpace(track)) return [];
 
         var url = "https://ws.audioscrobbler.com/2.0/" +
@@ -572,7 +571,7 @@ public sealed class LrclibSource : TagSourceBase
 
     public override async Task<IReadOnlyList<TagCandidate>> SearchAsync(TagQuery query, int limit, SourceCapability capability, CancellationToken ct)
     {
-        var title = query.Title ?? query.FileName;
+        var title = string.IsNullOrWhiteSpace(query.Title) ? query.FileName : query.Title;
         if (string.IsNullOrWhiteSpace(title)) return [];
 
         var url = "https://lrclib.net/api/search" +

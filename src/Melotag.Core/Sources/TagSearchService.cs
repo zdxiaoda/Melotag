@@ -13,6 +13,8 @@ public sealed class TagSearchService
     private readonly IReadOnlyList<ITagSource> _sources;
     private readonly TimeSpan _sourceTimeout;
     private readonly int _attempts;
+    private readonly object _errorGate = new();
+    private readonly Dictionary<ITagSource, int> _activeSearches = [];
 
     public TagSearchService(IEnumerable<ITagSource> sources, TimeSpan? sourceTimeout = null, int attempts = DefaultAttempts)
     {
@@ -54,8 +56,15 @@ public sealed class TagSearchService
             await gate.WaitAsync(ct);
             try
             {
-                if (source is TagSourceBase tagSourceEntry) tagSourceEntry.ResetError();
-                return await SearchSourceAsync(source, query, perSource, capability, ct);
+                EnterSource(source);
+                try
+                {
+                    return await SearchSourceAsync(source, query, perSource, capability, ct);
+                }
+                finally
+                {
+                    ExitSource(source);
+                }
             }
             finally
             {
@@ -85,7 +94,6 @@ public sealed class TagSearchService
 
             try
             {
-                if (source is TagSourceBase tagSource) tagSource.ResetError();
                 // 等待源自身响应取消令牌，确保上一轮任务真正结束后才释放 CTS / 发起重试。
                 return await source.SearchAsync(query, perSource, capability, timeoutCts.Token);
             }
@@ -118,6 +126,27 @@ public sealed class TagSearchService
         }
 
         return [];
+    }
+
+    private void EnterSource(ITagSource source)
+    {
+        lock (_errorGate)
+        {
+            _activeSearches.TryGetValue(source, out var active);
+            if (active == 0 && source is TagSourceBase tagSource)
+                tagSource.ResetError();
+            _activeSearches[source] = active + 1;
+        }
+    }
+
+    private void ExitSource(ITagSource source)
+    {
+        lock (_errorGate)
+        {
+            if (!_activeSearches.TryGetValue(source, out var active)) return;
+            if (active <= 1) _activeSearches.Remove(source);
+            else _activeSearches[source] = active - 1;
+        }
     }
 
     private static bool IsTransient(Exception ex) => ex switch

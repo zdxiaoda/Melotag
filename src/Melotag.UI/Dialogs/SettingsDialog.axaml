@@ -17,10 +17,10 @@
       <Setter Property="Width" Value="320" />
     </Style>
     <!-- 窄屏标签页只显示图标，避免文字把标签栏挤成多行。 -->
-    <Style Selector="UserControl.narrow StackPanel.tabHeader">
+    <Style Selector=":is(UserControl).narrow StackPanel.tabHeader">
       <Setter Property="Spacing" Value="0" />
     </Style>
-    <Style Selector="UserControl.narrow TabItem">
+    <Style Selector=":is(UserControl).narrow TabItem">
       <Setter Property="Padding" Value="10,6" />
       <Setter Property="MinHeight" Value="40" />
     </Style>
@@ -29,13 +29,19 @@
       <Setter Property="Opacity" Value="0.75" />
       <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
-    <Style Selector="UserControl.narrow Border.card">
+    <Style Selector=":is(UserControl).narrow Border.card">
       <Setter Property="Padding" Value="10" />
     </Style>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="12" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="4,8" />
     </Style>
-    <Style Selector="UserControl.narrow TabControl.sourceTabs">
+    <Style Selector="TabControl.sourceTabs">
+      <Setter Property="Height" Value="280" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow TabControl.sourceTabs">
       <Setter Property="Height" Value="220" />
     </Style>
     <!-- 当前选中的标签页用品牌强调色，和正文/未选中标签区分开 -->
@@ -71,7 +77,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="12" RowDefinitions="*,Auto" RowSpacing="10">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="*,Auto" RowSpacing="10">
         <TabControl Grid.Row="0" x:Name="RootTabs" Padding="0" TabStripPlacement="Left">
 
           <!-- 搜索 -->
@@ -122,7 +128,7 @@
                       <TextBlock Grid.Column="1" Classes="section" Text="{loc:Tr Key=Settings.SourceOrder}"
                                  VerticalAlignment="Center" TextWrapping="Wrap" />
                     </Grid>
-                    <TabControl x:Name="SourceTabs" Classes="sourceTabs" Height="280">
+                    <TabControl x:Name="SourceTabs" Classes="sourceTabs">
                       <TabItem Header="{loc:Tr Key=Settings.TabTags}">
                         <c:SourceOrderPanel x:Name="TagSources" Capability="Tags" Margin="2,8,2,2" />
                       </TabItem>

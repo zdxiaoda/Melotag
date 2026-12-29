@@ -66,7 +66,10 @@ public partial class MainWindow : Window
         base.OnOpened(e);
 
         if (Vm is { } vm)
+        {
+            vm.SortRefreshRequested -= OnSortRefreshRequested;
             vm.SortRefreshRequested += OnSortRefreshRequested;
+        }
 
         ApplyColumnLayout();
         UpdateColumnHeaders();

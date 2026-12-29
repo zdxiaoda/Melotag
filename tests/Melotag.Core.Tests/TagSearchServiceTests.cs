@@ -1,6 +1,7 @@
 namespace Melotag.Core.Tests;
 
 using System.Net;
+using System.Net.Http.Headers;
 using Melotag.Core.Localization;
 using Melotag.Core.Sources;
 
@@ -137,6 +138,40 @@ public class TagSearchServiceTests
     }
 
     [Fact]
+    public async Task Search_ConcurrentSearchDoesNotClearAnotherSearchesError()
+    {
+        var source = new OverlappingSource();
+        var service = new TagSearchService([source], TimeSpan.FromSeconds(2), attempts: 1);
+
+        var first = service.SearchAsync(
+            new TagQuery { Title = "first" }, SourceCapability.Tags, ["overlap"], 10, threads: 2, CancellationToken.None);
+        await source.FirstErrorSet.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        var second = service.SearchAsync(
+            new TagQuery { Title = "second" }, SourceCapability.Tags, ["overlap"], 10, threads: 2, CancellationToken.None);
+        await source.SecondReturned.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+
+        source.ReleaseFirst.TrySetResult();
+        await Task.WhenAll(first, second);
+
+        Assert.Equal("first failure", source.LastError);
+    }
+
+    [Fact]
+    public void RetryDelay_UsesRetryAfterHttpDate()
+    {
+        var retryAt = DateTimeOffset.UtcNow.AddSeconds(3);
+        using var response = new HttpResponseMessage
+        {
+            Headers = { RetryAfter = new RetryConditionHeaderValue(retryAt) },
+        };
+
+        var delay = Http.RetryDelay(response, attempt: 0);
+
+        Assert.InRange(delay, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(3.1));
+    }
+
+    [Fact]
     public void Proxy_RejectsInvalidSchemeAndAcceptsHostPort()
     {
         try
@@ -148,6 +183,34 @@ public class TagSearchServiceTests
         finally
         {
             Http.TryConfigureProxy("");
+        }
+    }
+
+    private sealed class OverlappingSource : TagSourceBase
+    {
+        private int _calls;
+
+        public TaskCompletionSource FirstErrorSet { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource ReleaseFirst { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public TaskCompletionSource SecondReturned { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override string Id => "overlap";
+        public override string DisplayName => "overlap";
+        public override SourceCapability Capabilities => SourceCapability.Tags;
+
+        public override async Task<IReadOnlyList<TagCandidate>> SearchAsync(
+            TagQuery query, int limit, SourceCapability capability, CancellationToken ct)
+        {
+            if (Interlocked.Increment(ref _calls) == 1)
+            {
+                LastError = "first failure";
+                FirstErrorSet.TrySetResult();
+                await ReleaseFirst.Task.WaitAsync(ct);
+                return [];
+            }
+
+            SecondReturned.TrySetResult();
+            return [new TagCandidate(Id, "second")];
         }
     }
 

@@ -2,6 +2,7 @@ namespace Melotag.Core.Sources;
 
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Net;
 using System.Text.Json;
 using Melotag.Core.Abstractions;
 using Melotag.Core.Localization;
@@ -54,8 +55,6 @@ public sealed class AcoustIdSource : TagSourceBase
     public override async Task<IReadOnlyList<TagCandidate>> SearchAsync(TagQuery query, int limit,
         SourceCapability capability, CancellationToken ct)
     {
-        LastError = null;
-        Warning = null;
         if (_fingerprinter is not { } fp)
             return [];
         if (!fp.IsAvailable)
@@ -99,6 +98,8 @@ public sealed class AcoustIdSource : TagSourceBase
 
         // 网络/超时异常交给 TagSearchService 统一重试与分类提示。
         var (statusCode, json) = await Http.PostFormWithStatusAsync("https://api.acoustid.org/v2/lookup", form, ct);
+        if (statusCode >= 500)
+            throw new HttpRequestException(CoreLocalizer.F("Acoustid.HttpFailed", statusCode), null, (HttpStatusCode)statusCode);
 
         try
         {

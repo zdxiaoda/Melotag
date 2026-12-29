@@ -154,15 +154,19 @@ public static class TextFile
 
     public static void WriteAllText(Stream stream, string text, string encodingName)
     {
-        var bytes = GetEncoding(encodingName).GetBytes(text);
+        var encoding = GetEncoding(encodingName);
+        var preamble = encoding.GetPreamble();
+        var bytes = encoding.GetBytes(text);
+        var length = preamble.Length + bytes.Length;
 
         if (stream.CanSeek)
         {
             // 覆盖写：必须先截断，否则短文本会留下上一次的长尾部
             stream.Position = 0;
-            stream.SetLength(bytes.Length);
+            stream.SetLength(length);
         }
 
+        if (preamble.Length > 0) stream.Write(preamble, 0, preamble.Length);
         stream.Write(bytes, 0, bytes.Length);
         stream.Flush();
     }

@@ -228,8 +228,7 @@ public partial class HealthDialog : ModalView
             .Select(r => TagGroupKeys.AlbumDisc(TagsOf(r)))
             .ToHashSet(StringComparer.Ordinal);
 
-        return _results
-            .Select(result => result.Row)
+        return _vm.AllTracks
             .Where(r => !string.IsNullOrWhiteSpace(r.Album) && keys.Contains(TagGroupKeys.AlbumDisc(TagsOf(r))))
             .ToList();
     }

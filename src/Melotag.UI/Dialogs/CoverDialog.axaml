@@ -6,13 +6,16 @@
               x:Class="Melotag.UI.Dialogs.CoverDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
     <Style Selector="ComboBox.ctl">
       <Setter Property="Width" Value="260" />
     </Style>
-    <Style Selector="UserControl.narrow ComboBox.ctl">
+    <Style Selector=":is(UserControl).narrow ComboBox.ctl">
       <Setter Property="Width" Value="220" />
     </Style>
   </UserControl.Styles>
@@ -35,7 +38,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="*,Auto" RowSpacing="10">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="*,Auto" RowSpacing="10">
         <Border Grid.Row="0" Background="{DynamicResource SystemFillColorSolidNeutralBackgroundBrush}"
                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
                 CornerRadius="12" Padding="8" MinHeight="180">

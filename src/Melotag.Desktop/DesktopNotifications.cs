@@ -53,7 +53,7 @@ internal sealed class DesktopNotifications : IPlatformNotifications
         }
     }
 
-    private static bool IsSandboxedLinux() =>
+    internal static bool IsSandboxedLinux() =>
         File.Exists("/.flatpak-info") ||
         !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FLATPAK_ID")) ||
         !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SNAP"));

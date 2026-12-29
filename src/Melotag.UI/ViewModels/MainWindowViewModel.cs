@@ -1629,8 +1629,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             });
 
             var item = await Task.Run(() => _tagStore.Read(handle, includePictures: false));
+            item.Status = TrackStatus.Saved;
             row.ApplyFrom(item);
-            row.Status = TrackStatus.Saved;
             ReapplyView();
             StatusText = Localizer.F("Status.Restored", entry.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"));
             return null;

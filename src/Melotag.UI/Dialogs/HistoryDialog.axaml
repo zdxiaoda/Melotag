@@ -7,11 +7,14 @@
               x:Class="Melotag.UI.Dialogs.HistoryDialog">
 
   <UserControl.Styles>
-    <Style Selector="UserControl.narrow Grid.pad">
+    <Style Selector="Grid.pad">
+      <Setter Property="Margin" Value="16" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
     <!-- 只收紧文字按钮；图标按钮保持 App.axaml 的 Padding=0，避免在固定尺寸内挤压图标 -->
-    <Style Selector="UserControl.narrow Grid.pad Button:not(.ghostIcon)">
+    <Style Selector=":is(UserControl).narrow Grid.pad Button:not(.ghostIcon)">
       <Setter Property="Padding" Value="10,4" />
     </Style>
   </UserControl.Styles>
@@ -34,7 +37,7 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" Margin="16" RowDefinitions="Auto,*,Auto" RowSpacing="10">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,*,Auto" RowSpacing="10">
         <TextBlock Grid.Row="0" x:Name="Header" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="12" Opacity="0.75" />
 
         <Border Grid.Row="1" Classes="card" Padding="4">

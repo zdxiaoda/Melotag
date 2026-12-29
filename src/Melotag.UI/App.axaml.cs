@@ -88,17 +88,16 @@ public partial class App : Application
                 break;
             }
 
+            case IActivityApplicationLifetime activity:
+            {
+                // Android 每次重建 Activity 都应创建新的 MainView；复用旧视图会丢失新 TopLevel 的返回键订阅。
+                activity.MainViewFactory = () => CreateMobileView(viewModel);
+                break;
+            }
+
             case ISingleViewApplicationLifetime single:
             {
-                var view = new MobileShellView { DataContext = viewModel };
-                view.Loaded += (_, _) =>
-                {
-                    Platform.PlatformServices.NotifyContentReady?.Invoke();
-                    Dispatcher.UIThread.Post(
-                        () => _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel),
-                        DispatcherPriority.Background);
-                };
-                single.MainView = view;
+                single.MainView = CreateMobileView(viewModel);
                 break;
             }
         }
@@ -110,6 +109,19 @@ public partial class App : Application
             _ = viewModel.AddPathsAsync(StartupPaths);
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static MobileShellView CreateMobileView(MainWindowViewModel viewModel)
+    {
+        var view = new MobileShellView { DataContext = viewModel };
+        view.Loaded += (_, _) =>
+        {
+            Platform.PlatformServices.NotifyContentReady?.Invoke();
+            Dispatcher.UIThread.Post(
+                () => _ = ChangelogUi.ShowIfNeededAsync(TopLevel.GetTopLevel(view), viewModel),
+                DispatcherPriority.Background);
+        };
+        return view;
     }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
