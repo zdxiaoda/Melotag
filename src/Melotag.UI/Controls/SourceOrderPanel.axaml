@@ -33,7 +33,7 @@
     </Border>
 
     <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="10">
-      <Button Content="{loc:Tr Key=Button.ResetDefault}" FontSize="12" Padding="10,4" Click="OnReset" Classes="sourceReset" />
+      <Button Content="{loc:Tr Key=Button.ResetDefault}" FontSize="12" Padding="10,4" Click="OnReset" />
       <TextBlock Grid.Column="1" Text="{loc:Tr Key=SourceOrder.Hint}"
                  FontSize="11" Opacity="0.55" VerticalAlignment="Center" TextWrapping="Wrap" />
     </Grid>

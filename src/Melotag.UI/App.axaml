@@ -249,10 +249,6 @@
       <Setter Property="HorizontalAlignment" Value="Right" />
       <Setter Property="ItemsAlignment" Value="End" />
     </Style>
-    <!-- 窄屏对话框操作按钮保持 44dp 命中高度 -->
-    <Style Selector=":is(UserControl).narrow Grid.dialogFooter Button, :is(UserControl).narrow WrapPanel.dialogActions Button, :is(UserControl).narrow Button.sourceReset">
-      <Setter Property="MinHeight" Value="44" />
-    </Style>
     <!-- 紧凑型图标按钮（列表排序、上下移等） -->
     <Style Selector="Button.miniIcon">
       <Setter Property="Width" Value="26" />

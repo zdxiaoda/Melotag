@@ -11,9 +11,6 @@
     <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
-    <Style Selector=":is(UserControl).narrow Button">
-      <Setter Property="MinHeight" Value="44" />
-    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
