@@ -1021,6 +1021,27 @@
   <data name="About.Version" xml:space="preserve">
     <value>版本 {0}</value>
   </data>
+  <data name="About.LicenseSummary" xml:space="preserve">
+    <value>许可证：MIT + NO CLAUDE License (MITNC-1.0)</value>
+  </data>
+  <data name="About.Licenses" xml:space="preserve">
+    <value>开源许可证</value>
+  </data>
+  <data name="About.AppLicense" xml:space="preserve">
+    <value>音签 Melotag 采用 MIT + NO CLAUDE License (MITNC-1.0) 许可证发布。</value>
+  </data>
+  <data name="About.LicenseHint" xml:space="preserve">
+    <value>完整许可证文本见项目仓库的 LICENSE 文件；第三方组件与字体的版权归各自作者所有。</value>
+  </data>
+  <data name="About.ViewFullLicense" xml:space="preserve">
+    <value>查看完整许可证</value>
+  </data>
+  <data name="About.ThirdParty" xml:space="preserve">
+    <value>第三方组件</value>
+  </data>
+  <data name="About.Fonts" xml:space="preserve">
+    <value>字体</value>
+  </data>
   <data name="Update.AvailableStatus" xml:space="preserve">
     <value>发现新版本 v{0}，请在「帮助 → 检查更新」中查看</value>
   </data>

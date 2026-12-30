@@ -1021,6 +1021,27 @@
   <data name="About.Version" xml:space="preserve">
     <value>バージョン {0}</value>
   </data>
+  <data name="About.LicenseSummary" xml:space="preserve">
+    <value>ライセンス：MIT + NO CLAUDE License (MITNC-1.0)</value>
+  </data>
+  <data name="About.Licenses" xml:space="preserve">
+    <value>オープンソースライセンス</value>
+  </data>
+  <data name="About.AppLicense" xml:space="preserve">
+    <value>音签 Melotag は MIT + NO CLAUDE License (MITNC-1.0) で公開されています。</value>
+  </data>
+  <data name="About.LicenseHint" xml:space="preserve">
+    <value>ライセンス全文はプロジェクトリポジトリの LICENSE ファイルにあります。サードパーティコンポーネントとフォントの著作権は各作者に帰属します。</value>
+  </data>
+  <data name="About.ViewFullLicense" xml:space="preserve">
+    <value>ライセンス全文を表示</value>
+  </data>
+  <data name="About.ThirdParty" xml:space="preserve">
+    <value>サードパーティコンポーネント</value>
+  </data>
+  <data name="About.Fonts" xml:space="preserve">
+    <value>フォント</value>
+  </data>
   <data name="Update.AvailableStatus" xml:space="preserve">
     <value>新しいバージョン v{0} があります。「ヘルプ → アップデートを確認」で詳細を表示できます</value>
   </data>

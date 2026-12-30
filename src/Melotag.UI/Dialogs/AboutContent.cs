@@ -99,34 +99,54 @@ public static class AboutContent
 
         stack.Children.Add(new TextBlock
         {
+            Text = Localizer.T("About.LicenseSummary"),
+            TextWrapping = TextWrapping.Wrap,
+            Opacity = 0.8,
+        });
+
+        stack.Children.Add(new TextBlock
+        {
             Text = AppInfo.RepositoryUrl,
             TextWrapping = TextWrapping.Wrap,
             Opacity = 0.7,
             FontSize = 12,
         });
 
-        var buttons = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-        };
+        var buttons = new WrapPanel { Orientation = Orientation.Horizontal };
 
-        var repository = new Button { Content = Localizer.T("About.Repository") };
+        Button AddButton(string key)
+        {
+            var button = new Button
+            {
+                Content = Localizer.T(key),
+                Margin = new Thickness(0, 0, 8, 6),
+            };
+            buttons.Children.Add(button);
+            return button;
+        }
+
+        var repository = AddButton("About.Repository");
         repository.Click += async (_, _) =>
         {
             var top = TopLevel.GetTopLevel(repository) ?? owner;
             if (top?.Launcher is { } launcher)
                 await launcher.LaunchUriAsync(new Uri(AppInfo.RepositoryUrl));
         };
-        buttons.Children.Add(repository);
 
-        var checkUpdates = new Button { Content = Localizer.T("About.CheckUpdates") };
+        var checkUpdates = AddButton("About.CheckUpdates");
         checkUpdates.Click += async (_, _) =>
         {
             var top = TopLevel.GetTopLevel(checkUpdates) ?? owner;
             await new UpdateUi().ShowManualAsync(top);
         };
-        buttons.Children.Add(checkUpdates);
+
+        var licenses = AddButton("About.Licenses");
+        licenses.Click += async (_, _) =>
+        {
+            var top = TopLevel.GetTopLevel(licenses) ?? owner;
+            var dialog = new InfoDialog(Localizer.T("About.Licenses"), LicenseContent.Create(top));
+            await ModalHost.ShowAsync(top, dialog, Localizer.T("About.Licenses"), 520, 560);
+        };
 
         stack.Children.Add(buttons);
         return new ScrollViewer

@@ -1021,6 +1021,27 @@
   <data name="About.Version" xml:space="preserve">
     <value>Version {0}</value>
   </data>
+  <data name="About.LicenseSummary" xml:space="preserve">
+    <value>License: MIT + NO CLAUDE License (MITNC-1.0)</value>
+  </data>
+  <data name="About.Licenses" xml:space="preserve">
+    <value>Open-source licenses</value>
+  </data>
+  <data name="About.AppLicense" xml:space="preserve">
+    <value>Melotag is released under the MIT + NO CLAUDE License (MITNC-1.0).</value>
+  </data>
+  <data name="About.LicenseHint" xml:space="preserve">
+    <value>Full license text is in the LICENSE file of the project repository; third-party components and fonts remain copyright of their respective authors.</value>
+  </data>
+  <data name="About.ViewFullLicense" xml:space="preserve">
+    <value>View full license</value>
+  </data>
+  <data name="About.ThirdParty" xml:space="preserve">
+    <value>Third-party components</value>
+  </data>
+  <data name="About.Fonts" xml:space="preserve">
+    <value>Fonts</value>
+  </data>
   <data name="Update.AvailableStatus" xml:space="preserve">
     <value>Version {0} is available. Open Help → Check for updates.</value>
   </data>

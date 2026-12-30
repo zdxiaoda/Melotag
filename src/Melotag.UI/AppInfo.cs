@@ -7,6 +7,7 @@ public static class AppInfo
     public const string RepositoryUrl = Melotag.Core.ProductInfo.RepositoryUrl;
 
     public static string ReleasesUrl => RepositoryUrl + "/releases";
+    public static string LicenseUrl => RepositoryUrl + "/blob/main/LICENSE";
     public static string DisplayName => Localization.Localizer.T("App.Name");
     public static string ShortName => Localization.Localizer.T("App.ShortName");
 
