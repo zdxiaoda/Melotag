@@ -115,12 +115,12 @@
         <Grid Grid.Row="3" x:Name="Footer" Classes="dialogFooter" ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-          <StackPanel Grid.Column="1" x:Name="FooterButtons" Classes="dialogActions">
+          <WrapPanel Grid.Column="1" x:Name="FooterButtons" Classes="dialogActions">
             <Button x:Name="SearchButton" Content="{loc:Tr Key=AlbumMatch.SearchAll}" Click="OnSearchAll" />
             <Button x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
             <Button x:Name="ApplyButton" Content="{loc:Tr Key=AlbumMatch.Apply}" Click="OnApply" Classes="accent" />
             <Button x:Name="CloseButton" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
-          </StackPanel>
+          </WrapPanel>
         </Grid>
       </Grid>
     </Grid>

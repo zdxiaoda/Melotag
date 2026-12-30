@@ -283,6 +283,9 @@
   <data name="Editor.Title" xml:space="preserve">
     <value>タグ編集</value>
   </data>
+  <data name="Editor.NoSelection" xml:space="preserve">
+    <value>曲を選択してタグを編集</value>
+  </data>
   <data name="Editor.BasicInfo" xml:space="preserve">
     <value>基本情報</value>
   </data>
@@ -706,6 +709,12 @@
   <data name="History.Cleared" xml:space="preserve">
     <value>履歴をクリアしました</value>
   </data>
+  <data name="Dialog.ClearHistoryConfirm" xml:space="preserve">
+    <value>履歴の消去確認</value>
+  </data>
+  <data name="History.ClearConfirmMessage" xml:space="preserve">
+    <value>すべてのタグ履歴を消去します。元に戻せません。続けますか？</value>
+  </data>
   <data name="Rename.ModeRename" xml:space="preserve">
     <value>タグからファイル名を変更</value>
   </data>
@@ -812,7 +821,7 @@
     <value>Last.fm には API キーが必要です。空欄の場合はこのソースをスキップします。</value>
   </data>
   <data name="Settings.SourceOrder" xml:space="preserve">
-    <value>有効化と検索順（カテゴリごとに設定。上のソースから検索）</value>
+    <value>有効と順序（上ほど優先）</value>
   </data>
   <data name="Settings.SourceIntro" xml:space="preserve">
     <value>ソースの説明</value>
@@ -992,7 +1001,7 @@
     <value>歌詞</value>
   </data>
   <data name="SourceOrder.Hint" xml:space="preserve">
-    <value>チェックで有効化。↑ ↓ で並べ替え。上にあるほど先に検索</value>
+    <value>チェックで有効、↑ ↓ で並べ替え</value>
   </data>
   <data name="FileType.Audio" xml:space="preserve">
     <value>音声ファイル</value>

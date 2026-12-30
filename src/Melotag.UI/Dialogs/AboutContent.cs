@@ -71,20 +71,20 @@ public static class AboutContent
 
         stack.Children.Add(new TextBlock
         {
-            Text = Localizer.T("About.Features"),
+            Text = ProtectCjkRuns(Localizer.T("About.Features")),
             TextWrapping = TextWrapping.Wrap,
         });
 
         stack.Children.Add(new TextBlock
         {
-            Text = Localizer.T("About.Formats"),
+            Text = ProtectCjkRuns(Localizer.T("About.Formats")),
             TextWrapping = TextWrapping.Wrap,
         });
 
         var sources = string.Join(" / ", SourceIds.Select(id => Localizer.SourceName(id, id)));
         stack.Children.Add(new TextBlock
         {
-            Text = Localizer.F("App.SourcesLine", sources),
+            Text = ProtectCjkRuns(Localizer.F("App.SourcesLine", sources)),
             TextWrapping = TextWrapping.Wrap,
         });
 
@@ -92,7 +92,7 @@ public static class AboutContent
         {
             stack.Children.Add(new TextBlock
             {
-                Text = Localizer.T("App.AndroidNote"),
+                Text = ProtectCjkRuns(Localizer.T("App.AndroidNote")),
                 TextWrapping = TextWrapping.Wrap,
             });
         }
@@ -145,7 +145,7 @@ public static class AboutContent
         {
             var top = TopLevel.GetTopLevel(licenses) ?? owner;
             var dialog = new InfoDialog(Localizer.T("About.Licenses"), LicenseContent.Create(top));
-            await ModalHost.ShowAsync(top, dialog, Localizer.T("About.Licenses"), 520, 560);
+            await ModalHost.ShowAsync(top, dialog, Localizer.T("About.Licenses"), 560, 560);
         };
 
         stack.Children.Add(buttons);
@@ -155,4 +155,23 @@ public static class AboutContent
             Padding = new Thickness(0, 0, 16, 0),
         };
     }
+
+    private static string ProtectCjkRuns(string text)
+    {
+        if (!Localizer.Instance.CurrentLanguage.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
+            return text;
+
+        var builder = new System.Text.StringBuilder(text.Length * 2);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (i > 0 && IsHan(text[i - 1]) && IsHan(text[i]))
+                builder.Append('\u2060');
+            builder.Append(text[i]);
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsHan(char c) =>
+        c is >= '\u3400' and <= '\u4DBF' or >= '\u4E00' and <= '\u9FFF';
 }

@@ -71,7 +71,7 @@
           <TextBlock x:Name="Status" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.RestoreSelected}" Click="OnRestore" Classes="accent" />
-          <Button Grid.Column="2" Content="{loc:Tr Key=Button.ClearAll}" Click="OnClear" />
+          <Button Grid.Column="2" Content="{loc:Tr Key=Button.ClearAll}" Click="OnClear" Classes="destructive" />
         </Grid>
       </Grid>
     </Grid>

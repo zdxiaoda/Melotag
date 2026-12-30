@@ -13,6 +13,9 @@
     <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
+    <Style Selector=":is(UserControl).narrow Button#SearchButton">
+      <Setter Property="MinHeight" Value="44" />
+    </Style>
 
   </UserControl.Styles>
 
@@ -56,7 +59,7 @@
                 <TextBox x:Name="AlbumBox" />
               </StackPanel>
               <Button Grid.Column="3" x:Name="SearchButton" Content="{loc:Tr Key=Button.Search}" Click="OnSearch"
-                      Classes="accent" VerticalAlignment="Bottom" MinWidth="96" Height="34" />
+                      Classes="accent" VerticalAlignment="Bottom" MinWidth="96" />
             </Grid>
           </Grid>
         </Border>
@@ -109,10 +112,10 @@
             <TextBlock Text="{loc:Tr Key=AutoMatch.Rule}" VerticalAlignment="Center" Classes="hint" />
             <ComboBox x:Name="RuleCombo" Classes="ctl" Width="190" />
           </StackPanel>
-          <StackPanel Grid.Column="2" x:Name="BottomButtons" Classes="dialogActions">
+          <WrapPanel Grid.Column="2" x:Name="BottomButtons" Classes="dialogActions">
             <Button x:Name="ApplyButton" Content="{loc:Tr Key=Button.Apply}" Click="OnApply" Classes="accent" />
             <Button x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
-          </StackPanel>
+          </WrapPanel>
         </Grid>
       </Grid>
     </Grid>

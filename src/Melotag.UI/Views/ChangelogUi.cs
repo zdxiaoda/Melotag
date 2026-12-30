@@ -36,10 +36,9 @@ internal static class ChangelogUi
         var content = new StackPanel { Spacing = 10 };
         content.Children.Add(BuildBanner(version));
         content.Children.Add(ReleaseNotesView.Build(notes));
-        content.Children.Add(BuildOpenReleaseButton(version));
 
         var title = Localizer.F("Update.WhatsNew", version);
-        var dialog = new InfoDialog(title, content);
+        var dialog = new InfoDialog(title, content) { FooterAction = BuildOpenReleaseButton(version) };
         await ModalHost.ShowAsync(owner, dialog, title, 620, 500);
 
         MarkSeen(viewModel, version);

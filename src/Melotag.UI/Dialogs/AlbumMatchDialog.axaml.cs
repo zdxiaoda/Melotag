@@ -152,10 +152,27 @@ public partial class AlbumMatchDialog : ModalView
     }
 
     private void RefreshGroupMeta(AlbumGroupViewModel? group) =>
-        GroupMeta.Text = group is null ? "" : $"{Localizer.F("AlbumMatch.GroupFiles", group.Rows.Count)} · {group.Status}";
+        GroupMeta.Text = group is null
+            ? ""
+            : string.IsNullOrWhiteSpace(group.Status)
+                ? Localizer.F("AlbumMatch.GroupFiles", group.Rows.Count)
+                : $"{Localizer.F("AlbumMatch.GroupFiles", group.Rows.Count)} · {group.Status}";
+
+    private AlbumGroupViewModel? _selectedGroup;
 
     private void SelectGroup(AlbumGroupViewModel? group)
     {
+        if (!ReferenceEquals(_selectedGroup, group))
+        {
+            _selectedGroup = group;
+            _detailVersion++;
+            var previous = _detailCts;
+            _detailCts = null;
+            _detailLoading = false;
+            previous?.Cancel();
+            UpdateBusy();
+        }
+
         RefreshGroupMeta(group);
         RefreshReleaseCombo(group);
         ShowMapping(group);
@@ -241,6 +258,7 @@ public partial class AlbumMatchDialog : ModalView
                 }
 
                 var group = _groups[i];
+                var previousStatus = group.Status;
                 group.Status = Localizer.T("AlbumMatch.Searching");
                 Message.Text = Localizer.F("AlbumMatch.SearchProgress", i + 1, _groups.Count, group.Label);
 
@@ -251,6 +269,8 @@ public partial class AlbumMatchDialog : ModalView
                 }
                 catch (OperationCanceledException) when (token.IsCancellationRequested)
                 {
+                    group.Status = previousStatus;
+                    if (GroupCombo.SelectedIndex == i) RefreshGroupMeta(group);
                     canceled = true;
                     break;
                 }
@@ -328,7 +348,7 @@ public partial class AlbumMatchDialog : ModalView
         }
         catch (Exception ex)
         {
-            if (version == _detailVersion)
+            if (version == _detailVersion && Current == group)
             {
                 group.SetError(ex.Message);
                 ShowMapping(group);
@@ -583,16 +603,19 @@ public sealed partial class AlbumGroupViewModel : ObservableObject
     {
         if (group.Key.StartsWith("dir\u0001", StringComparison.Ordinal))
         {
-            var directory = group.Key["dir\u0001".Length..];
+            var directory = group.Key["dir\u0001".Length..].Split('\u0001', 2)[0];
             var segments = directory.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries);
             var last = segments.Length > 0 ? segments[^1] : directory;
-            try
+            if (!string.IsNullOrWhiteSpace(last))
             {
-                return Uri.UnescapeDataString(last);
-            }
-            catch
-            {
-                return last;
+                try
+                {
+                    return Uri.UnescapeDataString(last);
+                }
+                catch
+                {
+                    return last;
+                }
             }
         }
 

@@ -11,6 +11,9 @@
     <Style Selector=":is(UserControl).narrow Grid.pad">
       <Setter Property="Margin" Value="8" />
     </Style>
+    <Style Selector=":is(UserControl).narrow Button">
+      <Setter Property="MinHeight" Value="44" />
+    </Style>
   </UserControl.Styles>
 
   <Border Background="{DynamicResource ApplicationPageBackgroundThemeBrush}"
@@ -35,7 +38,7 @@
         <ContentControl Grid.Row="0" x:Name="Body" />
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <ContentControl Grid.Column="1" x:Name="FooterActionHost" IsVisible="False" VerticalAlignment="Center" />
-          <Button Grid.Column="2" Content="{loc:Tr Key=Button.Close}" Click="OnClose" Classes="accent" />
+          <Button Grid.Column="2" x:Name="CloseButton" Content="{loc:Tr Key=Button.Close}" Click="OnClose" Classes="accent" />
         </Grid>
       </Grid>
     </Grid>

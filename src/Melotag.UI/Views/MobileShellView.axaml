@@ -105,7 +105,7 @@
     <Grid x:Name="FilterSortBar" Grid.Row="1" Margin="12,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
       <Grid Grid.Column="0">
         <TextBox x:Name="FilterBox" PlaceholderText="{loc:Tr Key=Filter.Placeholder}"
-                 VerticalContentAlignment="Center" Padding="32,0,8,0"
+                 VerticalContentAlignment="Center" Padding="32,0,8,0" MinHeight="44"
                  TextChanged="OnFilterChanged" />
         <icons:IconGlyph Width="16" Height="16" Stretch="Uniform" Margin="11,0,0,0"
               HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -237,7 +237,7 @@
           <TextBlock Grid.Column="1" Text="{Binding SelectedTrack.FileName}" FontWeight="SemiBold"
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
           <Button Grid.Column="2" Content="{loc:Tr Key=Button.Save}" Click="OnSaveSelected"
-                  Classes="accent" Margin="0,0,6,0" />
+                  Classes="accent" Margin="0,0,6,0" MinHeight="44" />
         </Grid>
       </Border>
 

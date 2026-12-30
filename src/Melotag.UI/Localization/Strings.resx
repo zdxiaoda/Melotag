@@ -26,7 +26,7 @@
     <value>跨平台音乐标签编辑器</value>
   </data>
   <data name="App.AndroidNote" xml:space="preserve">
-    <value>通过 Android 文件选择器添加的歌曲会保存到原文件。</value>
+    <value>Android 文件选择器添加的歌曲会保存到原文件。</value>
   </data>
   <data name="App.SourcesLine" xml:space="preserve">
     <value>在线来源：{0}</value>
@@ -283,6 +283,9 @@
   <data name="Editor.Title" xml:space="preserve">
     <value>标签编辑</value>
   </data>
+  <data name="Editor.NoSelection" xml:space="preserve">
+    <value>选择一首歌曲查看和编辑标签</value>
+  </data>
   <data name="Editor.BasicInfo" xml:space="preserve">
     <value>基础信息</value>
   </data>
@@ -368,7 +371,7 @@
     <value>退出确认</value>
   </data>
   <data name="Exit.UnsavedMessage" xml:space="preserve">
-    <value>有 {0} 个文件的修改尚未保存。要保存后退出吗？</value>
+    <value>有 {0} 个文件的修改尚未保存。&#x0A;要保存后退出吗？</value>
   </data>
   <data name="Exit.SaveAndExit" xml:space="preserve">
     <value>保存并退出</value>
@@ -706,6 +709,12 @@
   <data name="History.Cleared" xml:space="preserve">
     <value>历史记录已清空</value>
   </data>
+  <data name="Dialog.ClearHistoryConfirm" xml:space="preserve">
+    <value>清空历史确认</value>
+  </data>
+  <data name="History.ClearConfirmMessage" xml:space="preserve">
+    <value>将清空全部标签历史记录，且无法恢复，是否继续？</value>
+  </data>
   <data name="Rename.ModeRename" xml:space="preserve">
     <value>按标签重命名文件</value>
   </data>
@@ -812,7 +821,7 @@
     <value>Last.fm 需要 API Key，留空时跳过此来源</value>
   </data>
   <data name="Settings.SourceOrder" xml:space="preserve">
-    <value>启用与顺序（每类单独配置，越靠上越先查询）</value>
+    <value>启用与顺序（越靠上越先查询）</value>
   </data>
   <data name="Settings.SourceIntro" xml:space="preserve">
     <value>来源介绍</value>
@@ -992,7 +1001,7 @@
     <value>歌词</value>
   </data>
   <data name="SourceOrder.Hint" xml:space="preserve">
-    <value>勾选启用，用 ↑ ↓ 调整顺序，越靠上越先查询</value>
+    <value>勾选启用，↑ ↓ 调整顺序</value>
   </data>
   <data name="FileType.Audio" xml:space="preserve">
     <value>音频文件</value>

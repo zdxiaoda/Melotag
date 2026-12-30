@@ -94,6 +94,15 @@ public partial class HistoryDialog : ModalView
     private async void OnClear(object? sender, RoutedEventArgs e)
     {
         if (_store is null || _clearing) return;
+
+        var confirm = new ConfirmDialog(
+            Localizer.T("Dialog.ClearHistoryConfirm"),
+            Localizer.T("History.ClearConfirmMessage"),
+            Localizer.T("Button.ClearAll"),
+            destructive: true);
+        if (await ModalHost.ShowAsync(TopLevel.GetTopLevel(this), confirm, Localizer.T("Dialog.ClearHistoryConfirm"), 480, 280) is not true)
+            return;
+
         _clearing = true;
         if (sender is Button clearButton) clearButton.IsEnabled = false;
         try

@@ -32,30 +32,6 @@ public partial class ProgressDialog : ModalView
         AttachedToVisualTree += OnAttached;
     }
 
-    protected override void OnNarrowChanged(bool narrow)
-    {
-        if (narrow)
-        {
-            ButtonsGrid.ColumnDefinitions = new ColumnDefinitions("*");
-            ButtonsGrid.RowDefinitions = new RowDefinitions("Auto,Auto");
-            ButtonsGrid.RowSpacing = 8;
-            Grid.SetColumn(CancelButton, 0);
-            Grid.SetRow(CancelButton, 0);
-            Grid.SetColumn(BackgroundButton, 0);
-            Grid.SetRow(BackgroundButton, 1);
-        }
-        else
-        {
-            ButtonsGrid.ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto");
-            ButtonsGrid.RowDefinitions = new RowDefinitions("Auto");
-            ButtonsGrid.RowSpacing = 0;
-            Grid.SetColumn(CancelButton, 1);
-            Grid.SetRow(CancelButton, 0);
-            Grid.SetColumn(BackgroundButton, 2);
-            Grid.SetRow(BackgroundButton, 0);
-        }
-    }
-
     private void OnAttached(object? sender, VisualTreeAttachmentEventArgs e)
     {
         if (_progress is { IsActive: false })

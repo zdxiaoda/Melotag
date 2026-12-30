@@ -531,7 +531,8 @@ public partial class MainWindow : Window
         var dialog = new ConfirmDialog(
             Localizer.T("Dialog.ClearTagsConfirm"),
             Localizer.F("ClearTags.ConfirmMessage", vm.AllTracks.Count),
-            Localizer.T("Menu.Edit.ClearTags"));
+            Localizer.T("Menu.Edit.ClearTags"),
+            destructive: true);
         if (await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ClearTagsConfirm"), 480, 280) is true)
             await vm.ClearTagsAsync();
     }
@@ -555,7 +556,8 @@ public partial class MainWindow : Window
             var dialog = new ConfirmDialog(
                 Localizer.T("Dialog.ReloadConfirm"),
                 Localizer.T("Reload.ConfirmMessage"),
-                Localizer.T("Menu.Edit.Reload"));
+                Localizer.T("Menu.Edit.Reload"),
+                destructive: true);
             if (await ModalHost.ShowAsync(this, dialog, Localizer.T("Dialog.ReloadConfirm"), 480, 280) is not true)
                 return;
         }
@@ -757,7 +759,7 @@ public partial class MainWindow : Window
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
         var dialog = new InfoDialog(Localizer.T("App.AboutTitle"), AboutContent.Create(this));
-        await ModalHost.ShowAsync(this, dialog, Localizer.T("App.AboutTitle"), 500, 430);
+        await ModalHost.ShowAsync(this, dialog, Localizer.T("App.AboutTitle"), 500, 560);
     }
 
     private async void OnCheckUpdates(object? sender, RoutedEventArgs e) => await _updates.ShowManualAsync(this);

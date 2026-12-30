@@ -7,6 +7,7 @@ using Avalonia.Animation.Easings;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media.Transformation;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -499,51 +500,67 @@ public partial class MobileShellView : UserControl
     }
 
     /// <summary>
-    /// 列表 ↔ 详情切换：使用 Avalonia 内置 CrossFade 页面过渡，并跟随系统动画时长缩放；
-    /// 系统关闭动画时直接切换可见性。
+    /// 列表 ↔ 详情切换：只让进入的页面做单向淡入和轻微位移，避免两页同时半透明叠加。
+    /// 跟随系统动画时长缩放；系统关闭动画时直接切换可见性。
     /// </summary>
     private async Task AnimateDetailAsync(bool detail, CancellationToken token)
     {
         if (token.IsCancellationRequested) return;
 
-        var from = detail ? ListPage : DetailPage;
-        var to = detail ? DetailPage : ListPage;
+        var target = detail ? DetailPage : ListPage;
+        var other = detail ? ListPage : DetailPage;
+
+        other.Transitions = null;
+        other.IsVisible = false;
+        other.Opacity = 1;
+        other.RenderTransform = null;
+
+        target.Transitions = null;
+        target.IsVisible = true;
 
         var scale = PlatformServices.AnimationScale;
         if (!double.IsFinite(scale) || scale <= 0.01)
         {
-            DetailPage.IsVisible = detail;
-            ListPage.IsVisible = !detail;
-            DetailPage.Opacity = 1;
-            ListPage.Opacity = 1;
+            target.Opacity = 1;
+            target.RenderTransform = null;
             return;
         }
 
-        from.IsVisible = true;
-        to.IsVisible = true;
-        from.Opacity = 1;
-        to.Opacity = 0;
-
-        var fade = new CrossFade(TimeSpan.FromMilliseconds(180 * Math.Clamp(scale, 0, 3)))
-        {
-            FadeInEasing = new CubicEaseOut(),
-            FadeOutEasing = new CubicEaseIn(),
-            FillMode = FillMode.Forward,
-        };
+        var duration = TimeSpan.FromMilliseconds(180 * Math.Clamp(scale, 0, 3));
+        var offset = detail ? "translateX(18px)" : "translateX(-18px)";
+        target.Opacity = 0;
+        target.RenderTransform = TransformOperations.Parse(offset);
+        target.Transitions =
+        [
+            new DoubleTransition
+            {
+                Property = Visual.OpacityProperty,
+                Duration = duration,
+                Easing = new CubicEaseOut(),
+            },
+            new TransformOperationsTransition
+            {
+                Property = Visual.RenderTransformProperty,
+                Duration = duration,
+                Easing = new CubicEaseOut(),
+            },
+        ];
+        target.Opacity = 1;
+        target.RenderTransform = TransformOperations.Parse("translateX(0px)");
 
         try
         {
-            await fade.Start(from, to, token);
-            if (token.IsCancellationRequested) return;
-
-            from.IsVisible = false;
-            from.Opacity = 1;
-            to.Opacity = 1;
+            await Task.Delay(duration + TimeSpan.FromMilliseconds(30), token);
         }
         catch (OperationCanceledException)
         {
-            // 快速连续切换：由后一次切换重新接管两页。
+            return;
         }
+
+        if (token.IsCancellationRequested) return;
+        target.Transitions = null;
+        target.Opacity = 1;
+        target.RenderTransform = null;
     }
 
     private async void OnAddFiles(object? sender, RoutedEventArgs e)
@@ -591,7 +608,8 @@ public partial class MobileShellView : UserControl
             var dialog = new ConfirmDialog(
                 Localizer.T("Dialog.ReloadConfirm"),
                 Localizer.T("Reload.ConfirmMessage"),
-                Localizer.T("Menu.Edit.Reload"));
+                Localizer.T("Menu.Edit.Reload"),
+                destructive: true);
             if (await ModalHost.ShowAsync(Top, dialog, Localizer.T("Dialog.ReloadConfirm"), 480, 280) is not true)
                 return;
         }
@@ -791,7 +809,7 @@ public partial class MobileShellView : UserControl
     private async void OnAbout(object? sender, RoutedEventArgs e)
     {
         var dialog = new InfoDialog(Localizer.T("App.AboutTitle"), AboutContent.Create(Top, android: true));
-        await ModalHost.ShowAsync(Top, dialog, Localizer.T("App.AboutTitle"), 480, 500);
+        await ModalHost.ShowAsync(Top, dialog, Localizer.T("App.AboutTitle"), 480, 580);
     }
 
     private async void OnCheckUpdates(object? sender, RoutedEventArgs e) => await _updates.ShowManualAsync(Top);

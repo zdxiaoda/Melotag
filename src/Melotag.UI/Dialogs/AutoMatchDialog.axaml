@@ -33,7 +33,9 @@
         </Grid>
       </Border>
 
-      <Grid Grid.Row="1" Classes="pad" RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+      <Grid Grid.Row="1" Classes="pad" RowDefinitions="*,Auto" RowSpacing="12">
+        <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="12">
         <TextBlock Grid.Row="0" x:Name="FileCountText" Classes="hint" TextWrapping="Wrap" />
 
         <Border Grid.Row="1" Classes="card">
@@ -84,8 +86,10 @@
             <c:SourceOrderPanel Grid.Row="1" x:Name="TagSources" Capability="Tags" />
           </Grid>
         </Border>
+          </StackPanel>
+        </ScrollViewer>
 
-        <Grid Grid.Row="3" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="1" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.Start}" Click="OnStart" Classes="accent" />

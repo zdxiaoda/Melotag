@@ -68,8 +68,7 @@ public abstract class ModalView : UserControl
         };
 
     /// <summary>
-    /// 带 <c>dialogFooter</c> 类的底部操作区在窄屏上固定改为单列：提示文本在上，
-    /// 操作按钮逐行等宽铺满，避免 Android 竖屏下多个按钮并排挤压。
+    /// 带 <c>dialogFooter</c> 类的底部操作区在窄屏上把提示文本放在上方，操作按钮保持自然宽度横排。
     /// </summary>
     private void ApplyDialogFooters(bool narrow)
     {
@@ -82,7 +81,7 @@ public abstract class ModalView : UserControl
                 _footerLayouts[footer] = state;
             }
 
-            if (narrow) state.ApplyStacked(footer);
+            if (narrow) state.ApplyNarrow(footer);
             else state.ApplyWide(footer);
         }
     }
@@ -94,9 +93,11 @@ public abstract class ModalView : UserControl
         private readonly double _columnSpacing;
         private readonly double _rowSpacing;
         private readonly List<ChildState> _children = [];
+        private readonly List<ChildState> _info = [];
+        private readonly List<ChildState> _actions = [];
 
         private sealed record ChildState(
-            Control Child, int Row, int Column,
+            Control Child, int Row, int Column, int RowSpan, int ColumnSpan,
             HorizontalAlignment Horizontal, VerticalAlignment Vertical, Thickness Margin);
 
         public FooterLayoutState(Grid footer)
@@ -107,29 +108,79 @@ public abstract class ModalView : UserControl
             _rowSpacing = footer.RowSpacing;
             foreach (var child in footer.Children.OfType<Control>())
             {
-                _children.Add(new ChildState(
+                var state = new ChildState(
                     child,
                     Grid.GetRow(child),
                     Grid.GetColumn(child),
+                    Grid.GetRowSpan(child),
+                    Grid.GetColumnSpan(child),
                     child.HorizontalAlignment,
                     child.VerticalAlignment,
-                    child.Margin));
+                    child.Margin);
+                _children.Add(state);
+                if (IsAction(child))
+                    _actions.Add(state);
+                else
+                    _info.Add(state);
             }
         }
 
-        public void ApplyStacked(Grid footer)
+        private static bool IsAction(Control child) =>
+            child is Button ||
+            child is Panel panel && panel.Classes.Contains("dialogActions");
+
+        public void ApplyNarrow(Grid footer)
         {
-            footer.ColumnDefinitions = new ColumnDefinitions("*");
-            footer.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", Math.Max(1, _children.Count))));
             footer.ColumnSpacing = 0;
             footer.RowSpacing = 8;
 
-            for (var i = 0; i < _children.Count; i++)
+            if (_actions.Count == 1 && _actions[0].Child is Panel actionPanel)
             {
-                var child = _children[i].Child;
-                Grid.SetColumn(child, 0);
+                footer.ColumnDefinitions = new ColumnDefinitions("*");
+                footer.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", Math.Max(1, _info.Count + 1))));
+
+                for (var i = 0; i < _info.Count; i++)
+                {
+                    var child = _info[i].Child;
+                    Grid.SetRow(child, i);
+                    Grid.SetColumn(child, 0);
+                    Grid.SetColumnSpan(child, 1);
+                    child.HorizontalAlignment = HorizontalAlignment.Stretch;
+                    child.Margin = default;
+                }
+
+                Grid.SetRow(actionPanel, _info.Count);
+                Grid.SetColumn(actionPanel, 0);
+                Grid.SetColumnSpan(actionPanel, 1);
+                actionPanel.HorizontalAlignment = HorizontalAlignment.Right;
+                actionPanel.Margin = default;
+                return;
+            }
+
+            var actionCount = Math.Max(1, _actions.Count);
+            var columns = new List<string> { "*" };
+            columns.AddRange(Enumerable.Repeat("Auto", actionCount));
+            footer.ColumnDefinitions = new ColumnDefinitions(string.Join(",", columns));
+            footer.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", Math.Max(1, _info.Count + 1))));
+            footer.ColumnSpacing = 8;
+
+            for (var i = 0; i < _info.Count; i++)
+            {
+                var child = _info[i].Child;
                 Grid.SetRow(child, i);
+                Grid.SetColumn(child, 0);
+                Grid.SetColumnSpan(child, actionCount + 1);
                 child.HorizontalAlignment = HorizontalAlignment.Stretch;
+                child.Margin = default;
+            }
+
+            for (var i = 0; i < _actions.Count; i++)
+            {
+                var child = _actions[i].Child;
+                Grid.SetRow(child, _info.Count);
+                Grid.SetColumn(child, i + 1);
+                Grid.SetColumnSpan(child, 1);
+                child.HorizontalAlignment = HorizontalAlignment.Right;
                 child.Margin = default;
             }
         }
@@ -145,6 +196,8 @@ public abstract class ModalView : UserControl
             {
                 Grid.SetRow(child.Child, child.Row);
                 Grid.SetColumn(child.Child, child.Column);
+                Grid.SetRowSpan(child.Child, child.RowSpan);
+                Grid.SetColumnSpan(child.Child, child.ColumnSpan);
                 child.Child.HorizontalAlignment = child.Horizontal;
                 child.Child.VerticalAlignment = child.Vertical;
                 child.Child.Margin = child.Margin;
@@ -162,9 +215,6 @@ public static class ModalHost
 {
     /// <summary>窄于此宽度按手机布局处理（浮层启用 narrow 样式）。</summary>
     internal const double NarrowWidth = 600;
-
-    /// <summary>窄屏浮层的最大高宽比。</summary>
-    private const double GoldenRatio = 1.618033988749895;
 
     private static readonly List<ModalView> Overlays = [];
 
@@ -257,16 +307,13 @@ public static class ModalHost
             var keyboardHeight = keyboard?.Height ?? 0;
             var narrow = area.Width < NarrowWidth;
 
-            // 窄屏（手机）铺满安全区的宽度；内容按实际高度收缩，并以黄金比例限制最大高度。
-            // 软键盘弹出时扣除遮挡高度，避免输入框被键盘盖住。
+            // 窄屏（手机）铺满安全区的宽度；内容按实际高度收缩，软键盘弹出时扣除遮挡高度。
             var outer = narrow ? 0 : 24;
             var width = Math.Min(requestedWidth,
                 Math.Max(280, area.Width - safe.Left - safe.Right - outer));
             var availableHeight = Math.Max(200,
                 area.Height - safe.Top - safe.Bottom - outer - keyboardHeight);
             var heightLimit = Math.Min(requestedHeight, availableHeight);
-            if (narrow)
-                heightLimit = Math.Min(heightLimit, width * GoldenRatio);
 
             host.Width = area.Width;
             host.Height = area.Height;

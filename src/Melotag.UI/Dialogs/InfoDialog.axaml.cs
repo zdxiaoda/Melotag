@@ -27,6 +27,14 @@ public partial class InfoDialog : ModalView
         {
             FooterActionHost.Content = value;
             FooterActionHost.IsVisible = value is not null;
+            if (value is null)
+            {
+                if (!CloseButton.Classes.Contains("accent")) CloseButton.Classes.Add("accent");
+            }
+            else
+            {
+                CloseButton.Classes.Remove("accent");
+            }
         }
     }
 

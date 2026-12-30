@@ -283,6 +283,9 @@
   <data name="Editor.Title" xml:space="preserve">
     <value>Tag editor</value>
   </data>
+  <data name="Editor.NoSelection" xml:space="preserve">
+    <value>Select a track to view and edit tags</value>
+  </data>
   <data name="Editor.BasicInfo" xml:space="preserve">
     <value>Basic info</value>
   </data>
@@ -706,6 +709,12 @@
   <data name="History.Cleared" xml:space="preserve">
     <value>History cleared</value>
   </data>
+  <data name="Dialog.ClearHistoryConfirm" xml:space="preserve">
+    <value>Clear history</value>
+  </data>
+  <data name="History.ClearConfirmMessage" xml:space="preserve">
+    <value>All tag history will be cleared and cannot be recovered. Continue?</value>
+  </data>
   <data name="Rename.ModeRename" xml:space="preserve">
     <value>Rename files from tags</value>
   </data>
@@ -812,7 +821,7 @@
     <value>Last.fm requires an API key. Leave it empty to skip this source.</value>
   </data>
   <data name="Settings.SourceOrder" xml:space="preserve">
-    <value>Enable sources and choose their query order. Sources higher in the list are queried first.</value>
+    <value>Enable and order (top first)</value>
   </data>
   <data name="Settings.SourceIntro" xml:space="preserve">
     <value>Tag sources</value>
@@ -992,7 +1001,7 @@
     <value>Lyrics</value>
   </data>
   <data name="SourceOrder.Hint" xml:space="preserve">
-    <value>Select a source to enable it. Use the up and down arrows to change the query order.</value>
+    <value>Check to enable, ↑ ↓ to reorder</value>
   </data>
   <data name="FileType.Audio" xml:space="preserve">
     <value>Audio files</value>
