@@ -20,5 +20,15 @@ public partial class InfoDialog : ModalView
         Body.Content = content;
     }
 
+    public Control? FooterAction
+    {
+        get => FooterActionHost.Content as Control;
+        set
+        {
+            FooterActionHost.Content = value;
+            FooterActionHost.IsVisible = value is not null;
+        }
+    }
+
     private void OnClose(object? sender, RoutedEventArgs e) => Close(true);
 }

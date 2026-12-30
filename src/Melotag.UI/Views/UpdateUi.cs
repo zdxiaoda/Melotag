@@ -60,6 +60,7 @@ public sealed class UpdateUi
 
         content.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap });
 
+        Button? openRelease = null;
         if (info is { IsNewer: true })
         {
             content.Children.Add(string.IsNullOrWhiteSpace(info.Notes)
@@ -79,7 +80,7 @@ public sealed class UpdateUi
                 if (top?.Launcher is { } launcher)
                     await launcher.LaunchUriAsync(uri);
             };
-            content.Children.Add(open);
+            openRelease = open;
         }
         else if (info is not null && !string.IsNullOrWhiteSpace(info.Notes))
         {
@@ -98,7 +99,10 @@ public sealed class UpdateUi
             Padding = new Thickness(0, 0, 16, 0),
             Content = content,
         };
-        var dialog = new InfoDialog(Localizer.T("Menu.Help.CheckUpdates"), scroller);
+        var dialog = new InfoDialog(Localizer.T("Menu.Help.CheckUpdates"), scroller)
+        {
+            FooterAction = openRelease,
+        };
         await ModalHost.ShowAsync(owner, dialog, Localizer.T("Menu.Help.CheckUpdates"), 560, 420);
     }
 }
