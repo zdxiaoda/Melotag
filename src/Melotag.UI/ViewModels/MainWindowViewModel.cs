@@ -52,6 +52,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>是否有批量流程占用写入门闩（自动匹配 / 抓取封面歌词 / 保存）；模态流程据此避免并发写同一批行。</summary>
     public bool IsBusy => IsAutoMatching || _isSaving || _isConverting || IsLoading;
 
+    /// <summary>正在把标签恢复/写回文件；退出流程必须避开，避免中断写入。</summary>
+    public bool IsSaving => _isSaving;
+
     partial void OnIsAutoMatchingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
     partial void OnIsLoadingChanged(bool value) => OnPropertyChanged(nameof(IsBusy));
 
@@ -916,6 +919,29 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         UpdateCounts();
         StatusText = Localizer.T("Status.RemovedFromList");
+    }
+
+    /// <summary>
+    /// Android 退出时清空本次会话的文件状态。即使系统保留了进程，
+    /// 再次打开也应该是空列表而不是上次的文件。
+    /// </summary>
+    public void ClearSessionForExit()
+    {
+        if (_isSaving) return;
+
+        _operationVersion++;
+        CancelActiveLoad();
+        CancelAutoMatch();
+        CancelConvert();
+        DisposePlatformProgress();
+        Progress.Finish();
+        IsAutoMatching = false;
+        IsLoading = false;
+        ClearReviewQueue();
+        RemoveRange(_all.ToList());
+        SelectedTrack = null;
+        FilterText = "";
+        StatusText = Localizer.T("Status.Ready");
     }
 
     /// <summary>批量从列表移除（Delete 键）。</summary>

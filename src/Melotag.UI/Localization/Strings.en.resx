@@ -1343,10 +1343,10 @@
     <value>Proxy</value>
   </data>
   <data name="Settings.ProxyWatermark" xml:space="preserve">
-    <value>e.g. http://127.0.0.1:7890 (leave blank for direct connection)</value>
+    <value>HTTP/HTTPS/SOCKS4/4a/5; blank = direct connection</value>
   </data>
   <data name="Settings.ProxyInvalid" xml:space="preserve">
-    <value>Invalid proxy address. Enter host:port or a full URL.</value>
+    <value>Invalid proxy address. Enter host:port or a full URL (HTTP/HTTPS/SOCKS4/SOCKS5, including socks4a).</value>
   </data>
   <data name="Settings.StoreUpdatesNote" xml:space="preserve">
     <value>Microsoft Store builds are updated by the Store, so in-app update checks are disabled</value>
@@ -1674,5 +1674,14 @@
   </data>
   <data name="Settings.NotificationsHint" xml:space="preserve">
     <value>Show task completion, errors and Android task progress as system notifications. When disabled, progress and results remain visible in the app.</value>
+  </data>
+  <data name="TextFlyout.Cut" xml:space="preserve">
+    <value>Cut</value>
+  </data>
+  <data name="TextFlyout.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="TextFlyout.Paste" xml:space="preserve">
+    <value>Paste</value>
   </data>
 </root>

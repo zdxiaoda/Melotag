@@ -107,7 +107,7 @@
           </Grid>
         </Border>
 
-        <Grid Grid.Row="2" x:Name="ButtonsGrid" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="2" x:Name="ButtonsGrid" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
           <Button Grid.Column="1" x:Name="CancelButton" Classes="exitAction cancelAction"
                   Click="OnCancel" AutomationProperties.Name="{loc:Tr Key=Button.Cancel}">
             <TextBlock Text="{loc:Tr Key=Button.Cancel}" TextWrapping="Wrap" TextAlignment="Center"

@@ -124,7 +124,7 @@
           </Grid>
         </Border>
 
-        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="3" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.OK}" Click="OnOk" Classes="accent" />

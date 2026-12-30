@@ -112,15 +112,15 @@
           </Grid>
         </Border>
 
-        <Grid Grid.Row="3" x:Name="Footer" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="3" x:Name="Footer" Classes="dialogFooter" ColumnDefinitions="*,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Classes="hint" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
-          <WrapPanel Grid.Column="1" x:Name="FooterButtons" Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button x:Name="SearchButton" Content="{loc:Tr Key=AlbumMatch.SearchAll}" Click="OnSearchAll" Margin="0,0,6,4" />
-            <Button x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" Margin="0,0,6,4" />
-            <Button x:Name="ApplyButton" Content="{loc:Tr Key=AlbumMatch.Apply}" Click="OnApply" Classes="accent" Margin="0,0,6,4" />
-            <Button x:Name="CloseButton" Content="{loc:Tr Key=Button.Close}" Click="OnClose" Margin="0,0,0,4" />
-          </WrapPanel>
+          <StackPanel Grid.Column="1" x:Name="FooterButtons" Classes="dialogActions">
+            <Button x:Name="SearchButton" Content="{loc:Tr Key=AlbumMatch.SearchAll}" Click="OnSearchAll" />
+            <Button x:Name="CancelButton" Content="{loc:Tr Key=Button.Cancel}" Click="OnCancel" />
+            <Button x:Name="ApplyButton" Content="{loc:Tr Key=AlbumMatch.Apply}" Click="OnApply" Classes="accent" />
+            <Button x:Name="CloseButton" Content="{loc:Tr Key=Button.Close}" Click="OnClose" />
+          </StackPanel>
         </Grid>
       </Grid>
     </Grid>

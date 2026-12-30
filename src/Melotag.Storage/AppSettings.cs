@@ -30,7 +30,7 @@ public sealed class SourceSettings
     public string LastFmApiKey { get; set; } = "";
     public string ITunesCountry { get; set; } = "CN";
 
-    /// <summary>可选 HTTP 代理，例如 http://127.0.0.1:7890 或 socks5://127.0.0.1:1080；空表示直连。</summary>
+    /// <summary>可选代理，支持 http/https/socks4/socks4a/socks5；空表示直连。</summary>
     public string ProxyUrl { get; set; } = "";
 }
 

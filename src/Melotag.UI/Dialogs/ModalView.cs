@@ -11,6 +11,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Transformation;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Melotag.UI.Platform;
 
 /// <summary>
@@ -44,6 +45,8 @@ public abstract class ModalView : UserControl
     /// <summary>供宿主（Escape、窗口关闭等）触发关闭。</summary>
     public void RequestClose(object? result = null) => Close(result);
 
+    private readonly Dictionary<Grid, FooterLayoutState> _footerLayouts = [];
+
     /// <summary>
     /// 窄屏（手机）下给自身切换 <c>narrow</c> 类，供 XAML 里
     /// <c>UserControl.narrow</c> 前缀的样式收紧布局。
@@ -60,8 +63,94 @@ public abstract class ModalView : UserControl
 
             if (narrow) Classes.Add("narrow");
             else Classes.Remove("narrow");
+            ApplyDialogFooters(narrow);
             OnNarrowChanged(narrow);
         };
+
+    /// <summary>
+    /// 带 <c>dialogFooter</c> 类的底部操作区在窄屏上固定改为单列：提示文本在上，
+    /// 操作按钮逐行等宽铺满，避免 Android 竖屏下多个按钮并排挤压。
+    /// </summary>
+    private void ApplyDialogFooters(bool narrow)
+    {
+        foreach (var footer in this.GetVisualDescendants().OfType<Grid>())
+        {
+            if (!footer.Classes.Contains("dialogFooter")) continue;
+            if (!_footerLayouts.TryGetValue(footer, out var state))
+            {
+                state = new FooterLayoutState(footer);
+                _footerLayouts[footer] = state;
+            }
+
+            if (narrow) state.ApplyStacked(footer);
+            else state.ApplyWide(footer);
+        }
+    }
+
+    private sealed class FooterLayoutState
+    {
+        private readonly ColumnDefinitions? _columns;
+        private readonly RowDefinitions? _rows;
+        private readonly double _columnSpacing;
+        private readonly double _rowSpacing;
+        private readonly List<ChildState> _children = [];
+
+        private sealed record ChildState(
+            Control Child, int Row, int Column,
+            HorizontalAlignment Horizontal, VerticalAlignment Vertical, Thickness Margin);
+
+        public FooterLayoutState(Grid footer)
+        {
+            _columns = footer.ColumnDefinitions;
+            _rows = footer.RowDefinitions;
+            _columnSpacing = footer.ColumnSpacing;
+            _rowSpacing = footer.RowSpacing;
+            foreach (var child in footer.Children.OfType<Control>())
+            {
+                _children.Add(new ChildState(
+                    child,
+                    Grid.GetRow(child),
+                    Grid.GetColumn(child),
+                    child.HorizontalAlignment,
+                    child.VerticalAlignment,
+                    child.Margin));
+            }
+        }
+
+        public void ApplyStacked(Grid footer)
+        {
+            footer.ColumnDefinitions = new ColumnDefinitions("*");
+            footer.RowDefinitions = new RowDefinitions(string.Join(",", Enumerable.Repeat("Auto", Math.Max(1, _children.Count))));
+            footer.ColumnSpacing = 0;
+            footer.RowSpacing = 8;
+
+            for (var i = 0; i < _children.Count; i++)
+            {
+                var child = _children[i].Child;
+                Grid.SetColumn(child, 0);
+                Grid.SetRow(child, i);
+                child.HorizontalAlignment = HorizontalAlignment.Stretch;
+                child.Margin = default;
+            }
+        }
+
+        public void ApplyWide(Grid footer)
+        {
+            if (_columns is not null) footer.ColumnDefinitions = _columns;
+            if (_rows is not null) footer.RowDefinitions = _rows;
+            footer.ColumnSpacing = _columnSpacing;
+            footer.RowSpacing = _rowSpacing;
+
+            foreach (var child in _children)
+            {
+                Grid.SetRow(child.Child, child.Row);
+                Grid.SetColumn(child.Child, child.Column);
+                child.Child.HorizontalAlignment = child.Horizontal;
+                child.Child.VerticalAlignment = child.Vertical;
+                child.Child.Margin = child.Margin;
+            }
+        }
+    }
 
     /// <summary>窄屏/宽屏切换时重排无法只靠样式表达的布局（如把多列改成单列）。</summary>
     protected virtual void OnNarrowChanged(bool narrow)

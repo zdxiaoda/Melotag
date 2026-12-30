@@ -83,7 +83,7 @@
           </ListBox>
         </Border>
 
-        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="2" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.75" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.Apply}" Click="OnApply" Classes="accent" />

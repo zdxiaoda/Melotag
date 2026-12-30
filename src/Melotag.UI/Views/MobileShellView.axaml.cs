@@ -172,10 +172,23 @@ public partial class MobileShellView : UserControl
 
         if (!_detailShown)
         {
+            if (Vm is { IsSaving: true } savingVm)
+            {
+                e.Handled = true;
+                savingVm.StatusText = Localizer.T("Status.Busy");
+                return;
+            }
+
             if (Vm is { HasUnsavedChanges: true } vm)
             {
                 e.Handled = true;
                 _ = ConfirmMobileExitAsync(vm);
+            }
+            else
+            {
+                // 列表根页按返回即真正退出，避免 Activity 结束后保留旧进程与文件状态。
+                e.Handled = true;
+                PlatformServices.ExitApp?.Invoke();
             }
             return;
         }
@@ -200,6 +213,12 @@ public partial class MobileShellView : UserControl
             {
                 await vm.SaveUnsavedAsync();
                 if (vm.HasUnsavedChanges) return;
+            }
+
+            if (vm.IsSaving)
+            {
+                vm.StatusText = Localizer.T("Status.Busy");
+                return;
             }
 
             PlatformServices.ExitApp?.Invoke();
@@ -310,12 +329,26 @@ public partial class MobileShellView : UserControl
             ShowDetail(false);
     }
 
+    private void OnRowHolding(object? sender, HoldingRoutedEventArgs e)
+    {
+        // 长按进入多选并勾选当前行；已有多选时长按同样切换该行。
+        if (e.HoldingState != HoldingState.Started) return;
+        if (e.Source is not Visual source) return;
+        if (source.FindAncestorOfType<CheckBox>(includeSelf: true) is not null) return;
+        if (source.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext is not TrackRowViewModel row) return;
+
+        if (!_multiSelect) SetMultiSelect(true);
+        row.IsChecked = !row.IsChecked;
+        RefreshSelectionCount();
+        e.Handled = true;
+    }
+
     private void OnRowTapped(object? sender, TappedEventArgs e)
     {
         // 多选模式下点整行等于切换勾选；点在勾选框上时由勾选框自己处理，避免来回抵消。
         if (_multiSelect)
         {
-            if (e.Source is not Visual source || source.FindAncestorOfType<CheckBox>() is null)
+            if (e.Source is not Visual source || source.FindAncestorOfType<CheckBox>(includeSelf: true) is null)
             {
                 if (TrackList.SelectedItem is TrackRowViewModel row)
                     row.IsChecked = !row.IsChecked;
@@ -452,6 +485,11 @@ public partial class MobileShellView : UserControl
     {
         if (_detailShown == detail) return;
         _detailShown = detail;
+
+        // 详情页是编辑页，不需要搜索/排序；返回列表时恢复。
+        FilterSortBar.IsVisible = !detail;
+        if (detail && FilterBox.IsFocused)
+            Top?.FocusManager?.Focus(null, NavigationMethod.Unspecified, KeyModifiers.None);
 
         _detailAnimationCts?.Cancel();
         _detailAnimationCts?.Dispose();

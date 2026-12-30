@@ -39,11 +39,7 @@ public class MainActivity : AvaloniaMainActivity
         // App 在 base.OnCreate 里初始化，文件选择器必须先就位。
         PlatformServices.FilePicker = SafDocumentPicker.Instance;
         PlatformServices.Notifications = new AndroidNotifications(this);
-        PlatformServices.ExitApp = () =>
-        {
-            try { FinishAffinity(); }
-            catch { Finish(); }
-        };
+        PlatformServices.ExitApp = ExitApplication;
         PlatformServices.NotifyContentReady = ReleaseSplash;
 
         // 必须在 base.OnCreate 之前安装：把主题从启动主题切到 postSplashScreenTheme，
@@ -53,6 +49,43 @@ public class MainActivity : AvaloniaMainActivity
         EnsureSplashTimeout();
 
         base.OnCreate(savedInstanceState);
+    }
+
+    /// <summary>
+    /// 退出应用：仅 FinishAffinity 会保留进程与 Avalonia App 实例，下次打开仍是上次的文件列表；
+    /// 这里同时移除任务并结束进程，保证再次启动是全新的会话。
+    /// </summary>
+    private void ExitApplication()
+    {
+        // 保存/恢复标签写入文件期间不能杀进程，否则可能截断正在写入的音频文件。
+        if (Avalonia.Application.Current is Melotag.UI.App { ViewModel: { IsSaving: true } })
+            return;
+
+        try
+        {
+            if (PlatformServices.Notifications is AndroidNotifications notifications)
+                notifications.CancelProgressNotification();
+            if (Avalonia.Application.Current is Melotag.UI.App { ViewModel: { } viewModel })
+                viewModel.ClearSessionForExit();
+        }
+        catch
+        {
+            // 退出路径上的清理失败不影响关闭。
+        }
+
+        try { FinishAndRemoveTask(); }
+        catch
+        {
+            try { FinishAffinity(); }
+            catch { Finish(); }
+        }
+
+        try { Android.OS.Process.KillProcess(Android.OS.Process.MyPid()); }
+        catch
+        {
+            try { Java.Lang.JavaSystem.Exit(0); }
+            catch { }
+        }
     }
 
     private static void ReleaseSplash()

@@ -87,15 +87,6 @@ public partial class TagSearchDialog : ModalView
             Place(AlbumField, 2, 0);
             Place(SearchButton, 3, 0);
             SearchButton.Margin = new Thickness(0, 2, 0, 0);
-
-            BottomBar.ColumnDefinitions = new ColumnDefinitions("*");
-            BottomBar.RowDefinitions = new RowDefinitions("Auto,Auto");
-            BottomBar.RowSpacing = 8;
-            Grid.SetColumn(RuleRow, 0);
-            Grid.SetRow(RuleRow, 0);
-            Grid.SetColumn(BottomButtons, 0);
-            Grid.SetRow(BottomButtons, 1);
-            BottomButtons.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
         }
         else
         {
@@ -109,14 +100,6 @@ public partial class TagSearchDialog : ModalView
             Place(AlbumField, 0, 2);
             Place(SearchButton, 0, 3);
             SearchButton.Margin = default;
-
-            BottomBar.ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto");
-            BottomBar.RowDefinitions = new RowDefinitions("Auto");
-            BottomBar.RowSpacing = 0;
-            Grid.SetColumn(RuleRow, 0);
-            Grid.SetRow(RuleRow, 0);
-            Grid.SetColumn(BottomButtons, 2);
-            Grid.SetRow(BottomButtons, 0);
         }
 
         static void Place(Control control, int row, int column)

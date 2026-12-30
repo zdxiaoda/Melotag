@@ -1343,10 +1343,10 @@
     <value>プロキシ</value>
   </data>
   <data name="Settings.ProxyWatermark" xml:space="preserve">
-    <value>例：http://127.0.0.1:7890（空欄なら直接接続）</value>
+    <value>HTTP/HTTPS/SOCKS4/4a/5、空欄は直接接続</value>
   </data>
   <data name="Settings.ProxyInvalid" xml:space="preserve">
-    <value>プロキシの形式が無効です。host:port または完全な URL を入力してください。</value>
+    <value>プロキシの形式が無効です。host:port または完全な URL を入力してください（HTTP/HTTPS/SOCKS4/SOCKS5、socks4a 対応）。</value>
   </data>
   <data name="Settings.StoreUpdatesNote" xml:space="preserve">
     <value>Microsoft Store 版はストアで更新されるため、アプリ内の更新確認は無効です</value>
@@ -1674,5 +1674,14 @@
   </data>
   <data name="Settings.NotificationsHint" xml:space="preserve">
     <value>タスク完了・エラー・Android の進捗をシステム通知で表示します。オフにしてもアプリ内で進捗と結果を確認できます。</value>
+  </data>
+  <data name="TextFlyout.Cut" xml:space="preserve">
+    <value>切り取り</value>
+  </data>
+  <data name="TextFlyout.Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="TextFlyout.Paste" xml:space="preserve">
+    <value>貼り付け</value>
   </data>
 </root>

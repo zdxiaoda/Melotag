@@ -241,7 +241,19 @@
       <Setter Property="Width" Value="44" />
       <Setter Property="Height" Value="44" />
     </Style>
-
+    <!-- 对话框底部操作按钮：宽屏右对齐横排，窄屏（Android 竖屏）逐行铺满，避免并排挤压 -->
+    <Style Selector="StackPanel.dialogActions">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="Spacing" Value="8" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow StackPanel.dialogActions">
+      <Setter Property="Orientation" Value="Vertical" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow StackPanel.dialogActions > Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
     <!-- 紧凑型图标按钮（列表排序、上下移等） -->
     <Style Selector="Button.miniIcon">
       <Setter Property="Width" Value="26" />
@@ -265,6 +277,15 @@
       <Setter Property="StrokeLineCap" Value="Round" />
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    </Style>
+    <!-- 设置页在线源排序等小图标按钮在触屏窄屏上放大命中区域 -->
+    <Style Selector=":is(UserControl).narrow Button.miniIcon">
+      <Setter Property="Width" Value="44" />
+      <Setter Property="Height" Value="44" />
+    </Style>
+    <Style Selector=":is(UserControl).narrow Button.miniIcon icons|IconGlyph">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
     </Style>
 
     <!-- 分区标题：品牌色小图标 + 标题文字 -->

@@ -1343,10 +1343,10 @@
     <value>代理地址</value>
   </data>
   <data name="Settings.ProxyWatermark" xml:space="preserve">
-    <value>例如 http://127.0.0.1:7890，留空直连</value>
+    <value>支持 HTTP/HTTPS/SOCKS4/4a/5，留空直连</value>
   </data>
   <data name="Settings.ProxyInvalid" xml:space="preserve">
-    <value>代理地址格式无效，请填写 host:port 或完整 URL</value>
+    <value>代理地址格式无效，请填写 host:port 或完整 URL（支持 HTTP/HTTPS/SOCKS4/SOCKS5，含 socks4a）</value>
   </data>
   <data name="Settings.StoreUpdatesNote" xml:space="preserve">
     <value>Microsoft Store 版本由商店自动更新，应用内更新检查已禁用</value>
@@ -1674,5 +1674,14 @@
   </data>
   <data name="Settings.NotificationsHint" xml:space="preserve">
     <value>任务完成、出错和 Android 任务进度通过系统通知提醒；关闭后仍可在应用内查看进度和结果。</value>
+  </data>
+  <data name="TextFlyout.Cut" xml:space="preserve">
+    <value>剪切</value>
+  </data>
+  <data name="TextFlyout.Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="TextFlyout.Paste" xml:space="preserve">
+    <value>粘贴</value>
   </data>
 </root>

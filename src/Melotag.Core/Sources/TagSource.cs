@@ -2,9 +2,7 @@ namespace Melotag.Core.Sources;
 
 using System.Buffers;
 using System.IO.Compression;
-using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Sockets;
 using System.Text;
 using Melotag.Core.Abstractions;
 using Melotag.Core.Localization;
@@ -155,14 +153,14 @@ public static class Http
 {
     private static readonly Lock ClientLock = new();
     private static volatile HttpClient Client = Create(null);
-    private static Uri? _proxy;
+    private static volatile Uri? _proxy;
 
     private static HttpClient Create(Uri? proxy)
     {
         var handler = new SocketsHttpHandler
         {
             AutomaticDecompression = System.Net.DecompressionMethods.All,
-            // 手动处理重定向并逐跳校验协议/私网地址，避免远程封面 URL 变成 SSRF。
+            // 手动处理重定向并逐跳校验 HTTPS；证书校验保持 SocketsHttpHandler 默认开启。
             AllowAutoRedirect = false,
             // 小于单源搜索超时，避免连接黑洞总是被判成超时而不是「无法连接」。
             ConnectTimeout = TimeSpan.FromSeconds(8),
@@ -232,8 +230,7 @@ public static class Http
 
     public static async Task<string> GetStringAsync(string url, CancellationToken ct, string? referer = null, string? accept = null)
     {
-        if (!TryValidateRemoteUri(url, out var startedUri) ||
-            !await IsAllowedRemoteHostAsync(startedUri, ct).ConfigureAwait(false))
+        if (!TryValidateRemoteUri(url, out _))
             throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
 
         for (var attempt = 0; ; attempt++)
@@ -260,8 +257,7 @@ public static class Http
     public static async Task<(int Status, string Body)> PostFormWithStatusAsync(
         string url, IEnumerable<KeyValuePair<string, string>> form, CancellationToken ct)
     {
-        if (!TryValidateRemoteUri(url, out var startedUri) ||
-            !await IsAllowedRemoteHostAsync(startedUri, ct).ConfigureAwait(false))
+        if (!TryValidateRemoteUri(url, out _))
             return (0, "");
 
         byte[] body;
@@ -326,8 +322,7 @@ public static class Http
             response.Dispose();
             if (location is null) throw new HttpRequestException(CoreLocalizer.T("Http.RedirectInvalid"));
             var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
-            if (hop == MaxRedirects || !IsAllowedRemoteUri(next) ||
-                !await IsAllowedRemoteHostAsync(next, ct).ConfigureAwait(false))
+            if (hop == MaxRedirects || !IsAllowedRemoteUri(next))
                 throw new HttpRequestException(CoreLocalizer.T("Http.UrlNotAllowed"));
             current = next.AbsoluteUri;
         }
@@ -384,68 +379,14 @@ public static class Http
         return true;
     }
 
-    private static async Task<bool> IsAllowedRemoteHostAsync(Uri uri, CancellationToken ct)
-    {
-        var host = uri.Host.Trim('[', ']').TrimEnd('.');
-        if (IPAddress.TryParse(host, out _)) return IsAllowedRemoteUri(uri);
-        try
-        {
-            var addresses = await Dns.GetHostAddressesAsync(host, ct).ConfigureAwait(false);
-            if (addresses.Length == 0) return false;
-            foreach (var address in addresses)
-            {
-                if (!IsPublicAddress(address)) return false;
-            }
-            return true;
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            return false;
-        }
-    }
-
-    private static bool IsAllowedRemoteUri(Uri uri)
-    {
-        if (!uri.IsAbsoluteUri || uri.Scheme != Uri.UriSchemeHttps) return false;
-        if (string.IsNullOrWhiteSpace(uri.Host)) return false;
-
-        var host = uri.Host.Trim('[', ']').TrimEnd('.');
-        if (host.Equals("localhost", StringComparison.OrdinalIgnoreCase) ||
-            host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase))
-            return false;
-
-        if (!IPAddress.TryParse(host, out var address)) return true;
-        return IsPublicAddress(address);
-    }
-
-    private static bool IsPublicAddress(IPAddress address)
-    {
-        if (IPAddress.IsLoopback(address)) return false;
-        if (address.IsIPv4MappedToIPv6) address = address.MapToIPv4();
-        if (address.AddressFamily == AddressFamily.InterNetwork)
-        {
-            var b = address.GetAddressBytes();
-            if (b[0] == 0 || b[0] == 10 || b[0] == 127 ||
-                (b[0] == 169 && b[1] == 254) ||
-                (b[0] == 172 && b[1] is >= 16 and <= 31) ||
-                (b[0] == 192 && b[1] == 168) ||
-                (b[0] == 192 && b[1] == 0 && b[2] is 0 or 2) ||
-                (b[0] == 198 && b[1] is 18 or 19) ||
-                (b[0] == 198 && b[1] == 51 && b[2] == 100) ||
-                (b[0] == 203 && b[1] == 0 && b[2] == 113) ||
-                (b[0] == 100 && b[1] is >= 64 and <= 127) ||
-                b[0] >= 224)
-                return false;
-        }
-        else if (address.Equals(IPAddress.IPv6Any) || address.IsIPv6LinkLocal ||
-                 address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal ||
-                 address.IsIPv6Multicast || address.IsIPv6Teredo)
-        {
-            return false;
-        }
-
-        return true;
-    }
+    /// <summary>
+    /// 在线请求只接受 HTTPS；服务器证书、主机名与 TLS 身份校验交给 SocketsHttpHandler 默认校验，
+    /// 不再在本地做 DNS/私网地址校核（避免 VPN fake-IP、代理 DNS 与正常网络被误拦）。
+    /// </summary>
+    internal static bool IsAllowedRemoteUri(Uri uri) =>
+        uri.IsAbsoluteUri &&
+        uri.Scheme == Uri.UriSchemeHttps &&
+        !string.IsNullOrWhiteSpace(uri.Host);
 
     private const int MaxImageBytes = 32 * 1024 * 1024;
 
@@ -454,8 +395,7 @@ public static class Http
         // 部分源仍返回 http 图片地址：升级到 HTTPS 后再走统一校验（Android 默认也禁止明文）。
         if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
             url = "https://" + url[7..];
-        if (!TryValidateRemoteUri(url, out var initialUri) ||
-            !await IsAllowedRemoteHostAsync(initialUri, ct).ConfigureAwait(false)) return null;
+        if (!TryValidateRemoteUri(url, out _)) return null;
 
         try
         {
@@ -472,7 +412,7 @@ public static class Http
                     var location = response.Headers.Location;
                     if (location is null || hop == MaxRedirects) return null;
                     var next = location.IsAbsoluteUri ? location : new Uri(new Uri(current), location);
-                    if (!IsAllowedRemoteUri(next) || !await IsAllowedRemoteHostAsync(next, ct).ConfigureAwait(false)) return null;
+                    if (!IsAllowedRemoteUri(next)) return null;
                     current = next.AbsoluteUri;
                     continue;
                 }

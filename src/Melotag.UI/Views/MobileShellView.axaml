@@ -39,6 +39,10 @@
       <Setter Property="StrokeJoin" Value="Round" />
       <Setter Property="Stroke" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     </Style>
+    <!-- 列表行内容铺满整行，文件名很短时右侧移除按钮也能贴齐右边缘。 -->
+    <Style Selector="ListBox#TrackList ListBoxItem">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
   </UserControl.Styles>
 
   <Border x:Name="KeyboardAvoider">
@@ -97,8 +101,8 @@
       </Grid>
     </Border>
 
-    <!-- 过滤 + 排序 -->
-    <Grid Grid.Row="1" Margin="12,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+    <!-- 过滤 + 排序（进入详情编辑页时隐藏） -->
+    <Grid x:Name="FilterSortBar" Grid.Row="1" Margin="12,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
       <Grid Grid.Column="0">
         <TextBox x:Name="FilterBox" PlaceholderText="{loc:Tr Key=Filter.Placeholder}"
                  VerticalContentAlignment="Center" Padding="32,0,8,0"
@@ -135,6 +139,7 @@
                SelectedItem="{Binding SelectedTrack, Mode=TwoWay}"
                SelectionChanged="OnSelectionChanged"
                Tapped="OnRowTapped"
+               Holding="OnRowHolding"
                Margin="4,0">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:TrackRowViewModel">

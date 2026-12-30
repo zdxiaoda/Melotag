@@ -34,7 +34,9 @@ public partial class App : Application
 
         Localizer.Instance.SetLanguage(Localizer.ResolveLanguage(settings.Ui.Language));
         ApplyUiFont();
+        ApplyPlatformStrings();
         Localizer.Instance.LanguageChanged += ApplyUiFont;
+        Localizer.Instance.LanguageChanged += ApplyPlatformStrings;
 
         ApplyTheme(settings.Ui.Theme);
 
@@ -148,5 +150,13 @@ public partial class App : Application
     private void ApplyUiFont()
     {
         Resources["UiFontFamily"] = Platform.PlatformFonts.For(Localizer.Instance.CurrentLanguage);
+    }
+
+    /// <summary>覆盖 Fluent2 主题内置的文本选择菜单文案（剪切/复制/粘贴），跟随应用语言。</summary>
+    private void ApplyPlatformStrings()
+    {
+        Resources["StringTextFlyoutCutText"] = Localizer.T("TextFlyout.Cut");
+        Resources["StringTextFlyoutCopyText"] = Localizer.T("TextFlyout.Copy");
+        Resources["StringTextFlyoutPasteText"] = Localizer.T("TextFlyout.Paste");
     }
 }

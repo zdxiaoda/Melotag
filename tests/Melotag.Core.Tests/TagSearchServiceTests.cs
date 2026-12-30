@@ -172,18 +172,32 @@ public class TagSearchServiceTests
     }
 
     [Fact]
-    public void Proxy_RejectsInvalidSchemeAndAcceptsHostPort()
+    public void Proxy_RejectsUnsupportedSchemesAndAcceptsSupportedSchemes()
     {
         try
         {
             Assert.False(Http.TryConfigureProxy("ftp://127.0.0.1:21"));
+            Assert.False(Http.TryConfigureProxy("socks5h://127.0.0.1:1080"));
             Assert.True(Http.TryConfigureProxy("127.0.0.1:7890"));
+            Assert.True(Http.TryConfigureProxy("http://127.0.0.1:7890"));
+            Assert.True(Http.TryConfigureProxy("https://proxy.example:8443"));
+            Assert.True(Http.TryConfigureProxy("socks4://127.0.0.1:1080"));
+            Assert.True(Http.TryConfigureProxy("socks4a://127.0.0.1:1080"));
+            Assert.True(Http.TryConfigureProxy("socks5://127.0.0.1:1080"));
             Assert.True(Http.TryConfigureProxy(""));
         }
         finally
         {
             Http.TryConfigureProxy("");
         }
+    }
+
+    [Fact]
+    public void RemoteUri_RequiresHttps()
+    {
+        Assert.True(Http.IsAllowedRemoteUri(new Uri("https://example.com/path")));
+        Assert.False(Http.IsAllowedRemoteUri(new Uri("http://example.com/path")));
+        Assert.False(Http.IsAllowedRemoteUri(new Uri("ftp://example.com/path")));
     }
 
     private sealed class OverlappingSource : TagSourceBase

@@ -21,8 +21,12 @@
       <Setter Property="Spacing" Value="0" />
     </Style>
     <Style Selector=":is(UserControl).narrow TabItem">
-      <Setter Property="Padding" Value="10,6" />
-      <Setter Property="MinHeight" Value="40" />
+      <Setter Property="Padding" Value="12,6" />
+      <Setter Property="MinWidth" Value="44" />
+      <Setter Property="MinHeight" Value="44" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <!-- 窄屏标签只保留图标，图标本身不参与命中；给标签头透明背景才能点中整个标签。 -->
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="TextBlock.settingLabel">
       <Setter Property="FontSize" Value="12" />
@@ -381,7 +385,7 @@
 
         </TabControl>
 
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <Grid Grid.Row="1" Classes="dialogFooter" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBlock x:Name="Message" Grid.Column="0" VerticalAlignment="Center" Opacity="0.7" TextWrapping="Wrap"
                    IsVisible="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static conv:StringConverters.IsNotNullOrEmpty}}" />
           <Button Grid.Column="1" Content="{loc:Tr Key=Button.SaveChanges}" Click="OnSave" Classes="accent" />
