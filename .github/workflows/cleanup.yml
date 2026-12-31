@@ -1,0 +1,80 @@
+name: cleanup
+
+# 定期清理旧的 Actions 产物、运行记录与缓存，避免占用账号级的 Actions 存储额度
+# （GitHub Free 仅 500 MB，且 artifact 与 GitHub Packages 共享）。
+on:
+  schedule:
+    # 每天北京时间 03:17 执行
+    - cron: '17 19 * * *'
+  workflow_dispatch:
+    inputs:
+      artifact_days:
+        description: 'artifact 保留天数（更早的会被删除）'
+        required: false
+        default: '1'
+        type: string
+      run_days:
+        description: '已完成的 workflow run 保留天数'
+        required: false
+        default: '7'
+        type: string
+      cache_days:
+        description: '缓存保留天数（未访问或 tag 作用域的一次性缓存）'
+        required: false
+        default: '7'
+        type: string
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete old artifacts, workflow runs and caches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARTIFACT_DAYS: ${{ inputs.artifact_days || '1' }}
+          RUN_DAYS: ${{ inputs.run_days || '7' }}
+          CACHE_DAYS: ${{ inputs.cache_days || '7' }}
+        run: |
+          set -euo pipefail
+          cutoff_artifacts=$(date -u -d "${ARTIFACT_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ)
+          cutoff_runs=$(date -u -d "${RUN_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ)
+          cutoff_caches=$(date -u -d "${CACHE_DAYS} days ago" +%Y-%m-%dT%H:%M:%SZ)
+
+          echo "::group::删除 ${cutoff_artifacts} 之前的 artifacts"
+          gh api --paginate "repos/${GH_REPO}/actions/artifacts?per_page=100" \
+            --jq ".artifacts[] | select(.expired or .created_at < \"${cutoff_artifacts}\") | .id" |
+            while read -r id; do
+              [ -n "$id" ] || continue
+              echo "artifact $id"
+              gh api -X DELETE "repos/${GH_REPO}/actions/artifacts/${id}" >/dev/null || echo "  删除失败: $id"
+            done
+          echo "::endgroup::"
+
+          echo "::group::删除 ${cutoff_runs} 之前已完成的 workflow runs"
+          gh api --paginate "repos/${GH_REPO}/actions/runs?status=completed&per_page=100" \
+            --jq ".workflow_runs[] | select(.created_at < \"${cutoff_runs}\") | .id" |
+            while read -r id; do
+              [ -n "$id" ] || continue
+              echo "run $id"
+              gh api -X DELETE "repos/${GH_REPO}/actions/runs/${id}" >/dev/null || echo "  删除失败: $id"
+            done
+          echo "::endgroup::"
+
+          echo "::group::删除 ${cutoff_caches} 之前未访问的 caches 与 tag 作用域的缓存"
+          gh api --paginate "repos/${GH_REPO}/actions/caches?per_page=100" \
+            --jq ".actions_caches[] | select(.last_accessed_at < \"${cutoff_caches}\" or (.ref | contains(\"/tags/\"))) | .id" |
+            while read -r id; do
+              [ -n "$id" ] || continue
+              echo "cache $id"
+              gh api -X DELETE "repos/${GH_REPO}/actions/caches/${id}" >/dev/null || echo "  删除失败: $id"
+            done
+          echo "::endgroup::"

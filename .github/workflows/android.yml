@@ -129,7 +129,7 @@ jobs:
           name: melotag-${{ matrix.rid }}-apk
           path: src/Melotag.Android/bin/Release/**/publish/*-Signed.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   test:
     name: unit tests

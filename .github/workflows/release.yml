@@ -154,6 +154,7 @@ jobs:
           name: installer-${{ matrix.rid }}
           path: dist/${{ matrix.rid }}-installer/*.exe
           if-no-files-found: error
+          retention-days: 1
 
       - name: Upload package
         uses: actions/upload-artifact@v7
@@ -161,6 +162,7 @@ jobs:
           name: publish-${{ matrix.rid }}
           path: dist/${{ matrix.rid }}
           if-no-files-found: error
+          retention-days: 1
 
   msix:
     name: msix
@@ -262,6 +264,7 @@ jobs:
           name: msix-bundle
           path: dist/msix-bundle/*.msixbundle
           if-no-files-found: error
+          retention-days: 1
 
   release:
     name: release
@@ -672,12 +675,16 @@ jobs:
           sha256sum "${files[@]}" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      # 已发布到 GitHub Release 时附件已持久保存，无需再保留约 400MB 的工作流产物；
+      # 仅手动运行且不发布时上传，方便直接下载打包结果。
       - name: Upload packaged artifacts
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') && inputs.publish != true }}
         uses: actions/upload-artifact@v7
         with:
           name: packages-${{ env.RELEASE_TAG }}
           path: out/*
           if-no-files-found: error
+          retention-days: 1
 
       - name: Create or update GitHub release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.publish == true
